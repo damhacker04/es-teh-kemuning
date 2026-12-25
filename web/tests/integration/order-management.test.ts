@@ -30,6 +30,130 @@ async function prepare(data: unknown = order) {
 }
 
 describe('Pesanan admin', () => {
+  it('membatasi katalog pesanan ke pemilik dan menolak atribut manual dari situs pelanggan', async () => {
+    const { get, send, publicFetch } = await adminClient()
+    const catalog = path + '/catalog'
+    expect((await publicFetch(catalog)).status).toBe(404)
+    const response = await get(catalog)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Cache-Control')).toContain('no-store')
+    expect(await response.json()).toMatchObject({
+      catalogVersion: 1,
+      policyVersion: 1,
+      policies: { minimumMedium: 50, depositPercent: 50 },
+      variants: expect.arrayContaining([
+        expect.objectContaining({ id: 'original-medium', unitPriceIdr: 5000 }),
+        expect.objectContaining({ id: 'leci-pending', unitPriceIdr: null }),
+      ]),
+    })
+    expect((await send('POST', catalog, {})).status).toBe(405)
+    for (const extra of [{ manualChannel: 'stand' }, { neededTime: '10:00' }]) {
+      const web = await publicFetch(path, {
+        method: 'POST',
+        headers: {
+          Origin: publicOrigin,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({ ...order, ...extra, turnstileToken: 'checked' }),
+      })
+      expect(web.status).toBe(422)
+    }
+    expect(await (await get(path)).json()).toMatchObject({ total: 0 })
+    expect((await send('POST', '/api/auth/logout', {})).status).toBe(200)
+    expect((await get(catalog)).status).toBe(401)
+  })
+
+  it('memvalidasi asal dan jam WIB serta mengenali pengiriman ulang sesudah revisi katalog', async () => {
+    const { get, send } = await adminClient()
+    const key = crypto.randomUUID()
+    const manual = { ...order, manualChannel: 'stand', neededTime: '00:00' }
+    const create = (extra: object = {}) => send('POST', path, { ...manual, ...extra }, key)
+    for (const manualChannel of ['web', 'telepon', null]) {
+      expect((await create({ manualChannel })).status).toBe(422)
+    }
+    for (const neededTime of ['9:30', '24:00', '23:60', '10:30:00', 930]) {
+      expect((await create({ neededTime })).status).toBe(422)
+    }
+    const saved = await create()
+    expect(saved.status).toBe(201)
+    const header = await saved.json<Header>()
+    await env.DB.prepare('UPDATE site_settings SET catalog_version=2').run()
+    const stale = await send('POST', path, manual)
+    expect(stale.status).toBe(409)
+    expect(await stale.json()).toMatchObject({ code: 'catalogChanged' })
+    for (const changed of [
+      { manualChannel: 'whatsapp' },
+      { neededTime: '00:01' },
+      { neededTime: null },
+    ]) {
+      const conflict = await create(changed)
+      expect(conflict.status).toBe(409)
+      expect(await conflict.json()).toMatchObject({ code: 'keyConflict' })
+    }
+    const replay = await create()
+    expect(replay.status).toBe(200)
+    expect(await replay.json()).toEqual(header)
+    expect(await (await get(path)).json()).toMatchObject({ total: 1 })
+    expect(await (await get(path + '/' + header.id)).json()).toMatchObject({
+      manualChannel: 'stand',
+      requestedNeededTime: '00:00',
+      neededTime: '00:00',
+      version: 1,
+    })
+  })
+
+  it('mengurutkan antrean dan jadwal WIB tanpa menganggap subtotal sebagian sebagai estimasi', async () => {
+    const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)
+    const request = { ...order, neededOn: today, manualChannel: 'whatsapp' }
+    const { header, read, confirm, get, send, change } = await prepare({
+      ...request,
+      neededTime: '13:30',
+    })
+    const early = await send('POST', path, { ...request, neededTime: '08:00' })
+    expect(early.status).toBe(201)
+    const morning = await early.json<Header>()
+    const mixed = await send('POST', path, {
+      ...request,
+      neededTime: null,
+      items: [...order.items, { variantId: 'leci-pending', qty: 2 }],
+    })
+    expect(mixed.status).toBe(201)
+    const pending = await mixed.json<Header>()
+    expect(await (await get(path)).json()).toMatchObject({
+      orders: [
+        { id: morning.id, neededTime: '08:00', estimatedIdr: 250000 },
+        { id: header.id, neededTime: '13:30', estimatedIdr: 250000 },
+        { id: pending.id, neededTime: null, totalCups: 52, estimatedIdr: null },
+      ],
+    })
+    expect((await confirm({ ...terms, neededTime: null })).status).toBe(200)
+    expect(await read()).toMatchObject({ requestedNeededTime: '13:30', neededTime: null })
+    expect((await send('POST', path + '/' + morning.id + '/confirm', terms)).status).toBe(200)
+    const dashboard = async () => (await get('/api/dashboard')).json()
+    expect(await dashboard()).toMatchObject({
+      date: today,
+      today: 2,
+      completedToday: 0,
+      pending: 1,
+      schedule: [
+        { id: morning.id, neededTime: '08:00', finalAmountIdr: 250000 },
+        { id: header.id, neededTime: null, finalAmountIdr: 250000 },
+      ],
+      orders: expect.arrayContaining([
+        expect.objectContaining({ id: pending.id, estimatedIdr: null }),
+      ]),
+    })
+    for (const [i, status] of ['preparing', 'ready', 'completed'].entries()) {
+      expect((await change({ version: 2 + i, status })).status).toBe(200)
+    }
+    expect(await dashboard()).toMatchObject({
+      today: 2,
+      completedToday: 1,
+      schedule: [{ id: morning.id }],
+    })
+  })
+
   it('memprioritaskan pesanan hari ini dan menghitung jatuh tempo dari revisi yang tersimpan', async () => {
     const { header, get, send, confirm, url } = await prepare()
     const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)
@@ -158,6 +282,8 @@ describe('Pesanan admin', () => {
   it('mewajibkan penyelesaian tiap baris tertunda dan menghitung ulang total, ongkir serta DP', async () => {
     const { read, confirm } = await prepare({
       ...order,
+      manualChannel: 'whatsapp',
+      neededTime: '10:00',
       delivery: 'antar',
       items: [...order.items, { variantId: 'leci-pending', qty: 2 }],
     })
@@ -177,6 +303,7 @@ describe('Pesanan admin', () => {
       depositDueIdr: 132500,
       resolutions: [resolution],
       neededOn: '2099-01-04',
+      neededTime: '23:59',
     }
     for (const invalid of [
       { resolutions: [] },
@@ -188,6 +315,9 @@ describe('Pesanan admin', () => {
       { depositDueIdr: 125000 },
       { depositBasis: undefined },
       { neededOn: '2000-01-01' },
+      { neededTime: '24:00' },
+      { manualChannel: 'stand' },
+      { requestedNeededTime: '08:00' },
       { shippingIdr: -1 },
       { shippingIdr: 1.5 },
     ])
@@ -202,8 +332,11 @@ describe('Pesanan admin', () => {
     })
     const after = await read()
     expect(after).toMatchObject({
+      manualChannel: 'whatsapp',
       requestedNeededOn: order.neededOn,
       neededOn: valid.neededOn,
+      requestedNeededTime: '10:00',
+      neededTime: valid.neededTime,
       depositBasis: 'withoutShipping',
       balanceIdr: 275000,
       netPaidIdr: 0,
@@ -216,6 +349,51 @@ describe('Pesanan admin', () => {
     })
     expect(after.history.map((e) => e.status)).toEqual(['confirmed', 'requested'])
     expect((await confirm(valid)).status).toBe(409)
+  })
+
+  it('D1 melindungi asal dan jam awal serta membatalkan seluruh konfirmasi bila jam tidak sah', async () => {
+    const { header, read, ownerId } = await prepare({
+      ...order,
+      manualChannel: 'stand',
+      neededTime: '10:00',
+      items: [...order.items, { variantId: 'leci-pending', qty: 2 }],
+    })
+    const original = await read()
+    const pending = original.items.find((item) => item.size === 'pending')!
+    const deal = agreement(
+      original,
+      {
+        version: 1,
+        shippingIdr: 0,
+        adjustmentIdr: 0,
+        depositDueIdr: 134000,
+        resolutions: [{ itemId: pending.id, size: 'besar', unitPriceIdr: 9000 }],
+      },
+      '2098-12-31',
+    )
+    for (const sql of [
+      "UPDATE orders SET version=2, manual_channel='whatsapp' WHERE id=?",
+      "UPDATE orders SET version=2, requested_needed_time='11:00' WHERE id=?",
+    ]) {
+      await expect(env.DB.prepare(sql).bind(header.id).run()).rejects.toThrow()
+    }
+    // Kegagalan penulisan jam juga harus membatalkan penetapan harga varian sebelumnya.
+    const store = new D1OrderAdmin(env.DB)
+    await expect(store.confirm(header, { ...deal, neededTime: '24:00' }, ownerId)).rejects.toThrow()
+    expect(await read()).toEqual(original)
+    expect(await env.DB.prepare('SELECT count(*) AS n FROM audit_log').first('n')).toBe(1)
+    await store.confirm(header, deal, ownerId)
+    await expect(
+      env.DB.prepare("UPDATE orders SET version=3, needed_time='11:00' WHERE id=?")
+        .bind(header.id)
+        .run(),
+    ).rejects.toThrow()
+    expect(await read()).toMatchObject({
+      status: 'confirmed',
+      version: 2,
+      finalAmountIdr: 268000,
+      neededTime: '10:00',
+    })
   })
 
   it('menolak lompatan status, konflik versi, dan perubahan setelah selesai', async () => {

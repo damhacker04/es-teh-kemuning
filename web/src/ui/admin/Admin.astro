@@ -4,15 +4,17 @@ import { sections } from './sections'
 import Products from './Products.astro'
 import Media from './Media.astro'
 import Promotions from './Promotions.astro'
+import OrderHome from './orders/OrderHome.astro'
+import Orders from './orders/Orders.astro'
 import './admin.css'
+import './orders/orders.css'
+import './orders/queue.css'
 interface Props {
   active?: string
 }
 const { active = '' } = Astro.props
 const current = sections.find((s) => s.slug === active)
-const queue = !active || active === 'pesanan'
 const report = active === 'laporan' || active === 'pembayaran'
-const live = queue || report
 const menu = [{ slug: '', icon: 'home', title: 'Dasbor' }, ...sections]
 const tabs = [
   { slug: '', title: 'Ringkasan', icon: 'home' },
@@ -75,7 +77,7 @@ const moreActive = more.some(({ slug }) => slug === active)
       </div>
     </aside>
     <main class="stack" id="main" data-section={active}>
-      {active !== 'produk' && (
+      {active && active !== 'produk' && active !== 'pesanan' && (
         <header class="stack">
           <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
           <h1>{current?.title ?? 'Ringkasan toko'}</h1>
@@ -90,64 +92,18 @@ const moreActive = more.some(({ slug }) => slug === active)
         <Media />
       ) : active === 'promo' ? (
         <Promotions />
-      ) : live ? (
-        <>
-          {!active && (
-            <div class="metrics">
-              {[
-                ['pending', 'Permintaan baru', 'shopping-bag'],
-                ['today', 'Pesanan hari ini', 'calendar'],
-                ['cashIdr', 'Kas bersih hari ini', 'credit-card'],
-              ].map(([id, label, icon]) => (
-                <div class="panel stack">
-                  <div>
-                    <span>{label}</span>
-                    <img alt="" width="21" height="21" src={'/brand/' + icon + '.svg'} />
-                  </div>
-                  <strong id={id}>—</strong>
-                </div>
-              ))}
-            </div>
-          )}
-          <section class="stack panel">
-            <h2>{queue ? 'Antrean pesanan' : 'Ringkasan bulanan'}</h2>
-            {!active && <p id="due" hidden></p>}
-            {active === 'pesanan' && (
-              <form id="lookup" role="search">
-                <label for="reference">Kode permintaan</label>
-                <input
-                  type="search"
-                  id="reference"
-                  placeholder="D17-…"
-                  maxlength="10"
-                  autocomplete="off"
-                  disabled
-                />
-                <button type="submit" disabled>
-                  Cari
-                </button>
-                <button type="reset" class="outline" disabled>
-                  Semua
-                </button>
-              </form>
-            )}
-            <p id="status" role="status">
-              {queue ? 'Memuat antrean…' : 'Memuat data…'}
-            </p>
-            <div id={queue ? 'orders' : 'results'} class="data-rows"></div>
-            {active === 'pesanan' && (
-              <div id="pager" hidden>
-                <button id="earlier" class="outline" type="button">
-                  Sebelumnya
-                </button>
-                <button id="later" type="button">
-                  Berikutnya
-                </button>
-              </div>
-            )}
-            {!active && <a href="/pesanan">Lihat pesanan →</a>}
-          </section>
-        </>
+      ) : !active ? (
+        <OrderHome />
+      ) : active === 'pesanan' ? (
+        <Orders />
+      ) : report ? (
+        <section class="stack panel">
+          <h2>Ringkasan bulanan</h2>
+          <p id="status" role="status">
+            Memuat data…
+          </p>
+          <div id="results" class="data-rows"></div>
+        </section>
       ) : (
         <section class="panel stack">
           <h2>Fitur belum tersedia</h2>

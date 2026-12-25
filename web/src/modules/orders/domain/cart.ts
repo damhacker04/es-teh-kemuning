@@ -1,4 +1,4 @@
-import { OrderError, type Item, type OrderInput } from './types'
+import { OrderError, timeWib, type Item, type OrderInput } from './types'
 
 export function mergeItems(items: readonly Item[]): Item[] {
   if (!Array.isArray(items) || items.length === 0) {
@@ -30,6 +30,10 @@ export function normalizeOrder(input: OrderInput): OrderInput {
   if (input.delivery !== 'ambil' && input.delivery !== 'antar') {
     throw new OrderError('Pilih cara menerima pesanan.')
   }
+  if (input.manualChannel !== undefined && !['whatsapp', 'stand'].includes(input.manualChannel))
+    throw new OrderError('Pilih asal pesanan manual.')
+  if (input.neededTime != null && !timeWib.test(input.neededTime))
+    throw new OrderError('Periksa jam pesanan dalam WIB.')
   if (typeof input.notes !== 'string' || input.notes.length > 500) {
     throw new OrderError('Panjang catatan maksimal 500 karakter.')
   }
@@ -44,6 +48,8 @@ export function normalizeOrder(input: OrderInput): OrderInput {
     purpose: input.purpose,
     delivery: input.delivery,
     neededOn: input.neededOn,
+    ...(input.manualChannel && { manualChannel: input.manualChannel }),
+    ...(input.neededTime && { neededTime: input.neededTime }),
     notes: input.notes.replace(/\r\n?/g, '\n').trim(),
     catalogVersion: input.catalogVersion,
     policyVersion: input.policyVersion,

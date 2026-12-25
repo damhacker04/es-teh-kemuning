@@ -1,0 +1,148 @@
+---
+import OrderRows from './OrderRows.astro'
+import Manual from './Manual.astro'
+import Confirm from './Confirm.astro'
+import { labels } from './labels'
+---
+
+<section class="stack" id="order-list">
+  <header class="order-heading">
+    <div class="stack">
+      <h1 tabindex="-1">Pesanan</h1>
+      <p>Cari berdasarkan kode dari WhatsApp.</p>
+    </div>
+    <a class="button" href="#baru" id="order-manual-link">
+      + Pesanan baru
+    </a>
+  </header>
+  <form class="stack" id="lookup" role="search" autocomplete="off">
+    <div class="order-search">
+      <label>
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          type="search"
+          id="reference"
+          aria-label="Kode permintaan"
+          placeholder="Cari kode D17-…"
+          maxlength="32"
+          spellcheck="false"
+          disabled
+        />
+      </label>
+      <button type="submit" disabled>
+        Cari
+      </button>
+    </div>
+    <div class="order-filters">
+      <label>
+        Status
+        <select id="filter-status" disabled>
+          <option value="">Semua status</option>
+          {Object.entries(labels).map(([key, value]) => (
+            <option value={key}>{value}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Dari tanggal
+        <input type="date" id="filter-from" max="9999-12-31" disabled />
+      </label>
+      <label>
+        Sampai tanggal
+        <input type="date" id="filter-to" max="9999-12-31" disabled />
+      </label>
+      <button type="reset" class="outline" disabled>
+        Atur ulang
+      </button>
+    </div>
+  </form>
+  <p id="status" role="status" tabindex="-1">
+    Memuat antrean…
+  </p>
+  <section class="panel" id="order-results" aria-label="Hasil pencarian" hidden>
+    <OrderRows />
+    <div id="pager" hidden>
+      <button id="earlier" class="outline" type="button">
+        Sebelumnya
+      </button>
+      <span id="page-number"></span>
+      <button id="later" type="button">
+        Berikutnya
+      </button>
+    </div>
+  </section>
+  <div class="order-note">
+    <strong>Pesanan lewat WhatsApp?</strong>
+    <p>Cari kode sebelum membuat pesanan manual agar pesanan tidak tercatat dua kali.</p>
+  </div>
+</section>
+<section class="stack" id="order-detail" hidden></section>
+<section class="stack" id="order-review" hidden></section>
+<section class="stack" id="order-confirm" hidden></section>
+<section class="stack" id="order-manual" hidden></section>
+<template id="order-manual-template">
+  <header class="stack">
+    <a href="#" class="order-back">
+      ← Semua pesanan
+    </a>
+    <h1 tabindex="-1">Pesanan baru</h1>
+    <p>Catat pesanan dari WhatsApp atau stan.</p>
+  </header>
+  <Manual />
+</template>
+<template id="order-confirm-template">
+  <header class="stack">
+    <a class="order-back" id="confirm-back">
+      ← Rincian pesanan
+    </a>
+    <h1 tabindex="-1">Konfirmasi pesanan</h1>
+    <p id="confirm-reference"></p>
+  </header>
+  <Confirm />
+</template>
+<template id="order-review-template">
+  <header class="stack">
+    <button type="button" class="order-back" id="review-back">
+      ← Rincian pesanan
+    </button>
+    <h1 id="review-title" tabindex="-1"></h1>
+    <p id="review-reference"></p>
+  </header>
+  <form id="transition-form" class="order-columns" autocomplete="off">
+    <section class="panel stack">
+      <h2 id="review-heading"></h2>
+      <p id="review-prompt"></p>
+      <label class="reason-label" id="review-reason">
+        Alasan penutupan
+        <textarea
+          id="transition-reason"
+          maxlength="500"
+          rows="4"
+          placeholder="Tuliskan alasan agar mudah ditelusuri."
+        ></textarea>
+      </label>
+      <div id="review-warning" class="order-note"></div>
+    </section>
+    <section class="panel stack">
+      <h2 id="review-payment-title">Pembayaran</h2>
+      <div id="review-payments" class="order-values"></div>
+      <button id="transition-submit" type="submit"></button>
+      <button id="transition-back" type="button" class="outline"></button>
+      <p id="transition-error" class="error" role="alert" tabindex="-1" hidden></p>
+      <button type="button" id="order-reload" hidden>
+        Muat ulang pesanan
+      </button>
+    </section>
+  </form>
+</template>

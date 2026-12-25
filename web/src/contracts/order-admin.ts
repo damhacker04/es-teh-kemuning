@@ -2,8 +2,13 @@ import { z } from 'zod'
 import { orderReference } from './admin'
 import { orderRequest } from './public'
 import { entityId } from './management'
+import { timeWib } from '../modules/orders/domain/types'
 
-export const manualOrder = orderRequest.omit({ turnstileToken: true })
+const neededTime = z.string().regex(timeWib).nullable().optional()
+export const manualOrder = orderRequest.omit({ turnstileToken: true }).extend({
+  manualChannel: z.enum(['whatsapp', 'stand']).optional(),
+  neededTime,
+})
 const statuses = ['preparing', 'ready', 'completed', 'rejected', 'expired', 'cancelled'] as const
 const calendar = z.iso.date()
 const positive = z.int().positive()
@@ -28,6 +33,7 @@ export const listOrders = z
 export const confirmRequest = z.strictObject({
   version: positive,
   neededOn: calendar.optional(),
+  neededTime,
   shippingIdr: z.int().nonnegative(),
   adjustmentIdr: z.int().default(0),
   adjustmentReason: reason.optional(),

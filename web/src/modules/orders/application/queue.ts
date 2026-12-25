@@ -1,3 +1,6 @@
+import type { OrderStatus } from '../domain/status'
+import type { OrderInput } from '../domain/types'
+
 export interface QueueEntry {
   id: string
   version: number
@@ -5,7 +8,13 @@ export interface QueueEntry {
   finalAmountIdr: number | null
   reference: string
   neededOn: string
-  status: string
+  neededTime: string | null
+  status: OrderStatus
+  delivery: OrderInput['delivery']
+  purpose: OrderInput['purpose']
+  source: 'admin' | 'web'
+  createdAt: number
+  estimatedIdr: number | null
 }
 export interface OrderFilter {
   page: number
@@ -24,6 +33,9 @@ export interface OrderQueue {
   dashboard(day: { date: string; start: number; end: number }): Promise<{
     pending: number
     today: number
+    completedToday: number
+    date: string
+    schedule: QueueEntry[]
     cashIdr: number
     settlementDue: number
     depositPending: number

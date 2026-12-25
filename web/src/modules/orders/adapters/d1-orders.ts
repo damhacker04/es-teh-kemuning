@@ -80,8 +80,9 @@ export class D1Orders implements OrderWriter {
           `
         INSERT INTO orders (
           id, reference, idempotency_key, request_fingerprint, catalog_version,
-          policy_version, purpose, delivery, needed_on, notes, source, requested_needed_on, policy_snapshot
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT policies_json FROM site_settings WHERE id = 'public'))
+          policy_version, purpose, delivery, needed_on, notes, source, requested_needed_on,
+          manual_channel, needed_time, requested_needed_time, policy_snapshot
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT policies_json FROM site_settings WHERE id = 'public'))
       `,
         )
         .bind(
@@ -97,6 +98,9 @@ export class D1Orders implements OrderWriter {
           input.notes,
           this.actorId ? 'admin' : 'web',
           input.neededOn,
+          this.actorId ? (input.manualChannel ?? null) : null,
+          this.actorId ? (input.neededTime ?? null) : null,
+          this.actorId ? (input.neededTime ?? null) : null,
         )
       // JSON terikat memungkinkan seluruh baris masuk dalam satu pernyataan D1.
       const items = this.db

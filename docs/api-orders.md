@@ -30,16 +30,22 @@ Semua rute berikut berada pada host admin dengan akun aktif. Kirim JSON dengan t
 | Metode dan rute | Kontrak |
 |---|---|
 | `GET /api/orders` | Filter opsional `reference`, `status`, dan `date` atau rentang inklusif `from` dan `to` untuk tanggal kebutuhan WIB. Paginasi `page` mulai 1 dan `limit` 1–100, bawaan 20. Mengembalikan `{orders, page, limit, total}`. |
-| `POST /api/orders` | Pesanan manual memakai UUID v4 dan bentuk input publik tanpa `turnstileToken`. Kunci dipisahkan per akun pemilik dan dari situs publik. Cari kode chat terlebih dahulu. Respons berisi `{id, reference, version, status}`. |
+| `GET /api/orders/catalog` | Katalog aktif untuk formulir manual, termasuk `variants`, `policies`, `catalogVersion` dan `policyVersion`. Hanya tersedia pada host admin. |
+| `POST /api/orders` | Pesanan manual memakai header `Idempotency-Key` berupa UUID v4 dan input publik tanpa `turnstileToken`. Dua kolom opsional khusus admin ialah `manualChannel` (`whatsapp` atau `stand`) dan `neededTime` (`HH:MM` WIB atau `null`). Kunci dipisahkan per akun pemilik dan dari situs publik. Cari kode chat terlebih dahulu. Respons berisi `{id, reference, version, status}`. |
 | `GET /api/orders/:id` | Pakai ID internal dari daftar. Mengembalikan rincian, `items`, `policies` saat diterima, nominal, status, sisa tagihan dan `history` versi terbaru dahulu. |
 | `POST /api/orders/:id/confirm` | Konfirmasi permintaan baru setelah ada kesepakatan. Server memeriksa harga, ukuran dan total terhadap rincian awal. |
 | `POST /api/orders/:id/transitions` | Contoh badan `{"version":2,"status":"preparing"}`. Urutan berikutnya `ready` lalu `completed`. Permintaan baru dapat ditolak atau ditutup dengan `rejected` atau `expired`. Pembatalan `cancelled` tersedia hingga tahap siap. Tiga cara penutupan tersebut mewajibkan `reason`. |
+
+Harga dalam antrean memakai `finalAmountIdr` setelah konfirmasi. Sebelumnya `estimatedIdr` berisi subtotal katalog, tanpa ongkir atau penyesuaian. Nilainya `null` bila ada satu saja varian yang belum memiliki harga. `GET /api/dashboard` mengembalikan tanggal WIB server di `date`, banyaknya pesanan yang diselesaikan hari ini di `completedToday` dan hingga enam jadwal aktif di `schedule`, dengan jam kosong di akhir.
+
+Pengiriman ulang pesanan manual dengan isi dan kunci yang sama mengembalikan HTTP 200 setelah penyimpanan pertama. Jika menerima HTTP 409, periksa `code`. Muat ulang katalog untuk `catalogChanged` dan periksa daftar untuk `keyConflict`. Mengubah jam atau sumber termasuk mengubah isi pesanan.
 
 ### Contoh konfirmasi
 
 ```json
 {
   "version": 1,
+  "neededTime": "10:30",
   "shippingIdr": 0,
   "finalAmountIdr": 250000,
   "depositDueIdr": 125000,
@@ -48,12 +54,14 @@ Semua rute berikut berada pada host admin dengan akun aktif. Kirim JSON dengan t
 }
 ```
 
-- Kirim `neededOn` jika tanggal baru disepakati. Ongkir nol wajib untuk ambil sendiri. Gunakan `adjustmentIdr` bertanda dan `adjustmentReason` bila ada perubahan harga. Jika `finalAmountIdr` dikirim, nilainya harus cocok dengan hitungan server.
+- Kirim `neededOn` jika tanggal baru disepakati. Jika `neededTime` tidak dikirim, jam semula dipertahankan. Kirim `null` untuk mengosongkannya atau jam WIB seperti `"10:30"` untuk mengubahnya. Ongkir nol wajib untuk ambil sendiri. Gunakan `adjustmentIdr` bertanda dan `adjustmentReason` bila ada perubahan harga. Jika `finalAmountIdr` dikirim, nilainya harus cocok dengan hitungan server.
 - Sertakan tepat satu `{"itemId":"<id baris>","size":"medium","unitPriceIdr":5000}` dalam `resolutions` untuk setiap baris tertunda. ID merujuk ke `items[].id`, bukan ID katalog. Ukuran yang diterima ialah `kecil`, `medium` atau `besar`.
 - Untuk acara, tetapkan nominal DP berdasarkan persentase pada `policies.depositPercent`. Jika ongkir positif, pilih eksplisit `withShipping` atau `withoutShipping`. Bila ada pecahan rupiah, masukkan hasil pembulatan ke bawah atau ke atas sesuai kesepakatan. DP dan pelunasan yang diterima dicatat melalui API pembayaran terpisah.
 - Perubahan menyimpan riwayat dan audit dalam transaksi yang sama. HTTP 422 menunjukkan input bermasalah. HTTP 409 menunjukkan versi atau tahap sudah tidak sesuai. Pembatalan tidak membalik transaksi kas.
 
 ## Migrasi dan kompatibilitas
+
+Terapkan `0011_order_schedule.sql` sebelum memakai versi aplikasi ini. Kolom detail `manualChannel`, `requestedNeededTime` dan `neededTime` bernilai `null` untuk data lama. Jam awal dan asal pesanan tidak dapat diubah. Jam kesepakatan hanya dapat diubah bersama konfirmasi. Lihat [panduan pengelola](pesanan.md) untuk alur layar dan penanganan gangguan.
 
 Migrasi `0005_order_management.sql` menyimpan tanggal awal dan salinan kebijakan untuk pesanan baru. Pesanan lama tanpa salinan tersebut menggunakan aturan katalog awal. UUID permintaan dinormalisasi ke huruf kecil sejak versi ini. Pencarian data web lama mengabaikan kapitalisasi. Jika beberapa kunci lama hanya berbeda kapitalisasi, server memeriksa yang paling awal. Tinjau duplikat sebelum penerapan dengan kueri berikut tanpa mengubah riwayat otomatis.
 

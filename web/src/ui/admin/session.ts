@@ -93,7 +93,7 @@ function scheduleExpiry() {
   else expiry = window.setTimeout(scheduleExpiry, Math.min(timeLeft, 2_147_483_647))
 }
 
-async function verify(onReady: () => void) {
+async function verify(onReady: (firstVisit: boolean) => void) {
   if (locked || document.hidden) return
   window.clearTimeout(refresh)
   checking?.abort()
@@ -131,7 +131,7 @@ async function verify(onReady: () => void) {
     shell.hidden = false
     // Periksa juga ketika halaman dibiarkan terbuka tanpa tindakan.
     refresh = window.setTimeout(() => void verify(onReady), 60000)
-    if (firstVisit) onReady()
+    onReady(firstVisit)
   } catch {
     if (!locked && !signal.aborted)
       stop('Sesi belum dapat diperiksa.', 'Periksa koneksi lalu coba lagi.', true)
@@ -191,7 +191,7 @@ async function signOut() {
   }
 }
 
-export function startSession(onReady: () => void, onLock: () => void) {
+export function startSession(onReady: (firstVisit: boolean) => void, onLock: () => void) {
   cancelData = onLock
   retry.onclick = () => location.reload()
   logout.onclick = () => void signOut()

@@ -1,0 +1,133 @@
+---
+import { sizes, sizeLabels } from '../product-form'
+import './confirm.css'
+---
+
+<form id="confirm-form" autocomplete="off" novalidate>
+  <fieldset class="panel stack" aria-labelledby="confirm-details">
+    <h2 id="confirm-details">Rincian pesanan</h2>
+    <div id="confirm-items"></div>
+    <template id="confirm-choice">
+      <div class="confirm-pair">
+        <label>
+          Ukuran
+          <select required>
+            <option value="">Pilih ukuran</option>
+            {sizes.map((size) => (
+              <option value={size}>{sizeLabels[size]}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Harga per cup (Rp)
+          <input required inputmode="numeric" maxlength="24" placeholder="Contoh 5.000" />
+        </label>
+      </div>
+    </template>
+    <div id="confirm-notes" hidden>
+      <strong>Catatan pelanggan</strong>
+      <p></p>
+    </div>
+    <div class="confirm-pair">
+      <label>
+        Tanggal kebutuhan
+        <input id="confirm-date" type="date" max="9999-12-31" required />
+      </label>
+      <label>
+        Jam WIB (opsional)
+        <input id="confirm-time" type="time" />
+      </label>
+    </div>
+    <div id="confirm-delivery" hidden>
+      <label>
+        Ongkir (Rp)
+        <input
+          id="confirm-shipping"
+          inputmode="numeric"
+          maxlength="24"
+          required
+          placeholder="Isi 0 jika gratis"
+        />
+      </label>
+    </div>
+    <div class="confirm-pair">
+      <label>
+        Penyesuaian harga
+        <select id="confirm-adjustment-kind">
+          <option value="none">Tanpa penyesuaian</option>
+          <option value="subtract">Potongan</option>
+          <option value="add">Tambahan</option>
+        </select>
+      </label>
+      <label id="confirm-adjustment-field" hidden>
+        Nominal (Rp)
+        <input id="confirm-adjustment" inputmode="numeric" maxlength="24" required />
+      </label>
+    </div>
+    <label id="confirm-reason-field" hidden>
+      Alasan penyesuaian
+      <textarea id="confirm-reason" rows="2" required maxlength="500"></textarea>
+    </label>
+  </fieldset>
+  <div class="panel stack">
+    <fieldset class="stack" id="confirm-review" aria-labelledby="confirm-heading">
+      <h2 id="confirm-heading">Konfirmasi</h2>
+      <p id="confirm-context"></p>
+      <dl class="confirm-amounts" aria-live="polite" aria-atomic="true">
+        <div>
+          <dt>Subtotal</dt>
+          <dd id="confirm-subtotal">—</dd>
+        </div>
+        <div>
+          <dt>Ongkir</dt>
+          <dd id="confirm-fee">—</dd>
+        </div>
+        <div id="confirm-change" hidden>
+          <dt>Penyesuaian</dt>
+          <dd id="confirm-delta">—</dd>
+        </div>
+        <div>
+          <dt>Nilai pesanan</dt>
+          <dd id="confirm-total">—</dd>
+        </div>
+      </dl>
+      <label id="confirm-deposit-field">
+        DP (Rp, opsional)
+        <input id="confirm-deposit" inputmode="numeric" maxlength="24" placeholder="Tanpa DP" />
+      </label>
+      <label id="confirm-basis-field" hidden>
+        Dasar perhitungan DP
+        <select id="confirm-basis" required>
+          <option value="">Pilih dasar DP</option>
+          <option value="withoutShipping">Tanpa ongkir</option>
+          <option value="withShipping">Termasuk ongkir</option>
+        </select>
+      </label>
+      <label id="confirm-rounding-field" hidden>
+        Pembulatan DP
+        <select id="confirm-rounding" required>
+          <option value="">Pilih pembulatan</option>
+          <option value="floor" id="confirm-floor"></option>
+          <option value="ceil" id="confirm-ceil"></option>
+        </select>
+      </label>
+      <div class="confirm-dp" aria-live="polite" aria-atomic="true">
+        <span id="confirm-dp-label">DP disepakati</span>
+        <strong id="confirm-dp-total">—</strong>
+      </div>
+      <p class="confirm-help">Catat pembayaran secara terpisah setelah dana diterima.</p>
+      <ul id="confirm-warnings" hidden></ul>
+      <label class="confirm-agreement">
+        <input id="confirm-agreed" type="checkbox" required />
+        Kode pesanan sudah saya periksa. Pelanggan menyetujui rincian, harga, dan jadwal.
+      </label>
+      <button id="confirm-save" type="submit">
+        Konfirmasi pesanan
+      </button>
+    </fieldset>
+    <span role="alert" class="error" tabindex="-1" id="confirm-error" hidden></span>
+    <button id="confirm-reload" class="outline" type="button" hidden>
+      Periksa ulang pesanan
+    </button>
+  </div>
+</form>

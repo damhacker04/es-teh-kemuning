@@ -16,7 +16,7 @@ Browser pelanggan dan pemilik memakai host terpisah. Worker memeriksa origin, au
 | Admin | `GET /api/dashboard` | Antrean aktif, jumlah permintaan, pesanan hari ini, kas bersih, DP tertunda dan pelunasan jatuh tempo |
 | Admin | `/api/products`, `/api/promotions`, `/api/settings`, `/api/policies` | Pengelolaan toko dan revisi publik |
 | Admin | `/api/media`, `/api/media/:id` | Perpustakaan foto privat |
-| Admin | `/api/orders`, `/api/orders/:id`, `/confirm`, `/transitions` | Pesanan manual dan pemenuhan. Dua jalur terakhir mengikuti ID pesanan |
+| Admin | `/api/orders`, `/api/orders/catalog`, `/api/orders/:id`, `/confirm`, `/transitions` | Daftar, katalog untuk pesanan manual dan pemenuhan. Dua jalur terakhir mengikuti ID pesanan |
 | Admin | `/api/orders/:id/payments`, `/api/reports/*` | Riwayat penerimaan, pengembalian, koreksi dan rekonsiliasi |
 
 Dasbor memprioritaskan pesanan aktif yang harus disiapkan hari ini atau sudah lewat tanggalnya. `depositPending` dan `settlementDue` dapat mencakup pesanan yang sama. Yang kedua dihitung dari tanggal kebutuhan dikurangi masa pelunasan acara pada revisi yang disepakati. Kas bersih hari ini mencakup pengembalian dan koreksi bertanda. Daftar lengkap tersedia melalui API pesanan berpaginasi.
@@ -67,6 +67,7 @@ Jalankan dari `web/`. `npm run db:local` menjalankan migrasi bernomor yang belum
 | 0008 | Integritas riwayat peristiwa, rincian awal dan waktu penyelesaian |
 | 0009 | Batas pencabutan sesi, daftar sesi yang diakhiri dan riwayat perubahan akses |
 | 0010 | Jeda harga per produk dan penolakan varian berharga yang sedang disembunyikan saat menyimpan pesanan |
+| 0011 | Asal pesanan manual, jam permintaan dan jam kesepakatan dalam WIB. Data lama tetap dapat dibaca. |
 
 Sebelum menerapkan ke lingkungan yang sudah berisi transaksi, siapkan cadangan dan uji pemulihannya. Periksa referensi merchant yang hanya berbeda kapitalisasi atau spasi. Jika kueri berikut menghasilkan baris, selesaikan rekonsiliasi terlebih dahulu. Jangan menghapus catatan transaksi untuk melewati indeks unik.
 

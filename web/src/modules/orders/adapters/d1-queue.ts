@@ -1,5 +1,13 @@
 import type { OrderFilter, OrderQueue, QueueEntry } from '../application/queue'
 
+// Harga yang belum lengkap tidak boleh terlihat sebagai estimasi total.
+const selectQueue = `SELECT id, reference, needed_on AS neededOn, needed_time AS neededTime, status, version,
+  final_amount_idr AS finalAmountIdr, source, delivery, purpose, created_at AS createdAt,
+  (SELECT sum(qty) FROM order_items WHERE order_id=orders.id) AS totalCups,
+  (SELECT CASE WHEN count(*)=count(unit_price_idr) THEN sum(qty*unit_price_idr) END
+    FROM order_items WHERE order_id=orders.id) AS estimatedIdr
+  FROM orders`
+
 export class D1Queue implements OrderQueue {
   constructor(private readonly db: D1Database) {}
   async list(filter: OrderFilter) {
@@ -23,12 +31,9 @@ export class D1Queue implements OrderQueue {
     const [rows, counts] = await this.db.batch([
       this.db
         .prepare(
-          `SELECT id, reference, needed_on AS neededOn, status, version,
-        final_amount_idr AS finalAmountIdr, source, delivery, purpose, created_at AS createdAt,
-        (SELECT sum(qty) FROM order_items WHERE order_id=orders.id) AS totalCups
-        FROM orders ${where}
+          `${selectQueue} ${where}
         ORDER BY CASE status WHEN 'requested' THEN 0 WHEN 'confirmed' THEN 1
-          WHEN 'preparing' THEN 1 WHEN 'ready' THEN 1 ELSE 2 END, needed_on, created_at DESC, id
+          WHEN 'preparing' THEN 1 WHEN 'ready' THEN 1 ELSE 2 END, needed_on, needed_time NULLS LAST, created_at DESC, id
         LIMIT ? OFFSET ?`,
         )
         .bind(...values, limit, (page - 1) * limit),
@@ -49,17 +54,19 @@ export class D1Queue implements OrderQueue {
     type Metrics = {
       pending: number
       today: number
+      completedToday: number
       cashIdr: number
       depositPending: number
       settlementDue: number
     }
     // Hitung ringkasan, jatuh tempo dan antrean dari transaksi baca yang sama.
-    const [metrics, queue] = await this.db.batch([
+    const [metrics, queue, schedule] = await this.db.batch([
       this.db
         .prepare(
           `
         SELECT (SELECT count(*) FROM orders WHERE status='requested') AS pending,
           (SELECT count(*) FROM orders WHERE needed_on = ?1 AND status IN ('confirmed','preparing','ready','completed')) AS today,
+          (SELECT count(*) FROM orders WHERE completed_at>=?2 AND completed_at<?3) AS completedToday,
           (SELECT coalesce(sum(amount_idr),0) FROM payments WHERE paid_at>=?2 AND paid_at<?3) AS cashIdr,
           count(*) FILTER (WHERE o.deposit_due_idr>b.net_paid_idr) AS depositPending,
           count(*) FILTER (WHERE o.purpose='acara' AND
@@ -72,9 +79,7 @@ export class D1Queue implements OrderQueue {
       this.db
         .prepare(
           `
-        SELECT id,reference,needed_on AS neededOn,status,version,final_amount_idr AS finalAmountIdr,
-          (SELECT sum(qty) FROM order_items WHERE order_id=orders.id) AS totalCups
-        FROM orders WHERE status IN ('requested','confirmed','preparing','ready')
+        ${selectQueue} WHERE status IN ('requested','confirmed','preparing','ready')
         ORDER BY CASE
           WHEN status<>'requested' AND needed_on<=?1 THEN 0
           WHEN status='requested' AND needed_on>=?1 THEN 1
@@ -83,10 +88,21 @@ export class D1Queue implements OrderQueue {
       `,
         )
         .bind(day.date),
+      this.db
+        .prepare(
+          `${selectQueue} WHERE needed_on=? AND status IN ('confirmed','preparing','ready')
+        ORDER BY needed_time NULLS LAST, created_at, id LIMIT 6`,
+        )
+        .bind(day.date),
     ])
     const totals = metrics?.results[0] as Metrics | undefined
-    if (!totals || !queue || !Object.values(totals).every(Number.isSafeInteger))
+    if (!totals || !queue || !schedule || !Object.values(totals).every(Number.isSafeInteger))
       throw new Error('Ringkasan tidak tersedia')
-    return { ...totals, orders: queue.results as QueueEntry[] }
+    return {
+      ...totals,
+      date: day.date,
+      schedule: schedule.results as QueueEntry[],
+      orders: queue.results as QueueEntry[],
+    }
   }
 }
