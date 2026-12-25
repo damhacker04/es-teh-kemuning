@@ -30,7 +30,7 @@ export function startOrders(session: AbortSignal) {
 
   // Setiap layar punya formulir dan waktu hidup sendiri. Respons lama tidak
   // boleh mengganti layar baru atau menampilkan data setelah sesi dikunci.
-  function mount(screen: Screen) {
+  function mount(screen: Screen, moveFocus = !!current) {
     controller?.abort()
     controller = new AbortController()
     const signal = AbortSignal.any([session, controller.signal])
@@ -47,9 +47,10 @@ export function startOrders(session: AbortSignal) {
       const template = element<HTMLTemplateElement>(current.id + '-template')
       current.replaceChildren(template.content.cloneNode(true))
     }
-    current.querySelector('h1')?.focus({ preventScroll: true })
+    // Saat halaman pertama dibuka, biarkan Tab mencapai tautan "Langsung ke isi".
+    if (moveFocus) current.querySelector('h1')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-    return { target: current, signal }
+    return { target: current, signal, moveFocus }
   }
   function replace(next: string, message?: string, code?: string) {
     if (session.aborted) return
@@ -74,7 +75,7 @@ export function startOrders(session: AbortSignal) {
   }
 
   async function load(id: string, confirm: boolean, message?: string) {
-    const { target, signal } = mount('detail')
+    const { target, signal, moveFocus } = mount('detail')
     const reload = () => replace(detailHash(id))
     target.replaceChildren(
       link('← Semua pesanan', '#', 'order-back'),
@@ -84,17 +85,19 @@ export function startOrders(session: AbortSignal) {
       const order = await adminRequest<OrderDetail>('/api/orders/' + id, { signal })
       if (signal.aborted) return
       if (order.id !== id) throw new Error('Pesanan tidak sesuai.')
+      const focusAfterLoad = moveFocus && document.activeElement === document.body
       if (confirm) {
         if (!canTransition(order.status, 'confirmed')) {
           replace(detailHash(id), 'Status sudah berubah. Periksa riwayat pesanan.')
           return
         }
-        const form = mount('confirm')
+        const form = mount('confirm', focusAfterLoad)
         element<HTMLAnchorElement>('confirm-back').href = detailHash(id)
         element('confirm-reference').textContent = order.reference
         dirty = startConfirm(order, form.signal, (msg) => replace(detailHash(id), msg), reload)
       } else {
         showDetail(target, order, signal, reload, (status) => review(order, status), message)
+        if (focusAfterLoad) target.querySelector('h1')?.focus({ preventScroll: true })
       }
     } catch (error) {
       if (signal.aborted) return

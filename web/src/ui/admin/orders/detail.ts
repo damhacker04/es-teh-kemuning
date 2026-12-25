@@ -185,5 +185,4 @@ export function showDetail(
     target.append(feedback)
   }
   target.append(columns)
-  heading.focus({ preventScroll: true })
 }
