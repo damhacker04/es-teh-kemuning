@@ -12,37 +12,30 @@
   overflow: clip;
 }
 .home[data-theme='hijau'] {
-  --scene: #eee4f1;
   --petal: #c5afd3;
   --accent: #7a538c;
 }
 .home[data-theme='original-kampul'] {
-  --scene: #f4e8e0;
   --petal: #d6aebb;
   --accent: #c5964b;
 }
 .home[data-theme='hijau-kampul'] {
-  --scene: #eee6ec;
   --petal: #cab2cf;
   --accent: #c5964b;
 }
 .home[data-theme='leci'] {
-  --scene: #f5e5eb;
   --petal: #d5a5b7;
   --accent: #b2657d;
 }
 .home[data-theme='apel'] {
-  --scene: #f1e6e0;
   --petal: #ceaab6;
   --accent: #9f5a69;
 }
 .home[data-theme='jasmine'] {
-  --scene: #f3eaf0;
   --petal: #c6add0;
   --accent: #9676a3;
 }
 .home[data-theme='blackcurrant'] {
-  --scene: #eae1ef;
   --petal: #bca2ce;
   --accent: #7a538c;
 }
@@ -76,11 +69,6 @@
   height: 100%;
   pointer-events: none;
   overflow: visible;
-}
-#scenery,
-.former {
-  transform-origin: 50% 390%;
-  transform-box: view-box;
 }
 #art::after {
   content: '';
@@ -194,7 +182,18 @@
   width: min(100%, 680px);
   margin: auto;
 }
-.carousel h1 {
+.label-slot {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.former-label {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.carousel h1,
+.former-label > span {
+  display: block;
   font:
     550 1.125rem/1.25 Inter,
     sans-serif;
@@ -288,7 +287,8 @@
     min-height: 46px;
     font-size: 1.25rem;
   }
-  .carousel h1 {
+  .carousel h1,
+  .former-label > span {
     font-size: 0.9rem;
     padding: 14px 9px;
   }
@@ -307,7 +307,8 @@
     width: 41px;
     min-height: 41px;
   }
-  .carousel h1 {
+  .carousel h1,
+  .former-label > span {
     font-size: 0.84rem;
     min-width: 0;
   }
@@ -316,15 +317,17 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero:not(.paused),
-  .hero:not(.paused) + .story .companions {
-    transition: background-color 1.4s;
-  }
-  .hero:not(.paused) .cup-art {
+  .hero:not(.paused) #art:not(:has(#model:not([hidden]), #product-photo:not([hidden]))) .cup-art {
     animation: bob 5s ease-in-out infinite alternate;
   }
-  .hero:not(.paused) .garden {
+  .hero:not(.paused) .motif {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: sway 6s ease-in-out infinite alternate;
+  }
+  .hero:not(.paused) .motif:nth-child(even) {
+    animation-delay: -3s;
+    animation-duration: 8s;
   }
 }
 @keyframes bob {
@@ -335,9 +338,11 @@
 }
 @keyframes sway {
   from {
-    translate: 0 -1%;
+    translate: 0 -5px;
+    rotate: -1deg;
   }
   to {
-    translate: 0 1%;
+    translate: 0 5px;
+    rotate: 1deg;
   }
 }

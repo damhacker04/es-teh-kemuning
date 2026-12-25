@@ -2,6 +2,7 @@ import type { OrderInput, Quote } from '../../modules/orders/domain/types'
 import { element, money, textNode } from '../shared/display'
 import { sizeName, whatsappURL } from './catalog'
 import { cup } from './order-drink'
+import { settleOrderMotion } from './order-motion'
 
 export interface Receipt {
   reference: string
@@ -23,6 +24,7 @@ function deliveryDetails(order: OrderInput) {
 }
 
 export function screen(id: 'entry' | 'review' | 'success') {
+  settleOrderMotion()
   const main = element('main')
   main.dataset.screen = id
   for (const name of ['entry', 'review', 'success']) element(name).hidden = name !== id

@@ -4,6 +4,7 @@ import Header from '../ui/storefront/Header.astro'
 import Scenery from '../ui/hero/Scenery.astro'
 import Story from '../ui/storefront/Story.astro'
 import '../ui/hero/hero.css'
+import '../ui/storefront/page-motion.css'
 ---
 
 <Page
@@ -12,7 +13,7 @@ import '../ui/hero/hero.css'
   description="Temukan teh favoritmu dari Dapoer Ibu17. Susun pesanan untuk minum sendiri atau acara, lalu konfirmasi dengan Om Agus melalui WhatsApp."
 >
   <main id="main" class="home">
-    <section class="hero" id="hero" aria-label="Pilih rasa teh">
+    <section class="hero paused" id="hero" aria-label="Pilih rasa teh">
       <Header home />
       <div class="stage">
         <div
@@ -48,9 +49,11 @@ import '../ui/hero/hero.css'
           <button type="button" disabled id="prev" aria-label="Rasa sebelumnya">
             ←
           </button>
-          <div aria-live="polite" aria-atomic="true">
-            <h1 id="flavorName">Pilih teh favoritmu</h1>
-            <p id="price"></p>
+          <div class="label-slot">
+            <div id="flavor-label" aria-live="polite" aria-atomic="true">
+              <h1 id="flavorName">Pilih teh favoritmu</h1>
+              <p id="price"></p>
+            </div>
           </div>
           <button type="button" disabled id="next" aria-label="Rasa berikutnya">
             →

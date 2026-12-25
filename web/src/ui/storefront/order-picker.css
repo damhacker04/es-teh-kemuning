@@ -58,17 +58,24 @@
 }
 #selected-picture {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   position: absolute;
   inset: 0;
 }
 #selected-picture .order-cup {
+  grid-area: 1/1;
+  min-width: 0;
+  min-height: 0;
   position: relative;
   aspect-ratio: 270/351;
   width: 53%;
   max-width: 270px;
   rotate: 7deg;
   filter: drop-shadow(8px 18px 12px #572d3515);
+}
+#selected-picture [data-exiting] {
+  pointer-events: none;
 }
 .order-cup img {
   display: block;
@@ -105,11 +112,11 @@
   font-size: 0.72rem;
   margin-top: 10px;
 }
-#drink:has(.photo) .tea-type,
-#drink:has(.photo) #art-caption,
-#drink:has(.photo) .picture-tag,
+#drink:has(.photo:not([data-exiting])) .tea-type,
+#drink:has(.photo:not([data-exiting])) #art-caption,
+#drink:has(.photo:not([data-exiting])) .picture-tag,
 #drink:has(#selected-picture:empty) #art-caption {
-  display: none;
+  visibility: hidden;
 }
 .product-options {
   min-width: 0;
@@ -119,10 +126,13 @@
   font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 900;
   line-height: 1.05;
+  min-height: 2.1em;
+  align-content: center;
   margin-block: 12px;
 }
 #product-description {
   font-size: 0.91rem;
+  min-height: 3.1em;
 }
 .picker-label {
   display: flex;
@@ -201,6 +211,7 @@
 }
 #feedback {
   display: block;
+  min-height: 22px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--wine);
@@ -269,8 +280,8 @@
   color: inherit;
 }
 @media (hover: hover) {
-  #size-options button:hover,
-  #flavor-options button:hover {
+  #size-options button[aria-pressed='false']:hover,
+  #flavor-options button[aria-pressed='false']:hover {
     background: var(--pink);
     box-shadow: 0 3px 0 #782d3822;
   }
@@ -311,29 +322,66 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .product-preview {
-    transition: background-color 0.45s ease-out;
+    transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: order-arrive 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  #selected-picture .order-cup {
-    animation: drink-arrive 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  .product-options,
+  #review,
+  #success,
+  #selected-picture .photo img {
+    animation: order-fade 0.25s ease-out;
   }
-  @keyframes drink-arrive {
-    from {
-      opacity: 0.1;
-      transform: translateX(26px) rotate(4deg) scale(0.96);
-    }
+  #size-options button,
+  #flavor-options button,
+  #add-drink,
+  .radio-row label {
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
   }
-  #feedback:not(:empty) {
-    animation: drink-added 0.25s ease-out;
+  #cart-count > span {
+    display: inline-block;
+    animation: cup-count 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  #cart-count > span,
   #subtotal > span {
     display: inline-block;
-    animation: drink-added 0.25s ease-out;
+    animation: subtotal-change 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  @keyframes drink-added {
+  .cart-updated {
+    animation: cart-highlight 0.9s ease-out;
+  }
+  @keyframes order-arrive {
     from {
-      opacity: 0.1;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes order-fade {
+    from {
+      opacity: 0.4;
+    }
+  }
+  @keyframes cup-count {
+    from {
+      transform: scale(1.25);
+    }
+  }
+  @keyframes subtotal-change {
+    from {
+      opacity: 0.4;
       transform: translateY(4px);
+    }
+  }
+  @keyframes cart-highlight {
+    from {
+      background-color: var(--pink);
+      box-shadow: 0 0 0 10px var(--pink);
+    }
+    to {
+      background-color: transparent;
+      box-shadow: 0 0 0 0 transparent;
     }
   }
 }

@@ -13,6 +13,12 @@ Gunakan data fiktif selama pengujian. [Jalankan aplikasi lokal](../README.md#men
 
 [Ketentuan](http://localhost:8787/ketentuan) memuat enam topik dasar. Informasi tambahan dan angka kebijakan mengikuti data terbit. Tanpa JavaScript, panduan umum tetap bisa dibaca dan [kontak](http://localhost:8787/kontak) bisa diperiksa. Nomor tidak ditanam dalam aplikasi. Data awal sengaja mengosongkannya. [Pengaturan toko](api-management.md) mengatur publikasi nomor melalui akun pemilik.
 
+## Mengatur gerakan
+
+Tekan **Jeda animasi** di dekat gelas untuk menghentikan putaran dan gerakan dekorasi di Beranda. Panah dan geser tetap berfungsi. Pilih **Lanjutkan animasi** untuk mengaktifkannya kembali. Preferensi **Kurangi gerakan** pada perangkat berlaku juga di formulir dan Ketentuan. Saat aktif, tombol jeda disembunyikan.
+
+Jika Om Agus menerbitkan foto produk, Beranda dan formulir mengutamakan foto itu. Gelas 3D di Beranda adalah ilustrasi kemasan. [Panduan animasi dan 3D](animasi.md) menjelaskan pemuatan, pengujian dan penambahan rasa.
+
 ## Jika proses terhenti
 
 | Keadaan | Tindakan pelanggan |
@@ -26,7 +32,7 @@ Gunakan data fiktif selama pengujian. [Jalankan aplikasi lokal](../README.md#men
 
 ## Catatan pengembang
 
-- [Halaman Astro](../web/src/pages/) dan [komponen pelanggan](../web/src/ui/storefront/) mengatur tampilan. [Pemilih Beranda](../web/src/ui/hero/picker.ts) memuat modul Three.js secara dinamis. API toko menjadi sumber nama, foto, jadwal, harga, promo dan ketentuan.
+- [Halaman Astro](../web/src/pages/) dan [komponen pelanggan](../web/src/ui/storefront/) mengatur tampilan. [Pemilih Beranda](../web/src/ui/hero/picker.ts) meneruskan pilihan ke [pengendali animasi](../web/src/ui/hero/stage.ts). API toko menjadi sumber nama, foto, jadwal, harga, promo dan ketentuan.
 - [Perhitungan keranjang](../web/src/modules/orders/domain/quote.ts) digunakan untuk pratinjau maupun pemeriksaan server. [Penyimpanan](../web/src/modules/orders/application/submit.ts) memeriksa kunci pengulangan sebelum menilai revisi harga. Lihat [kontrak HTTP](api-orders.md).
 - `sessionStorage` menampung ID varian, jumlah valid, keperluan, cara menerima, tanggal dan nomor revisi. Penanda terpisah hanya menampung UUID pengiriman yang belum pasti. Harga, catatan, token verifikasi dan kode hasil tidak masuk penyimpanan ini. Data sementara dibersihkan setelah berhasil.
 - Jalankan `npm run verify`, lalu `npm run test:e2e` di direktori `web/`. [Tes pemesanan](../web/tests/e2e/order-flow.spec.ts) menyimulasikan putus koneksi setelah penyimpanan di D1 dan memeriksa tautan WhatsApp tanpa mengirim pesan. [Tes navigasi](../web/tests/e2e/storefront.spec.ts) mencakup gerakan, keyboard, FAQ dan bantuan tanpa JavaScript.
