@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { D1Payments } from '../../src/modules/payments/adapters/d1-payments'
 import { adminClient } from './admin-client'
 
 const before = Date.parse('2025-12-31T16:59:59Z') / 1000
@@ -82,6 +83,157 @@ describe('Buku mutasi merchant', () => {
     ).run()
     expect((await send('POST', path, deposit)).status).toBe(403)
     expect(await counts()).toEqual({ payments: 0, events: 0, audit: 0, version: 2 })
+  })
+
+  it('meringkas setiap pesanan lintas halaman dengan batas bulan WIB dan tanpa mengubah transaksi asal', async () => {
+    const { send, get } = await adminClient()
+    const reader = new D1Payments(env.DB)
+    await order()
+    await order('b')
+    expect(await reader.history('a', 1, 1, '2026-01')).toMatchObject({
+      receivedCount: 0,
+      total: 0,
+      monthNetIdr: 0,
+      payments: [],
+    })
+    const receipt = await send('POST', path, deposit)
+    const { id } = await receipt.json<{ id: string }>()
+    await responseBody(
+      await send('POST', '/api/orders/b/payments', {
+        ...deposit,
+        paidAt: after,
+        merchantReference: 'QRIS-B',
+      }),
+      201,
+    )
+    await responseBody(
+      await send('POST', path, {
+        ...deposit,
+        type: 'settlement',
+        version: 3,
+        paidAt: after,
+        merchantReference: 'QRIS-SISA',
+      }),
+      201,
+    )
+    const revision = {
+      type: 'adjustment',
+      merchantVerified: true,
+      paidAt: after + 1,
+      amountIdr: -5000,
+      version: 4,
+      relatedPaymentId: id,
+      reason: 'Salah nominal',
+    }
+    await responseBody(await send('POST', path, revision), 201)
+    await responseBody(
+      await send('POST', path, {
+        ...revision,
+        version: 5,
+        amountIdr: 2000,
+        paidAt: after + 2,
+      }),
+      201,
+    )
+    const original = {
+      id,
+      type: 'deposit',
+      amountIdr: 125000,
+      correctedIdr: 122000,
+      refundableIdr: 122000,
+      availableIdr: 122000,
+      relatedReference: null,
+    }
+    expect(await reader.history('a', 4, 1, '2025-12')).toMatchObject({
+      receivedCount: 2,
+      total: 4,
+      monthWib: '2025-12',
+      monthNetIdr: 125000,
+      netPaidIdr: 247000,
+      balanceIdr: 3000,
+      payments: [original],
+    })
+    expect(await reader.history('a', 1, 1, '2026-01')).toMatchObject({
+      receivedCount: 2,
+      total: 4,
+      monthNetIdr: 122000,
+      monthWib: '2026-01',
+      payments: [
+        { type: 'adjustment', amountIdr: 2000, availableIdr: null, relatedReference: 'QRIS-A' },
+      ],
+    })
+    expect(await responseBody(await get(path + '?page=4&limit=1'))).toMatchObject({
+      receivedCount: 2,
+      monthWib: expect.stringMatching(/^\d{4}-\d{2}$/),
+      payments: [original],
+    })
+    await expect(reader.history('a', 1, 1, '2026-13')).rejects.toThrow('Bulan WIB tidak valid')
+  })
+
+  it('menampilkan sisa dana asal setelah koreksi pengembalian berulang pada pesanan batal', async () => {
+    const { send } = await adminClient()
+    const reader = new D1Payments(env.DB)
+    await order()
+    const { id } = await (await send('POST', path, deposit)).json<{ id: string }>()
+    await env.DB.prepare("UPDATE orders SET status='cancelled',version=4 WHERE id='a'").run()
+    const refund = {
+      type: 'refund',
+      amountIdr: -120000,
+      relatedPaymentId: id,
+      reason: 'Pesanan batal',
+      version: 4,
+      merchantReference: 'QRIS-R',
+      merchantVerified: true,
+      paidAt: after,
+    }
+    const { id: returned } = await (await send('POST', path, refund)).json<{ id: string }>()
+    const adjustment = {
+      type: 'adjustment',
+      amountIdr: 10000,
+      relatedPaymentId: returned,
+      reason: 'Koreksi pengembalian',
+      version: 5,
+      merchantVerified: true,
+      paidAt: after + 1,
+    }
+    await responseBody(await send('POST', path, adjustment), 201)
+    const final = { ...adjustment, version: 6, amountIdr: -2000, paidAt: after + 2 }
+    const key = crypto.randomUUID()
+    const saved = await responseBody(await send('POST', path, final, key), 201)
+    expect(await responseBody(await send('POST', path, final, key))).toEqual(saved)
+    const summary = {
+      version: 7,
+      status: 'cancelled',
+      balanceIdr: null,
+      netPaidIdr: 13000,
+      receivedCount: 1,
+      monthNetIdr: -112000,
+      total: 4,
+    }
+    expect(await reader.history('a', 1, 1, '2026-01')).toMatchObject({
+      ...summary,
+      payments: [{ type: 'adjustment', relatedReference: 'QRIS-R', availableIdr: null }],
+    })
+    expect(await reader.history('a', 3, 1, '2026-01')).toMatchObject({
+      ...summary,
+      payments: [
+        {
+          type: 'refund',
+          amountIdr: -120000,
+          correctedIdr: -112000,
+          refundableIdr: null,
+          availableIdr: 13000,
+          relatedReference: 'QRIS-A',
+        },
+      ],
+    })
+    expect(await reader.history('a', 4, 1, '2026-01')).toMatchObject({
+      ...summary,
+      payments: [
+        { type: 'deposit', correctedIdr: 125000, refundableIdr: 13000, availableIdr: 13000 },
+      ],
+    })
+    expect(await reader.history('a', 5, 1, '2026-01')).toMatchObject({ ...summary, payments: [] })
   })
 
   it('dua pengiriman paralel satu kunci menghasilkan satu entri, satu versi dan satu audit', async () => {

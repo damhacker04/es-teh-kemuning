@@ -1,0 +1,130 @@
+---
+import './form.css'
+---
+
+<div class="pay-entry">
+  <form id="pay-form" autocomplete="off" novalidate>
+    <fieldset id="pay-fields" class="panel stack" aria-labelledby="pay-heading" disabled>
+      <h2 id="pay-heading">Pembayaran QRIS</h2>
+      <div class="pay-advice">
+        <svg
+          aria-hidden="true"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2 3.5 5.5V12q0 6 8.5 10 8.5-4 8.5-10V5.5Z" />
+          <path d="m8 12 2.5 2.5L16 9" />
+        </svg>
+        <div>
+          <strong id="pay-guidance">Periksa mutasi merchant</strong>
+          <p id="pay-instructions">Cocokkan jumlah dan referensi dengan dana yang masuk.</p>
+        </div>
+      </div>
+      <dl class="pay-figures" id="pay-source" hidden>
+        <div>
+          <dt>Referensi asal</dt>
+          <dd id="pay-original"></dd>
+        </div>
+        <div>
+          <dt>Waktu transaksi asal</dt>
+          <dd id="pay-original-time"></dd>
+        </div>
+        <div>
+          <dt id="pay-record-label">Nominal tercatat</dt>
+          <dd id="pay-recorded"></dd>
+        </div>
+        <div>
+          <dt>Sisa dana penerimaan</dt>
+          <dd id="pay-available"></dd>
+        </div>
+      </dl>
+      <label>
+        <span id="pay-amount-label">Nominal diterima (Rp)</span>
+        <input
+          id="pay-amount"
+          inputmode="numeric"
+          required
+          maxlength="24"
+          placeholder="Contoh 125.000"
+          aria-describedby="pay-amount-hint"
+        />
+        <small id="pay-amount-hint"></small>
+      </label>
+      <label>
+        <span id="pay-reference-label">Referensi transaksi</span>
+        <input
+          id="pay-reference"
+          maxlength="120"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Contoh QR-3012-K7M4"
+        />
+      </label>
+      <label>
+        <span id="pay-time-label">Waktu penerimaan (WIB)</span>
+        <input id="pay-time" type="datetime-local" step="1" required />
+      </label>
+      <label id="pay-reason-label" hidden>
+        Alasan wajib
+        <textarea
+          id="pay-reason"
+          rows="2"
+          maxlength="500"
+          aria-describedby="pay-privacy"
+        ></textarea>
+        <small id="pay-privacy">Hindari nama, nomor telepon, dan data rekening pelanggan.</small>
+      </label>
+      <label class="pay-agreement">
+        <input id="pay-verified" type="checkbox" required />
+        <span id="pay-verification">
+          Saya sudah mencocokkan transaksi ini dengan mutasi merchant.
+        </span>
+      </label>
+    </fieldset>
+    <section class="panel stack" aria-labelledby="pay-summary">
+      <h2 id="pay-summary">Setelah disimpan</h2>
+      <dl class="pay-figures" aria-live="polite" aria-atomic="true">
+        <div>
+          <dt>Total pesanan</dt>
+          <dd id="pay-total"></dd>
+        </div>
+        <div>
+          <dt id="pay-paid-label">Sudah dibayar</dt>
+          <dd id="pay-paid"></dd>
+        </div>
+        <div>
+          <dt id="pay-action"></dt>
+          <dd id="pay-delta">—</dd>
+        </div>
+        <div class="pay-result">
+          <dt id="pay-balance-label">Sisa tagihan</dt>
+          <dd id="pay-balance">—</dd>
+        </div>
+      </dl>
+      <p id="pay-warning" class="pay-advice" hidden></p>
+      <p id="pay-note">Pencatatan ini tidak memindahkan dana.</p>
+      <p role="alert" class="error" tabindex="-1" id="pay-error" hidden></p>
+      <button id="pay-save" type="submit" disabled>
+        Simpan pembayaran
+      </button>
+      <a id="pay-check" target="_blank" rel="noopener" hidden>
+        Buka riwayat di tab baru
+      </a>
+      <button id="pay-retry" type="button" hidden>
+        Coba lagi dengan data yang sama
+      </button>
+      <button id="pay-reload" type="button" class="outline" hidden>
+        Periksa riwayat
+      </button>
+      <button id="pay-cancel" type="button" class="outline">
+        Kembali
+      </button>
+    </section>
+  </form>
+</div>

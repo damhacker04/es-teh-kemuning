@@ -6,6 +6,7 @@ import { startSession } from './session'
 import { adminRequest, AdminError } from './api'
 import { startOrders } from './orders/router'
 import { home } from './orders/home'
+import { startPayments } from './payments/router'
 
 const section = element('main').dataset.section
 
@@ -32,9 +33,9 @@ async function report(signal: AbortSignal) {
   const [cash, balances, sales] = await Promise.all([
     adminRequest<Cashflow>('/api/reports/cashflow', { signal }),
     adminRequest<Outstanding>('/api/reports/balances', { signal }),
-    section === 'laporan' ? adminRequest<Sales>('/api/reports/sales', { signal }) : null,
+    adminRequest<Sales>('/api/reports/sales', { signal }),
   ])
-  if (sales && sales.monthWib !== cash.monthWib) {
+  if (sales.monthWib !== cash.monthWib) {
     throw new AdminError(409, 'Periode laporan berubah. Muat ulang untuk melihat bulan terbaru.')
   }
   const results = element('results')
@@ -43,11 +44,9 @@ async function report(signal: AbortSignal) {
     row.replaceChildren(textNode('span', label), textNode('strong', value))
     results.appendChild(row)
   }
-  if (sales) {
-    results.appendChild(textNode('h3', 'Penjualan'))
-    line('Pesanan selesai', String(sales.completedOrders))
-    line('Nilai pesanan selesai', money(sales.salesIdr))
-  }
+  results.appendChild(textNode('h3', 'Penjualan'))
+  line('Pesanan selesai', String(sales.completedOrders))
+  line('Nilai pesanan selesai', money(sales.salesIdr))
   results.appendChild(textNode('h3', 'Arus kas'))
   line('Penerimaan', money(cash.receivedIdr))
   line('Pengembalian dana', money(cash.refundsIdr))
@@ -67,6 +66,7 @@ async function report(signal: AbortSignal) {
 }
 
 let request: AbortController | undefined
+let refreshPayments: (() => void) | undefined
 
 async function load(signal: AbortSignal) {
   const message = element('status')
@@ -89,7 +89,10 @@ async function load(signal: AbortSignal) {
 startSession(
   (firstVisit) => {
     // Segarkan ringkasan setelah pemeriksaan sesi. Jangan timpa isian editor.
-    if (!firstVisit && section) return
+    if (!firstVisit && section) {
+      refreshPayments?.()
+      return
+    }
     request?.abort()
     request = new AbortController()
     const { signal } = request
@@ -97,6 +100,7 @@ startSession(
     else if (section === 'media') startMedia(signal)
     else if (section === 'promo') startPromotions(signal)
     else if (section === 'pesanan') startOrders(signal)
+    else if (section === 'pembayaran') refreshPayments = startPayments(signal)
     else if (document.getElementById('status')) void load(signal)
   },
   () => request?.abort(),

@@ -5,6 +5,7 @@ import { cupArt, sizeLabels } from '../product-form'
 import { orderHistory } from './history'
 import { badge, button, clock, dateLabel, link, method, node, timestamp } from './presentation'
 import { actions, paymentNotice } from './workflow'
+import { paymentActions } from '../payments/actions'
 
 function value(box: HTMLElement, label: string, text: string, emphasize = false) {
   const row = node('div', emphasize ? 'order-total' : '')
@@ -169,10 +170,17 @@ export function showDetail(
     panel.append(confirm)
   }
   const options = actions(order)
+  panel.append(...paymentActions(order, true))
   for (const key of Object.keys(options) as Transition['status'][]) {
     if (canTransition(order.status, key))
       panel.append(
-        button(options[key], 'action-' + key, () => review(key), closesWithoutDelivery(key)),
+        button(
+          options[key],
+          'action-' + key,
+          () => review(key),
+          closesWithoutDelivery(key) ||
+            (order.status === 'confirmed' && (order.balanceIdr ?? 0) > 0),
+        ),
       )
   }
   if (order.status === 'completed') panel.append(link('Lihat laporan', '/laporan', 'button'))

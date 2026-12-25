@@ -1,0 +1,93 @@
+---
+import PaymentForm from './PaymentForm.astro'
+import './payments.css'
+---
+
+<div id="payments" class="stack">
+  <section id="payment-home" class="stack">
+    <header class="order-heading">
+      <div class="stack">
+        <h1 tabindex="-1">Pembayaran</h1>
+        <p>Periksa transaksi QRIS dan tagihan pesanan.</p>
+      </div>
+      <a class="button outline" href="/pesanan">
+        Lihat pesanan →
+      </a>
+    </header>
+    <form role="search" id="payment-search" autocomplete="off">
+      <label for="payment-code">Kode pesanan</label>
+      <div>
+        <input
+          id="payment-code"
+          type="search"
+          placeholder="D17-K7M4P9"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="32"
+          required
+          disabled
+        />
+        <button id="payment-find" disabled>
+          Cari
+        </button>
+      </div>
+      <p id="payment-search-result" role="status"></p>
+    </form>
+    <div id="results" class="stack">
+      <div class="cash-heading">
+        <label for="cash-period">Bulan transaksi · WIB</label>
+        <input
+          type="month"
+          id="cash-period"
+          min="1970-01"
+          max="9999-12"
+          pattern="[0-9]{4}-(0[1-9]|1[0-2])"
+          placeholder="YYYY-MM"
+          required
+          disabled
+        />
+        <button type="button" id="cash-now" class="outline" disabled>
+          Bulan ini
+        </button>
+      </div>
+      <section
+        id="cash-totals"
+        class="money-banner stack"
+        aria-label="Ringkasan transaksi"
+      ></section>
+      <div class="payment-pair">
+        <section class="panel stack">
+          <h2 id="cash-title" tabindex="-1">
+            Riwayat QRIS
+          </h2>
+          <div id="cash-entries" class="cash-entries"></div>
+        </section>
+        <section class="panel stack" id="payment-attention">
+          <h2 tabindex="-1">Perlu diperiksa</h2>
+          <p>Semua periode</p>
+          <div id="balance-summary"></div>
+          <label for="balance-kind">Tampilkan pesanan</label>
+          <select id="balance-kind" disabled>
+            <option value="">Semua yang perlu diperiksa</option>
+            <option value="due">Belum lunas</option>
+            <option value="overpaid">Kelebihan bayar</option>
+            <option value="cancelled">Dana pesanan batal</option>
+          </select>
+          <div id="balance-entries" class="cash-entries"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section id="payment-detail" class="stack" hidden></section>
+  <section id="payment-editor" class="stack" hidden></section>
+  <template id="payment-form-template">
+    <header class="stack">
+      <a class="order-back" id="payment-back">
+        ← Kembali ke rincian
+      </a>
+      <h1 tabindex="-1" id="payment-heading"></h1>
+      <p id="payment-context"></p>
+    </header>
+    <PaymentForm />
+  </template>
+</div>

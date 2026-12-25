@@ -29,6 +29,11 @@ export async function logout(c: AdminContext) {
   return c.json({ redirect: local ? '/login' : '/cdn-cgi/access/logout' })
 }
 
+function recentUntil(c: AdminContext, now: number) {
+  const issued = c.var.session.authenticatedAt
+  return issued && issued <= now + 30 ? Math.min(c.var.session.expiresAt, issued + 600) : 0
+}
+
 export async function session(c: AdminContext) {
   const sessionExpiresAt = c.var.session.expiresAt
   const serverTime = Math.floor(Date.now() / 1000)
@@ -46,6 +51,7 @@ export async function session(c: AdminContext) {
     permissions: permissionsFor(c.var.owner.role),
     local: !!c.var.services.local,
     sessionExpiresAt,
+    correctionUntil: recentUntil(c, serverTime),
     serverTime,
     csrfToken,
     expiresAt,
@@ -99,9 +105,9 @@ export const guardWrite: MiddlewareHandler<HttpEnv> = async (c, next) => {
       typeof data === 'object' &&
       ('confirmWhatsappNumber' in data || ('type' in data && data.type === 'adjustment'))
     ) {
-      const issued = c.var.session.authenticatedAt
       const now = Date.now() / 1000
-      if (!issued || now - issued > 600 || issued > now + 30) {
+      if (now > recentUntil(c, now)) {
+        c.header('X-Admin-Reauth', 'required')
         throw new MutationError(
           403,
           'Masuk kembali sebelum mengubah nomor atau mengoreksi pembayaran.',

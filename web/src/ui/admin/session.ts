@@ -4,6 +4,7 @@ interface OwnerSession {
   owner: { id: string; displayName: string; role: 'owner' }
   local: boolean
   serverTime: number
+  correctionUntil?: number
   sessionExpiresAt: number
   csrfToken: string
   expiresAt: number
@@ -45,6 +46,8 @@ function stop(title: string, description: string, canRetry = false) {
   element('session-message').textContent = description
   element('sign-in').hidden = canRetry
   retry.hidden = !canRetry
+  retry.textContent = 'Periksa sesi lagi'
+  retry.onclick = () => location.reload()
   element('session-title').focus()
 }
 
@@ -55,7 +58,20 @@ function expired() {
 // Redirect Cloudflare Access pada permintaan fetch juga perlu menutup layar privat.
 export function requireAccess(response: Response) {
   if (response.status === 401 || response.type === 'opaqueredirect') expired()
-  else if (response.status === 403) stop('Akses ditolak.', 'Gunakan akun pemilik yang terdaftar.')
+  else if (
+    response.status === 403 &&
+    response.headers.get('X-Admin-Reauth') === 'required' &&
+    current
+  ) {
+    const session = current
+    stop(
+      'Masuk kembali',
+      'Waktu verifikasi 10 menit telah habis. Keluar lalu masuk kembali dan periksa riwayat sebelum melanjutkan.',
+      true,
+    )
+    retry.textContent = 'Keluar untuk masuk kembali'
+    retry.onclick = () => void finishSignOut(session)
+  } else if (response.status === 403) stop('Akses ditolak.', 'Gunakan akun pemilik yang terdaftar.')
   else return
   throw new Error('Akses pengelola ditolak.')
 }
@@ -143,6 +159,14 @@ export function serverNow() {
   return current.serverTime + Math.floor((performance.now() - current.checkedAt) / 1000)
 }
 
+export function canCorrectPayment() {
+  return !!current && !locked && serverNow() < (current.correctionUntil ?? 0)
+}
+
+export function hasLoginTime() {
+  return (current?.correctionUntil ?? 0) > 0
+}
+
 export function writeToken() {
   if (locked || !current || document.hidden) throw new Error('Periksa sesi sebelum menyimpan.')
   if ((current.expiresAt - current.serverTime) * 1000 <= performance.now() - current.checkedAt) {
@@ -151,10 +175,10 @@ export function writeToken() {
   return current.csrfToken
 }
 
-async function signOut() {
-  if (!current || locked) return
-  const session = current
+async function finishSignOut(session: OwnerSession & { checkedAt: number }) {
   clearPrivateView()
+  retry.hidden = true
+  retry.onclick = null
   element('session-title').textContent = 'Keluar dari akun…'
   element('session-message').textContent = 'Menutup sesi pengelola.'
   try {
@@ -194,7 +218,9 @@ async function signOut() {
 export function startSession(onReady: (firstVisit: boolean) => void, onLock: () => void) {
   cancelData = onLock
   retry.onclick = () => location.reload()
-  logout.onclick = () => void signOut()
+  logout.onclick = () => {
+    if (current && !locked) void finishSignOut(current)
+  }
   if (channel)
     channel.onmessage = (event) => {
       if (event.data === 'logout') expired()

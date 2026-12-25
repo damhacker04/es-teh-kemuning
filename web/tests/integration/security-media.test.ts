@@ -82,6 +82,7 @@ describe('Perlindungan mutasi pengelola', () => {
         bindings,
       )
       expect(res.status).toBe(403)
+      expect(res.headers.get('X-Admin-Reauth')).toBe('required')
       expect(await res.text()).toContain('Masuk kembali')
     }
   })
