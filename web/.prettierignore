@@ -1,0 +1,12 @@
+node_modules
+dist
+.wrangler
+.astro
+playwright-report
+test-results
+lighthouse-report.*
+package-lock.json
+public/
+coverage/
+wrangler.production.jsonc
+wrangler.staging.jsonc

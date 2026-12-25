@@ -1,0 +1,48 @@
+---
+import './global.css'
+interface Props {
+  title: string
+  admin?: boolean
+}
+const { title, admin = false } = Astro.props
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#782d38" />
+    {admin && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="icon" href="/brand/logo.jpg" />
+    <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title} · Dapoer Ibu17</title>
+  </head>
+  <body>
+    <a href="#main" class="skip">
+      Langsung ke isi
+    </a>
+    {!admin && (
+      <header class="top width">
+        <a class="brand" href="/">
+          <img src="/brand/logo.jpg" alt="" width="44" height="44" />
+          Dapoer Ibu17
+        </a>
+        <nav aria-label="Navigasi utama">
+          <a href="/ketentuan">Ketentuan</a>
+          <a class="button" href="/pesan">
+            Susun pesanan <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </header>
+    )}
+    <slot />
+    {!admin && (
+      <footer class="width">
+        <strong>Dapoer Ibu17</strong>
+        <span>Stand buka setiap hari · 08.00–17.30 WIB</span>
+        <a href="/ketentuan">Ketentuan pemesanan</a>
+      </footer>
+    )}
+  </body>
+</html>

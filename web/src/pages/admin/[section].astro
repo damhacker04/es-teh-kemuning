@@ -1,0 +1,9 @@
+---
+import Admin from '../../ui/admin/Admin.astro'
+import { sections } from '../../ui/admin/sections'
+export function getStaticPaths() {
+  return sections.map(({ slug }) => ({ params: { section: slug } }))
+}
+---
+
+<Admin active={Astro.params.section} />

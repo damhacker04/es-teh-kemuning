@@ -1,0 +1,37 @@
+import { D1Catalog } from '../modules/catalog/adapters/d1-catalog'
+import { PublishedMedia } from '../modules/catalog/adapters/d1-media'
+import { D1Content } from '../modules/content/adapters/d1-content'
+import { D1Owners } from '../modules/identity/adapters/d1-owners'
+import { D1Orders } from '../modules/orders/adapters/d1-orders'
+import { D1Queue } from '../modules/orders/adapters/d1-queue'
+import { D1Payments } from '../modules/payments/adapters/d1-payments'
+import { D1Reports } from '../modules/reports/adapters/d1-reports'
+import { wibDay } from '../shared/wib'
+import type { Bindings } from './infrastructure/bindings'
+import type { BotCheck } from './infrastructure/turnstile'
+import type { IdentityProvider } from '../modules/identity/application/owner'
+
+export interface Security {
+  identity: IdentityProvider
+  challenge: BotCheck
+}
+async function fingerprint(value: string) {
+  const data = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return Array.from(new Uint8Array(data), (n) => n.toString(16).padStart(2, '0')).join('')
+}
+export function bootstrap(env: Bindings, security: Security, now = new Date()) {
+  return {
+    ...security,
+    day: wibDay(now),
+    fingerprint,
+    catalog: new D1Catalog(env.DB),
+    media: new PublishedMedia(env.DB, env.MEDIA),
+    content: new D1Content(env.DB),
+    owners: new D1Owners(env.DB),
+    writer: new D1Orders(env.DB),
+    queue: new D1Queue(env.DB),
+    payments: new D1Payments(env.DB),
+    reports: new D1Reports(env.DB),
+  }
+}
+export type Services = ReturnType<typeof bootstrap>

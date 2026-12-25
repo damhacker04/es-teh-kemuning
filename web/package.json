@@ -1,0 +1,61 @@
+{
+  "name": "dapoer-ibu17",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0",
+    "npm": ">=11"
+  },
+  "packageManager": "npm@11.19.1",
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  },
+  "scripts": {
+    "dev": "npm run db:local && npm run build && npm run preview",
+    "preview": "wrangler dev --local --config wrangler.local.jsonc --show-interactive-dev-session=false",
+    "dev:ui": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "check": "astro check && tsc -p tsconfig.worker.json",
+    "lint": "eslint src tests && node scripts/architecture.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:workers": "vitest run --config vitest.workers.ts",
+    "test:e2e": "playwright test",
+    "db:migrate": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc",
+    "db:local": "npm run db:migrate && wrangler d1 execute DB --local --config wrangler.local.jsonc --file dev/owner.sql",
+    "worker:check": "wrangler deploy --dry-run --config wrangler.jsonc --outdir .wrangler/check",
+    "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run test:workers && npm run build && npm run worker:check",
+    "lighthouse": "lighthouse http://localhost:8787/ --output html --output-path ./lighthouse-report.html --chrome-flags=--headless"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "hono": "^4.0.0",
+    "zod": "^4.0.0",
+    "jose": "^6.0.0",
+    "three": "^0.188.0",
+    "gsap": "^3.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.188.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "lighthouse": "^13.9.1",
+    "prettier": "^3.0.0",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.61.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.177.0",
+    "@cloudflare/vitest-plugin": "^1.4.0"
+  }
+}

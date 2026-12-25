@@ -1,0 +1,3 @@
+Logo dan ilustrasi Dapoer Ibu17 berasal dari materi proyek dan ekspor desain yang disetujui.
+Ikon navigasi dari Lucide (https://lucide.dev), warna disesuaikan. Lisensi di Lucide.txt.
+Fraunces dan Inter menggunakan SIL Open Font License. Lihat ../fonts/Fraunces-OFL.txt dan ../fonts/Inter-OFL.txt.

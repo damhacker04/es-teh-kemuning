@@ -1,0 +1,44 @@
+.terms {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: start;
+  gap: 28px;
+}
+.terms nav {
+  position: sticky;
+  top: 32px;
+}
+.terms nav a {
+  text-decoration: none;
+}
+.terms h2 {
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+details {
+  border-top: 1px solid var(--line);
+}
+summary {
+  font-weight: 600;
+  padding-block: 14px;
+}
+details p {
+  padding-bottom: 15px;
+}
+details strong {
+  font-size: 0.8rem;
+  color: #8c510e;
+  background: #fceacc;
+  padding: 5px 10px;
+  border-radius: 22px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  .terms {
+    display: block;
+  }
+  .terms nav {
+    display: none;
+  }
+}

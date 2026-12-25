@@ -1,0 +1,122 @@
+---
+import Page from '../ui/shared/Page.astro'
+import '../ui/storefront/terms.css'
+const groups: [string, [string, string, boolean?][]][] = [
+  [
+    'Pemesanan dan harga',
+    [
+      [
+        'Kapan pesanan diterima?',
+        'Setelah menyimpan permintaan, kirim kodenya lewat WhatsApp. Om Agus akan memastikan ketersediaan, jadwal dan harga akhir sebelum menerima pesanan.',
+      ],
+      [
+        'Berapa minimum pesanan?',
+        'Pesanan biasa untuk diambil sendiri tidak terkena minimum acara. Pesanan acara atau antar perlu setidaknya 50 cup Medium dengan ukuran pasti.',
+      ],
+      [
+        'Apakah subtotal sudah final?',
+        'Subtotal hanya memuat harga yang tersedia. Konfirmasikan ukuran dan harga yang belum pasti, tambahan, ongkir dan harga khusus mulai 201 Medium.',
+        true,
+      ],
+    ],
+  ],
+  [
+    'Jadwal kebutuhan',
+    [
+      [
+        'Kapan saya harus memesan?',
+        'Stand buka setiap hari pukul 08.00–17.30 WIB. Batas pemesanan pukul 15.00 WIB. Pesan 50 cup paling lambat H-1 dan mulai 201 cup paling lambat H-7.',
+      ],
+      [
+        'Bagaimana dengan 51–200 cup?',
+        'Sampaikan jumlah dan tanggal kebutuhan agar Om Agus dapat memeriksa waktu persiapan.',
+        true,
+      ],
+    ],
+  ],
+  [
+    'Pengambilan dan pengantaran',
+    [
+      [
+        'Bagaimana ketentuan pengantaran?',
+        'Minimal 50 Medium. Tanyakan cakupan gratis ongkir di sekitar Kebayoran Lama Selatan dan biaya ke tujuan lain melalui WhatsApp.',
+        true,
+      ],
+      [
+        'Di mana saya mengambil pesanan?',
+        'Sepakati titik pengambilan dan waktu bersama Om Agus lewat WhatsApp.',
+        true,
+      ],
+    ],
+  ],
+  [
+    'Pembayaran',
+    [
+      [
+        'Bagaimana cara membayar?',
+        'Gunakan QRIS setelah menerima petunjuk Om Agus. Untuk acara, uang muka 50% dan pelunasan paling lambat H-1.',
+      ],
+      [
+        'Berapa nominal uang muka?',
+        'Pastikan dahulu nominal akhir dan apakah ongkir masuk dalam perhitungan. Untuk pesanan biasa, tanyakan waktu pembayarannya.',
+        true,
+      ],
+    ],
+  ],
+  [
+    'Perubahan dan pembatalan',
+    [
+      [
+        'Apakah pesanan bisa diubah?',
+        'Hubungi Om Agus untuk memeriksa perubahan jumlah, rasa, waktu dan biaya.',
+        true,
+      ],
+      [
+        'Bagaimana jika pesanan batal?',
+        'Sebelum membayar, pastikan aturan pengembalian DP atau pelunasan, termasuk bila toko tidak bisa memenuhi pesanan.',
+        true,
+      ],
+    ],
+  ],
+  [
+    'Penggunaan data',
+    [
+      [
+        'Apa saja yang disimpan?',
+        'Saat kamu memilih Simpan permintaan, kami mencatat minuman, jumlah, keperluan, cara menerima, tanggal dan catatan untuk menyiapkan pesanan. Sampaikan alamat lengkap dan informasi pembayaran lewat WhatsApp.',
+      ],
+    ],
+  ],
+]
+---
+
+<Page title="Ketentuan pemesanan">
+  <main id="main" class="section stack width">
+    <p class="eyebrow">Ketentuan pemesanan</p>
+    <h1>Sebelum memesan.</h1>
+    <div class="terms">
+      <nav class="stack" aria-label="Topik">
+        {groups.map(([title], i) => (
+          <a href={'#topik-' + i}>{title}</a>
+        ))}
+      </nav>
+      <div class="stack">
+        {groups.map(([title, items], i) => (
+          <section id={'topik-' + i} class="panel">
+            <h2>{title}</h2>
+            {items.map(([q, a, pending]) => (
+              <details>
+                <summary>{q}</summary>
+                {pending && <strong>Menunggu konfirmasi</strong>}
+                <p>{a}</p>
+              </details>
+            ))}
+          </section>
+        ))}
+        <a class="button" href="/pesan">
+          Susun pesanan
+        </a>
+      </div>
+    </div>
+  </main>
+</Page>

@@ -1,0 +1,78 @@
+#entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+#entry label {
+  font-size: 0.92rem;
+  font-weight: 650;
+  display: grid;
+  gap: 5px;
+}
+#entry p {
+  font-size: 0.92rem;
+}
+#entry :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #cdbac0;
+  border-radius: 12px;
+  background: white;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 450;
+}
+#entry textarea {
+  resize: vertical;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  background: var(--pink) url('/brand/botani.svg') center/contain no-repeat;
+  border-radius: 18px;
+  padding-block: 16px;
+}
+.preview img {
+  transform: rotate(7deg);
+}
+#cart > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  justify-content: space-between;
+}
+#cart input[type='number'] {
+  width: 80px;
+}
+#cart button {
+  font-size: 0.8rem;
+  padding: 6px 12px;
+}
+.narrow {
+  width: min(100%, 680px);
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+#summary p {
+  white-space: pre-line;
+}
+#reference {
+  font: 800 clamp(24px, 5vw, 38px) var(--font);
+  text-align: center;
+  user-select: all;
+}
+#check:empty,
+#feedback:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  #entry {
+    grid-template-columns: 100%;
+  }
+  #cart > div {
+    flex-wrap: wrap;
+  }
+}

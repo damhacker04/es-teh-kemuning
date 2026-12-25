@@ -1,0 +1,74 @@
+---
+import Page from '../ui/shared/Page.astro'
+import '../ui/hero/hero.css'
+---
+
+<Page title="Pilih rasa, nikmati momennya">
+  <main id="main">
+    <section class="hero width" id="hero">
+      <div class="intro stack">
+        <p class="eyebrow">Es Teh Kemuning</p>
+        <h1>
+          Pilih rasa,
+          <br />
+          nikmati <br />
+          momennya.
+        </h1>
+        <p>Segelas teh untuk jeda harianmu atau puluhan cup untuk acara bersama.</p>
+        <a class="button" id="order" href="/pesan">
+          Susun pesanan ↗
+        </a>
+      </div>
+      <div class="chooser" role="group" aria-label="Pilih rasa teh">
+        <div id="art" data-flavor="original">
+          <div class="cup-art">
+            <img alt="" src="/brand/original.svg" id="tea" />
+            <b>
+              es teh<small>Dapoer Ibu17</small>
+            </b>
+          </div>
+          <canvas id="model" hidden aria-hidden="true"></canvas>
+        </div>
+        <div class="carousel">
+          <button type="button" disabled id="prev" class="outline" aria-label="Rasa sebelumnya">
+            ←
+          </button>
+          <div aria-live="polite">
+            <h2 id="flavorName">Es Teh Original</h2>
+            <p id="price">Pilih minuman di menu pesanan</p>
+          </div>
+          <button type="button" disabled id="next" class="outline" aria-label="Rasa berikutnya">
+            →
+          </button>
+        </div>
+        <div id="dots"></div>
+      </div>
+    </section>
+    <section class="process width stack">
+      <h2>Cara memesan</h2>
+      <ol>
+        <li>
+          <strong>Pilih minuman</strong>
+          <p>Susun rasa, ukuran dan jumlah cup. Tentukan waktu dan cara menerima pesanan.</p>
+        </li>
+        <li>
+          <strong>Simpan permintaan</strong>
+          <p>Periksa rincian dan subtotal. Simpan permintaan untuk mendapatkan kode.</p>
+        </li>
+        <li>
+          <strong>Kirim kode</strong>
+          <p>Hubungi Om Agus lewat WhatsApp untuk menyepakati jadwal dan harga akhir.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="event width stack">
+      <h2>Merencanakan acara?</h2>
+      <p>
+        Mulai dari 50 cup Medium untuk acara atau pengantaran. Pastikan jadwal dengan Om Agus
+        sebelum hari acara.
+      </p>
+      <a href="/ketentuan">Baca ketentuan pemesanan →</a>
+    </section>
+  </main>
+  <script src="../ui/hero/picker.ts"></script>
+</Page>

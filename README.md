@@ -1,0 +1,82 @@
+# Dapoer Ibu17 · Es Teh Kemuning
+
+Aplikasi untuk pelanggan dan Om Agus berada di [web/](web/). Satu Worker melayani dua alamat, satu API dengan rute terpisah per peran, dan satu database D1. Kode di repositori ini adalah fondasi pengembangan ketiga bagian dalam satu rilis.
+
+[Arsitektur dan Figma](docs/arsitektur.md) · [Aturan transaksi](docs/transaksi.md) · [Operasi dan biaya](docs/pemeliharaan.md) · [Migrasi D1](web/migrations/)
+
+## Menjalankan aplikasi di komputer sendiri
+
+Gunakan Node.js 24 dan npm 11. Buka terminal di akar repositori. Tidak perlu akun Cloudflare untuk mencoba alur lokal.
+
+```shell
+cd web
+npm ci
+npm run dev
+```
+
+Perintah terakhir menerapkan migrasi lokal yang belum dijalankan, menambahkan pemilik untuk pengembangan, membangun halaman Astro, lalu menjalankan Wrangler di port 8787. Jangan tukar kedua nama host di bawah ini.
+
+| Pengguna | Alamat | Yang bisa dicoba |
+|---|---|---|
+| Pelanggan | [localhost:8787](http://localhost:8787/) | Pilih rasa, buka formulir, ubah keranjang, tinjau dan simpan permintaan. |
+| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Buka antrean, cari kode pesanan, lihat produk, ringkasan pembayaran dan laporan. |
+
+Untuk menguji kedua sisi, pilih **Es Teh Hijau**, ukuran Medium, 50 cup untuk acara dan tanggal besok. Periksa subtotal Rp250.000, simpan sekali, lalu salin kode ke menu **Pesanan** milik Om Agus. Permintaan baru menunggu konfirmasi dan belum masuk penjualan.
+
+Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/state/`. Menjalankan ulang `npm run dev` mempertahankan pesanan. Hentikan server dengan Ctrl+C. Jalankan kembali setelah mengubah UI. `npm run dev:ui` hanya menjalankan Astro dengan pembaruan otomatis tanpa API dan pemisahan host.
+
+## Cakupan inisialisasi
+
+- **Pelanggan** — Astro, TypeScript strict, CSS, delapan rasa dan 12 varian, ilustrasi serta Three.js dan GSAP yang dimuat saat dibutuhkan di Beranda. Enam varian masih menunggu harga. Tautan WhatsApp baru tersedia setelah nomor toko diisi dan permintaan tersimpan.
+- **Admin** — dasbor responsif dan API baca. Media, promo, pengaturan dan ketentuan masih berupa kerangka. Penyuntingan katalog, unggahan, dan penerbitan konten belum aktif.
+- **Pesanan** — server memvalidasi masukan, menghitung ulang harga, memeriksa revisi dan menyimpan permintaan beserta rinciannya. Pengulangan dengan kunci dan data yang sama mengembalikan kode semula. Konfirmasi, perubahan status dan pencatatan pembayaran oleh admin masih perlu dihubungkan ke formulir dan API tulis.
+
+## Menambahkan fitur
+
+```text
+web/
+├── src/pages/ dan src/ui/       Halaman Astro dan interaksi di browser
+├── src/contracts/               Validasi Zod untuk permintaan publik dan admin
+├── src/modules/                 catalog, content, orders, payments, reports, identity
+│   └── orders/
+│       ├── domain/              Aturan keranjang, harga, tanggal dan status
+│       ├── application/         Proses bisnis serta antarmuka penyimpanan
+│       └── adapters/            Implementasi D1
+├── src/server/http/             Rute Hono, pemisahan host dan izin
+├── src/server/bootstrap.ts      Merangkai layanan dan implementasi konkret
+├── src/shared/                  Perhitungan waktu WIB
+├── migrations/                  Skema dan data awal berversi
+└── tests/                       Unit, integrasi Workers dan Playwright
+```
+
+Mulai dari aturan domain beserta tesnya. Gunakan antarmuka kecil di lapisan aplikasi untuk layanan luar. Pasang implementasi lewat `bootstrap.ts`. Jaga domain bebas dari Hono, objek browser dan SQL. Lihat [penyimpanan permintaan](web/src/modules/orders/application/submit.ts) dan [adaptor D1](web/src/modules/orders/adapters/d1-orders.ts) sebagai contoh. Pemeriksaan impor dan siklus dijalankan oleh `npm run lint`.
+
+Tambahkan perubahan skema sebagai migrasi bernomor berikutnya. Jangan ubah migrasi yang telah diterapkan. Jalankan `npm run db:local` untuk basis data pengembangan. [SQL referensi](docs/model-data.sql) mendokumentasikan model awal. Gunakan migrasi di `web/migrations/` saat menjalankan aplikasi.
+
+## Pemeriksaan sebelum menggabungkan perubahan
+
+Jalankan dari `web/`. Kosongkan port 8787 untuk Playwright. Tes peramban menyalakan server sendiri dengan data terpisah di `.wrangler/e2e/`.
+
+```shell
+npm audit --audit-level=high
+node --test ../tests/model-data.test.mjs
+npm run verify
+npx playwright install chromium
+npm run test:e2e
+```
+
+Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:PW_CHANNEL = 'chrome'` di PowerShell sebelum menjalankan tes peramban.
+
+- `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
+- `npm run format` merapikan kode. `npm run lighthouse` memeriksa Beranda saat server lokal aktif.
+- [GitHub Actions](.github/workflows/ci.yml) menjalankan pemeriksaan pada pull request dan push ke main. Workflow hanya memiliki izin membaca isi repositori.
+
+## Batas lingkungan dan persiapan rilis
+
+1. `wrangler.local.jsonc` dan `src/server/local.ts` hanya untuk loopback. Identitas pemilik dan pemeriksaan bot disimulasikan. Jangan bagikan lewat tunnel, jangan terbitkan konfigurasi lokal, dan jangan jalankan `dev/owner.sql` di luar komputer pengembang.
+2. Gunakan `wrangler.jsonc` sebagai templat untuk `wrangler.staging.jsonc` dan `wrangler.production.jsonc`. Pakai `src/server/worker.ts`, dua origin HTTPS berbeda tanpa garis miring akhir, D1, R2 privat dan pembatas permintaan terpisah per lingkungan. Pertahankan pemeriksaan Worker sebelum aset. Jangan sajikan `dist/` langsung sebagai situs publik.
+3. Lindungi seluruh host admin dengan Cloudflare Access, akun Google yang diizinkan dan MFA. Isi `ACCESS_ISSUER` dan `ACCESS_AUD`. Daftarkan subjek pemilik terverifikasi sebagai admin aktif di D1. Worker [memeriksa token Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) dan status pemilik pada setiap permintaan admin.
+4. Isi `TURNSTILE_SITE_KEY` dan simpan `TURNSTILE_SECRET_KEY` sebagai secret Worker untuk [verifikasi Turnstile di server](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/). Jangan simpan token, rahasia atau data pelanggan di Git.
+5. Sebelum mengaktifkan penulisan admin, tambahkan pemeriksaan asal permintaan, perlindungan CSRF, validasi versi dan jejak audit. Uji akun yang dicabut, permintaan berulang, pemulihan cadangan, kontak usaha, ketentuan dan informasi privasi bersama Om Agus.
+
+Arsip desain, prototipe lama, keluaran build, database lokal dan konfigurasi privat dikecualikan dari Git. Aplikasi dapat dibangun tanpa direktori prototipe.

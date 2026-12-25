@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" width="1200" height="500" viewBox="0 0 1200 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bukit, awan &#38; gerak ceria" clip-path="url(#clip0_0_362)">
+<path id="Vector" d="M0 340C113.333 426.667 230 430 350 350C470 270 600 273.333 740 360C880 446.667 1033.33 441.667 1200 345" stroke-width="2" stroke="#7A538C"/>
+<path id="Vector_2" d="M50 160C15 160 30 110 64 118C50 69 124 62 134 112C174 93 205 149 172 160H50ZM950 90C920 90 926 48 959 52C959 10 1022 9 1032 46C1078 31 1109 89 1070 90H950Z" fill="#F5E8EE" stroke-width="2" stroke="#7A538C"/>
+<path id="Vector_3" d="M490 325L455 412L382 425M630 330L677 411L750 424M464 192C428 164 401 170 383 210M658 190C699.333 156.667 727.333 156 742 188" stroke-width="24" stroke-linecap="round" stroke="#782D38"/>
+<path id="Vector_4" d="M545 242C561.667 258.667 578.667 258.333 596 241" stroke-width="6" stroke-linecap="round" stroke="#782D38"/>
+</g>
+<defs>
+<clipPath id="clip0_0_362">
+<rect width="1200" height="500" fill="white"/>
+</clipPath>
+</defs>
+</svg>

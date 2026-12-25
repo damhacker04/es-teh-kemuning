@@ -1,0 +1,139 @@
+---
+import Page from '../shared/Page.astro'
+import { sections } from './sections'
+import './admin.css'
+interface Props {
+  active?: string
+}
+const { active = '' } = Astro.props
+const current = sections.find((s) => s.slug === active)
+const queue = !active || active === 'pesanan'
+const report = active === 'laporan' || active === 'pembayaran'
+const live = queue || report || active === 'produk'
+const menu = [{ slug: '', icon: 'home', title: 'Dasbor' }, ...sections]
+const tabs = [
+  { slug: '', title: 'Ringkasan', icon: 'home' },
+  { slug: 'pesanan', title: 'Pesanan', icon: 'shopping-bag' },
+  { slug: 'produk', title: 'Produk', icon: 'package' },
+  { slug: 'laporan', title: 'Laporan', icon: 'bar-chart' },
+]
+const more = sections.filter(({ slug }) => !tabs.some((tab) => tab.slug === slug))
+const moreActive = more.some(({ slug }) => slug === active)
+---
+
+<Page admin title={current?.title ?? 'Dasbor'}>
+  <div class="admin">
+    <aside>
+      <a class="brand" href="/">
+        <img alt="" src="/brand/logo.jpg" width="38" height="38" />
+        Dapoer Ibu17
+      </a>
+      <nav aria-label="Pengelolaan toko">
+        {menu.map(({ slug, title, icon }, i) => (
+          <>
+            {(i === 0 || i === 4) && (
+              <p class="eyebrow">{i === 0 ? 'Operasional' : 'Kelola toko'}</p>
+            )}
+            <a href={'/' + slug} aria-current={slug === active ? 'page' : undefined}>
+              <img src={'/brand/' + icon + '.svg'} width="19" height="19" alt="" />
+              {title}
+            </a>
+          </>
+        ))}
+      </nav>
+    </aside>
+    <main class="stack" id="main" data-section={active}>
+      <header class="stack">
+        <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
+        <h1>{current?.title ?? 'Halo, Om Agus!'}</h1>
+        <p>{current?.description ?? 'Pantau permintaan pelanggan dan aktivitas toko hari ini.'}</p>
+      </header>
+      {live ? (
+        <>
+          {!active && (
+            <div class="metrics">
+              {[
+                ['pending', 'Permintaan baru', 'shopping-bag'],
+                ['today', 'Pesanan hari ini', 'calendar'],
+                ['cashIdr', 'Kas masuk hari ini', 'credit-card'],
+              ].map(([id, label, icon]) => (
+                <div class="panel stack">
+                  <div>
+                    <span>{label}</span>
+                    <img alt="" width="21" height="21" src={'/brand/' + icon + '.svg'} />
+                  </div>
+                  <strong id={id}>—</strong>
+                </div>
+              ))}
+            </div>
+          )}
+          <section class="stack panel">
+            <h2>{queue ? 'Antrean pesanan' : report ? 'Ringkasan bulanan' : 'Daftar varian'}</h2>
+            {active === 'pesanan' && (
+              <form id="lookup" role="search">
+                <label for="reference">Kode permintaan</label>
+                <input
+                  type="search"
+                  id="reference"
+                  placeholder="D17-…"
+                  maxlength="10"
+                  autocomplete="off"
+                  disabled
+                />
+                <button type="submit" disabled>
+                  Cari
+                </button>
+                <button type="reset" class="outline" disabled>
+                  Semua
+                </button>
+              </form>
+            )}
+            <p id="status" role="status">
+              {queue ? 'Memuat antrean…' : 'Memuat data…'}
+            </p>
+            <div id={queue ? 'orders' : 'results'} class="data-rows"></div>
+            {!active && <a href="/pesanan">Lihat pesanan →</a>}
+          </section>
+          <noscript>Aktifkan JavaScript untuk membaca data toko.</noscript>
+        </>
+      ) : (
+        <section class="panel stack">
+          <h2>Fitur belum tersedia</h2>
+          <p>Bagian ini masih dalam pengembangan.</p>
+          <a href="/">Kembali ke dasbor</a>
+        </section>
+      )}
+    </main>
+    <nav class="admin-tabs" aria-label="Pengelolaan toko">
+      {tabs.map(({ slug, title, icon }) => (
+        <a href={'/' + slug} aria-current={slug === active ? 'page' : undefined}>
+          <span>
+            <img src={'/brand/' + icon + '.svg'} width="19" height="19" alt="" />
+          </span>
+          {title}
+        </a>
+      ))}
+      <details>
+        <summary class:list={{ selected: moreActive }}>
+          <span>
+            <svg width="22" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="10" r="2"></circle>
+              <circle cx="12" cy="10" r="2"></circle>
+              <circle cx="19" cy="10" r="2"></circle>
+            </svg>
+          </span>
+          Lainnya
+        </summary>
+        <div class="admin-more">
+          {more.map(({ slug, title, icon }) => (
+            <a href={'/' + slug} aria-current={slug === active ? 'page' : undefined}>
+              <img src={'/brand/' + icon + '.svg'} width="19" height="19" alt="" />
+              {title}
+            </a>
+          ))}
+        </div>
+      </details>
+    </nav>
+  </div>
+  <script src="./dashboard.ts"></script>
+</Page>
