@@ -1,20 +1,20 @@
-import { normalizeOrder } from './cart'
+import { mergeItems, normalizeOrder } from './cart'
 import { checkEligibility } from './eligibility'
 import {
   OrderError,
   type BusinessPolicies,
+  type Item,
   type OrderInput,
   type Quote,
   type Variant,
 } from './types'
 
-export function quoteOrder(
-  input: OrderInput,
-  variants: readonly Variant[],
-  todayWib: string,
-  policies?: BusinessPolicies,
-): Quote {
-  const order = normalizeOrder(input)
+// Pratinjau keranjang dan pengesahan server memakai perhitungan yang sama.
+export function quoteItems(items: readonly Item[], variants: readonly Variant[]) {
+  return priceItems(mergeItems(items), variants)
+}
+
+function priceItems(lines: readonly Item[], variants: readonly Variant[]) {
   const byId = new Map(variants.map((variant) => [variant.id, variant]))
   const items: Quote['items'] = []
   let totalCups = 0
@@ -22,7 +22,7 @@ export function quoteOrder(
   let pendingCups = 0
   let subtotalIdr = 0
 
-  for (const { variantId, qty } of order.items) {
+  for (const { variantId, qty } of lines) {
     const variant = byId.get(variantId)
     if (!variant) throw new OrderError('Varian tidak tersedia. Periksa kembali pilihan minuman.')
     const { size, volumeMl, unitPriceIdr } = variant
@@ -53,17 +53,28 @@ export function quoteOrder(
     subtotalIdr += amount
   }
 
-  const warnings = checkEligibility(order, { totalCups, mediumCups }, todayWib, policies)
-  if (pendingCups) {
-    warnings.push(
-      `${pendingCups} cup menunggu konfirmasi ukuran dan harga, belum termasuk subtotal.`,
-    )
-  }
   return {
     items,
     totalCups,
     mediumCups,
     subtotalIdr: pendingCups === totalCups ? null : subtotalIdr,
-    warnings,
+    pendingCups,
   }
+}
+
+export function quoteOrder(
+  input: OrderInput,
+  variants: readonly Variant[],
+  todayWib: string,
+  policies?: BusinessPolicies,
+): Quote {
+  const order = normalizeOrder(input)
+  const { pendingCups, ...quote } = priceItems(order.items, variants)
+  const warnings = checkEligibility(order, quote, todayWib, policies)
+  if (pendingCups) {
+    warnings.push(
+      `${pendingCups} cup menunggu konfirmasi ukuran dan harga, belum termasuk subtotal.`,
+    )
+  }
+  return { ...quote, warnings }
 }

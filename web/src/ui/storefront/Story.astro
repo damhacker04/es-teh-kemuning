@@ -1,0 +1,110 @@
+---
+import TeaTable from './TeaTable.astro'
+import './story.css'
+const instagram = 'https://www.instagram.com/dapoer_ibu17/'
+---
+
+<div class="story">
+  <section class="companions" aria-labelledby="companions-heading">
+    <h2 id="companions-heading">
+      <span data-name>Dapoer Ibu17</span>.<br />
+      Teman setiap jeda.
+    </h2>
+    <p>
+      Dari rasa klasik sampai buah dan melati,
+      <br />
+      pilih teman untuk setiap jedamu.
+    </p>
+    <div class="postcards">
+      <div class="postcard">
+        <span id="flavor-count">Pilihan rasa</span>
+        <p>
+          Klasik, lemon,
+          <br />
+          buah &amp; melati.
+        </p>
+        <b id="flavor-number" aria-hidden="true">
+          ✳
+        </b>
+      </div>
+      <div class="postcard">
+        <span>Mudah disusun</span>
+        <p>
+          Pilih rasa, ukuran,
+          <br />
+          lalu konfirmasi.
+        </p>
+        <b aria-hidden="true">↗</b>
+      </div>
+    </div>
+    <div class="still-cup" aria-hidden="true">
+      <img alt="" width="220" height="286" loading="lazy" src="/brand/original.svg" />
+      <b>es teh</b>
+      <img class="citrus" alt="" width="72" height="72" loading="lazy" src="/brand/lemon.svg" />
+    </div>
+  </section>
+  <div class="tea-pair">
+    <TeaTable />
+    <TeaTable pair />
+  </div>
+  <p class="caption">
+    Ilustrasi suasana di <span data-name>Dapoer Ibu17</span>.
+  </p>
+  <section id="promotions" class="width" aria-label="Promo aktif" hidden></section>
+  <section class="moments" aria-labelledby="moments-heading">
+    <h2 id="moments-heading">
+      <span>Satu teh.</span> <span>Banyak cerita.</span>
+    </h2>
+    <p class="stamp">
+      Pilih rasa.
+      <br />
+      Nikmati
+      <br />
+      momennya.
+    </p>
+    <p>
+      Pilih teh favoritmu, periksa rincian, lalu simpan permintaan. Kirim kodenya lewat WhatsApp
+      untuk menyepakati jadwal, harga, dan pembayaran dengan Om Agus.
+    </p>
+    <a class="button" href="/pesan" data-order>
+      Susun Pesanan ↗
+    </a>
+    <a class="rules-link" href="/ketentuan" id="minimum">
+      Baca ketentuan pesanan acara dan pengantaran
+    </a>
+  </section>
+  <section class="social" aria-label="Instagram Dapoer Ibu17">
+    <TeaTable />
+    <TeaTable pair />
+    <TeaTable pair />
+    <TeaTable />
+    <p>@dapoer_ibu17</p>
+    <h2>
+      Cerita dari
+      <br />
+      dapoer kita.
+    </h2>
+    <a class="button outline" href={instagram} target="_blank" rel="noopener noreferrer">
+      Instagram ↗
+    </a>
+  </section>
+  <div class="find-tea">
+    <div>
+      <a href={instagram} target="_blank" rel="noopener noreferrer">
+        Instagram ↗
+      </a>
+      <a href="/pesan" class="button outline" data-order>
+        Susun Pesanan ↗
+      </a>
+    </div>
+    <div class="walk" aria-hidden="true">
+      <span class="still-cup">
+        <img loading="lazy" width="260" height="338" src="/brand/original.svg" alt="" />
+        <b>es teh</b>
+      </span>
+    </div>
+    <a class="button" href="#hero">
+      Temukan teh favoritmu ↗
+    </a>
+  </div>
+</div>

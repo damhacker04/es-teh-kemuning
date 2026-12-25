@@ -125,10 +125,12 @@ describe('Batas HTTP pelanggan dan pengelola', () => {
     const replay = await app.fetch(request(key), bindings)
     expect(replay.status).toBe(200)
     expect(await replay.json()).toEqual({ reference })
-    expect((await app.fetch(request(key, { ...order, notes: 'berbeda' }), bindings)).status).toBe(
-      409,
-    )
-    expect((await app.fetch(request(crypto.randomUUID()), bindings)).status).toBe(409)
+    const conflict = await app.fetch(request(key, { ...order, notes: 'berbeda' }), bindings)
+    expect(conflict.status).toBe(409)
+    expect(await conflict.json()).toMatchObject({ code: 'keyConflict' })
+    const changed = await app.fetch(request(crypto.randomUUID()), bindings)
+    expect(changed.status).toBe(409)
+    expect(await changed.json()).toMatchObject({ code: 'catalogChanged' })
     await addOwner()
     const result = await app.fetch(new Request(admin + '/api/dashboard'), bindings)
     expect(await result.json()).toMatchObject({
@@ -165,3 +167,25 @@ async function addOwner() {
     "INSERT INTO admins(id,access_subject,display_name,role) VALUES ('owner','example-owner','Pemilik uji','owner')",
   ).run()
 }
+
+describe('Kontak pelanggan tanpa JavaScript', () => {
+  it('tidak menawarkan kontak kosong atau nomor tetap', async () => {
+    const response = await app.fetch(new Request(store + '/kontak'), makeBindings())
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    const content = await response.text()
+    expect(content).toContain('Nomor WhatsApp toko belum tersedia')
+    expect(content).not.toContain('wa.me')
+  })
+  it('menggunakan kontak terbit dan mengamankan nama toko', async () => {
+    const number = '62' + '810'.padEnd(11, '0')
+    await env.DB.prepare("UPDATE site_settings SET name=?,whatsapp_number=? WHERE id='public'")
+      .bind('<b>Toko</b>', number)
+      .run()
+    const response = await app.fetch(new Request(store + '/kontak'), makeBindings())
+    const content = await response.text()
+    expect(content).toContain('https://wa.me/' + number)
+    expect(content).not.toContain('<b>Toko</b>')
+    expect(content).toContain('&lt;b&gt;Toko')
+  })
+})

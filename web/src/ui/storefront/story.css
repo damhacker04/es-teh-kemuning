@@ -1,0 +1,458 @@
+.story {
+  text-align: center;
+  max-width: 1440px;
+  margin: auto;
+  container-type: inline-size;
+  overflow: clip;
+}
+.story h2 {
+  font-size: clamp(2rem, 4.55cqw, 4.2rem);
+  font-weight: 900;
+  letter-spacing: -0.026em;
+  color: var(--ink);
+}
+.story .button {
+  font-size: 0.81rem;
+  min-width: min(100%, 190px);
+  border-radius: 20px;
+}
+.story .outline {
+  background: var(--paper);
+}
+.story .outline:hover {
+  background: var(--pink);
+}
+.companions {
+  position: relative;
+  isolation: isolate;
+  background: var(--scene, var(--pink));
+  padding: 5% 4% 2%;
+  overflow: hidden;
+  min-height: 54cqw;
+}
+.companions::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8% auto;
+  height: 120%;
+  background: var(--cream);
+  border-radius: 50%;
+  z-index: -1;
+}
+.companions > p {
+  margin: 2.25cqw auto 0;
+  max-width: 48%;
+  font-size: clamp(0.94rem, 1.42cqw, 1.3rem);
+}
+.postcards {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  gap: 10%;
+  padding-inline: 2%;
+  pointer-events: none;
+}
+.postcard {
+  background: var(--paper);
+  border-radius: 1.5cqw;
+  overflow: hidden;
+  width: 23%;
+  transform: rotate(-10deg);
+  font-size: clamp(0.88rem, 1.35cqw, 1.3rem);
+}
+.postcard:last-child {
+  transform: translateY(8%) rotate(9deg);
+}
+.postcard p {
+  color: var(--ink);
+  margin-top: 1.9cqw;
+}
+.postcard span {
+  display: block;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--wine);
+  padding: 1.45cqw 0;
+}
+.postcard b {
+  display: block;
+  color: var(--purple);
+  font: 900 6.2cqw/1.4 var(--font);
+  padding: 2cqw 0;
+}
+.postcard:last-child b {
+  font:
+    400 5cqw/1.74 Inter,
+    sans-serif;
+}
+.still-cup {
+  display: block;
+  position: absolute;
+  width: 27%;
+  container-type: inline-size;
+}
+.still-cup img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.still-cup b {
+  position: absolute;
+  top: 59%;
+  left: 0;
+  right: 0;
+  font: 800 12cqw/1.1 var(--font);
+  color: #fff8f4;
+}
+.companions .still-cup {
+  width: 18.5%;
+  margin: -16cqw auto 0;
+  position: relative;
+}
+.still-cup .citrus {
+  position: absolute;
+  top: 10%;
+  left: -12%;
+  width: 34%;
+}
+.tea-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4%;
+}
+.tea-table {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eadde2;
+  aspect-ratio: 1.1;
+}
+.tea-table.pair {
+  background: var(--pink);
+}
+.tea-table::before {
+  content: '';
+  position: absolute;
+  width: 92%;
+  height: 94%;
+  left: 12%;
+  top: -28%;
+  border-radius: 50%;
+  background: var(--cream);
+}
+.tea-table .counter {
+  background: repeating-linear-gradient(90deg, transparent 0 19.6%, #fff2 19.6% 20%), var(--wine);
+  position: absolute;
+  inset: 72% 0 0;
+}
+.counter::before,
+.pair .counter::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  width: 35%;
+  height: 38%;
+  background: var(--cream);
+  border-radius: 50%;
+  top: -7%;
+}
+.pair .counter::after {
+  left: auto;
+  right: 11%;
+  top: 2%;
+}
+.tea-table .still-cup {
+  top: 23%;
+  left: 12%;
+  width: 31%;
+  transform: rotate(6deg);
+}
+.book {
+  position: absolute;
+  left: 47%;
+  width: 46%;
+  height: 25%;
+  bottom: 16%;
+  background: linear-gradient(90deg, var(--paper) 49.4%, var(--line) 50%, var(--paper) 50.6%);
+  transform: rotate(12deg);
+}
+.pair .still-cup {
+  width: 27%;
+  left: 54%;
+  top: 29%;
+}
+.pair .still-cup::after {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: -9%;
+  width: 39%;
+  aspect-ratio: 1;
+  background: url('/brand/lemon.svg') center/contain no-repeat;
+}
+.pair .green {
+  left: 14%;
+  top: 21%;
+  transform: rotate(-7deg);
+}
+.pair .green::after {
+  display: none;
+}
+.caption {
+  padding: 10px 12px;
+  font-size: 0.72rem;
+}
+#promotions {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  padding-block: 30px;
+  text-align: left;
+}
+#promotions img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+#promotions h2 {
+  font-size: clamp(1.5rem, 2.6cqw, 2.4rem);
+}
+#promotions p {
+  white-space: pre-line;
+}
+.moments {
+  padding: 3% 2% 6%;
+  position: relative;
+}
+.moments h2 {
+  padding-inline: 4%;
+}
+.moments h2 span {
+  display: block;
+  font-size: 10cqw;
+  line-height: 1.05;
+  transform: rotate(-10deg);
+  width: 72%;
+}
+.moments h2 span + span {
+  font-size: 8.4cqw;
+  transform: rotate(9deg);
+  margin: 16cqw 0 7cqw auto;
+  width: 90%;
+}
+.stamp {
+  position: absolute;
+  top: 15cqw;
+  right: 10%;
+  border-radius: 100px;
+  border: 1px solid var(--wine);
+  background: var(--pink);
+  padding: 1.6cqw 4cqw;
+  color: var(--wine);
+  font-size: clamp(0.75rem, 1.35cqw, 1.3rem);
+  text-transform: uppercase;
+  transform: rotate(13deg);
+}
+.moments p:not(.stamp) {
+  max-width: min(38rem, 92%);
+  margin: 0 auto 20px;
+  text-wrap: pretty;
+}
+.moments .rules-link {
+  max-width: 92%;
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+  font-size: 0.87rem;
+}
+.social {
+  background: var(--pink);
+  position: relative;
+  min-height: 58cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2cqw;
+  overflow: hidden;
+}
+.social h2 {
+  font-size: 5.55cqw;
+}
+.social p {
+  color: var(--wine);
+}
+.social .tea-table {
+  position: absolute;
+  width: 20%;
+  border-radius: 1.5cqw;
+}
+.social .tea-table:nth-child(1) {
+  top: 4%;
+  left: 8%;
+  transform: rotate(-8deg);
+}
+.social .tea-table:nth-child(2) {
+  top: 5%;
+  right: 9%;
+  transform: rotate(11deg);
+}
+.social .tea-table:nth-child(3) {
+  bottom: 0;
+  left: 1%;
+  transform: rotate(7deg);
+}
+.social .tea-table:nth-child(4) {
+  bottom: 4%;
+  right: 6%;
+  transform: rotate(-10deg);
+}
+.find-tea {
+  padding: 2% 0 4%;
+}
+.find-tea > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 3%;
+}
+.find-tea > div:first-child a {
+  font-size: 0.79rem;
+  text-decoration: none;
+  min-width: 0;
+}
+.walk {
+  position: relative;
+  margin: 3% auto 0;
+  background: url('/brand/bukit.svg') center / 100% 100% no-repeat;
+  aspect-ratio: 2.4;
+}
+.walk .still-cup {
+  width: 22%;
+  left: 35%;
+  top: 14%;
+  transform: rotate(6deg);
+}
+.find-tea > .button,
+.moments .button {
+  padding-inline: 36px;
+  min-height: 52px;
+}
+@media (max-width: 800px) {
+  .companions {
+    padding-block: 10cqw 4cqw;
+  }
+  .companions::before {
+    inset: 0 -40% auto;
+    height: 160%;
+  }
+  .companions > p {
+    max-width: 100%;
+    margin: 5cqw auto 13cqw;
+  }
+  .companions h2 {
+    max-width: 15ch;
+    margin: auto;
+  }
+  .postcards {
+    gap: 0;
+    padding-inline: 6%;
+  }
+  .postcard {
+    width: 43%;
+    border-radius: 4cqw;
+    font-size: clamp(0.72rem, 3.35cqw, 1rem);
+  }
+  .postcard span {
+    padding: 3cqw 0;
+  }
+  .postcard p {
+    margin-top: 5cqw;
+  }
+  .postcard b {
+    padding: 2cqw 0 4cqw;
+    font-size: 12cqw;
+  }
+  .postcard:last-child b {
+    font-size: 10cqw;
+  }
+  .postcard:last-child {
+    transform: translateY(22%) rotate(9deg);
+  }
+  .companions .still-cup {
+    margin-top: -3cqw;
+    width: 47%;
+    transform: rotate(4deg);
+  }
+  .tea-table {
+    aspect-ratio: 0.78;
+  }
+  .tea-table .still-cup {
+    top: 22%;
+    left: 8%;
+    width: 37%;
+  }
+  .tea-table.pair .still-cup {
+    width: 35%;
+    top: 29%;
+    left: 51%;
+  }
+  .tea-table.pair .green {
+    top: 21%;
+    left: 11%;
+  }
+  .moments {
+    padding-block: 9% 15%;
+  }
+  .moments h2 span {
+    width: 100%;
+    font-size: 14.5cqw;
+  }
+  .moments h2 span + span {
+    font-size: 10.8cqw;
+    width: 100%;
+    margin: 25cqw 0 36cqw;
+  }
+  .moments .stamp {
+    top: 68cqw;
+    padding: 3cqw 7cqw;
+  }
+  .moments p:not(.stamp) {
+    font-size: 0.9rem;
+  }
+  .social {
+    padding-block: 62cqw;
+    gap: 6cqw;
+  }
+  .social h2 {
+    font-size: 11cqw;
+  }
+  .social .tea-table {
+    width: 35%;
+    aspect-ratio: 0.95;
+    border-radius: 5cqw;
+  }
+  .social .tea-table:nth-child(3) {
+    bottom: 5%;
+    left: -1%;
+  }
+  .social .tea-table:nth-child(4) {
+    right: 0;
+  }
+  .find-tea {
+    padding-block: 6% 9%;
+  }
+  .find-tea > div:first-child {
+    padding: 0 6%;
+  }
+  .find-tea > div:first-child .button {
+    font-size: 0.72rem;
+    padding-inline: 16px;
+  }
+  .walk {
+    width: 230%;
+    margin: 10% 0 0 -58%;
+  }
+}

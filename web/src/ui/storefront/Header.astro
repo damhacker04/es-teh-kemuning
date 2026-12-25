@@ -1,0 +1,31 @@
+---
+interface Props {
+  home?: boolean
+}
+const { home = false } = Astro.props
+const path = Astro.url.pathname.replace(/\/$/, '')
+---
+
+<header class:list={['site-header', { 'home-nav': home }]}>
+  <a class="brand" href="/">
+    <img src="/brand/logo.jpg" alt="" width="46" height="46" />
+    <span data-name>Dapoer Ibu17</span>
+  </a>
+  <nav aria-label="Navigasi utama">
+    {!home && <a href="/">Beranda</a>}
+    <a href="/ketentuan" aria-current={path === '/ketentuan' ? 'page' : undefined}>
+      Ketentuan{home && <span aria-hidden="true"> ↗</span>}
+    </a>
+    <a
+      class="button to-order"
+      id={home ? 'order' : undefined}
+      href={path === '/pesan' ? '#main' : '/pesan'}
+      hidden={home}
+      aria-current={path === '/pesan' ? 'page' : undefined}
+    >
+      <span class="long-label">Susun Pesanan</span>
+      {home && <span class="short-label">Pesan</span>}
+      <span aria-hidden="true">↗</span>
+    </a>
+  </nav>
+</header>

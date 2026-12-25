@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { html } from 'hono/html'
 import { ZodError } from 'zod'
 import { MutationError } from '../../shared/errors'
 import { OrderError } from '../../modules/orders/domain/types'
@@ -121,6 +122,39 @@ function router(admin: boolean, security: SecurityFactory) {
     }
     await next()
   })
+  if (!admin) {
+    // Kontak untuk browser tanpa JavaScript. Hanya nomor yang sudah diterbitkan
+    // dan divalidasi oleh adaptor konten, tidak ditanam dalam berkas statis.
+    app.get('/kontak', async (c) => {
+      c.header('Cache-Control', 'no-store')
+      const { name, whatsappNumber } = await c.var.services.content.published()
+      return c.html(
+        html`<!doctype html>
+          <html lang="id">
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>Kontak · ${name}</title>
+            <main>
+              <h1>${name}</h1>
+              <p>
+                ${
+                  whatsappNumber
+                    ? html`<a href="https://wa.me/${whatsappNumber}" rel="noreferrer"
+                        >Hubungi toko lewat WhatsApp ↗</a
+                      >`
+                    : 'Nomor WhatsApp toko belum tersedia.'
+                }
+              </p>
+              <p>
+                Halaman ini tidak menyimpan pesanan. Jika kamu sudah mencoba menyimpan permintaan,
+                minta Om Agus memeriksanya sebelum memesan lagi.
+              </p>
+              <a href="/">Beranda</a> · <a href="/ketentuan">Ketentuan</a>
+            </main>
+          </html>`,
+      )
+    })
+  }
   app.route('/api', admin ? adminApi : publicApi)
   app.all('/api/*', (c) => c.notFound())
   app.get('*', (c) => asset(c.req.raw, c.env, admin))

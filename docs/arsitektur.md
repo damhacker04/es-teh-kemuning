@@ -47,6 +47,7 @@ Dapoer Ibu17
 │   ├── /pesan             Keranjang, rincian, tinjau dan simpan permintaan
 │   │   └── Hasil          Kode, salin, buka WhatsApp, coba lagi
 │   ├── /ketentuan         FAQ dan kebijakan layanan
+│   ├── /kontak            Kontak terbit tanpa JavaScript
 │   └── 404                Bantuan kembali ke menu
 ├── Om Agus · admin.<domain> · login dan MFA
 │   ├── /                  Antrean hari ini, jatuh tempo dan ringkasan

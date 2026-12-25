@@ -1,284 +1,343 @@
+.home {
+  --scene: var(--pink);
+  --petal: #d9b7cd;
+  --accent: #b57c8d;
+}
 .hero {
-  display: grid;
-  grid-template-columns: 44% 56%;
-  background: var(--pink);
-  border-radius: 36px;
-  overflow: hidden;
-  align-items: center;
-  position: relative;
+  background: var(--scene);
+  min-height: clamp(690px, calc(100svh - 30px), 1080px);
+  display: flex;
+  flex-direction: column;
   isolation: isolate;
+  overflow: clip;
 }
-.intro {
-  padding: 46px 0 46px clamp(26px, 5vw, 70px);
-  align-items: flex-start;
-  gap: 24px;
+.home[data-theme='hijau'] {
+  --scene: #eee4f1;
+  --petal: #c5afd3;
+  --accent: #7a538c;
 }
-.intro h1 {
-  font-size: clamp(3rem, 5.75vw, 4.85rem);
-  line-height: 0.99;
-  letter-spacing: -0.055em;
+.home[data-theme='original-kampul'] {
+  --scene: #f4e8e0;
+  --petal: #d6aebb;
+  --accent: #c5964b;
 }
-.intro p:not(.eyebrow) {
-  max-width: 360px;
-  color: var(--ink);
-  font-size: 1.07rem;
+.home[data-theme='hijau-kampul'] {
+  --scene: #eee6ec;
+  --petal: #cab2cf;
+  --accent: #c5964b;
 }
-.intro .button {
-  padding: 17px 30px;
+.home[data-theme='leci'] {
+  --scene: #f5e5eb;
+  --petal: #d5a5b7;
+  --accent: #b2657d;
 }
-.chooser {
-  padding: 38px 4% 24px;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 12px;
+.home[data-theme='apel'] {
+  --scene: #f1e6e0;
+  --petal: #ceaab6;
+  --accent: #9f5a69;
+}
+.home[data-theme='jasmine'] {
+  --scene: #f3eaf0;
+  --petal: #c6add0;
+  --accent: #9676a3;
+}
+.home[data-theme='blackcurrant'] {
+  --scene: #eae1ef;
+  --petal: #bca2ce;
+  --accent: #7a538c;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+}
+/* Sisakan ruang untuk tombol dan isi katalog yang datang sesudah HTML. */
+.home-nav nav:has(#order[hidden])::after {
+  content: '';
+  width: 165px;
+  height: 50px;
 }
 #art {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: clamp(300px, 33vw, 395px);
-  position: relative;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
 }
-#art::before {
-  content: '';
+#art:active {
+  cursor: grabbing;
+}
+.garden {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  background: url('/brand/botani.svg') center 65% / 108% auto no-repeat;
-  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+#scenery,
+.former {
+  transform-origin: 50% 390%;
+  transform-box: view-box;
 }
 #art::after {
   content: '';
   position: absolute;
-  height: 88%;
-  aspect-ratio: 1;
+  bottom: 6%;
+  width: clamp(110px, 17%, 250px);
+  height: 4%;
+  background: #572d3521;
   border-radius: 50%;
-  background: #edc8b8;
-  z-index: -2;
-}
-#art[data-flavor^='hijau']::after,
-#art[data-flavor='apel']::after {
-  background: #d8e5ae;
-}
-#art[data-flavor='leci']::after,
-#art[data-flavor='blackcurrant']::after {
-  background: #dfcce6;
-}
-#art[data-flavor='jasmine']::after {
-  background: #f5deb2;
+  filter: blur(13px);
 }
 .cup-art {
   position: absolute;
-  height: 94%;
-  transform: rotate(8deg);
-  filter: drop-shadow(0 14px 10px #60252f1f);
+  height: min(76%, 86vw);
+  transform: rotate(7deg);
+  filter: drop-shadow(0 14px 10px #60252f16);
+  aspect-ratio: 1/1.3;
+  container-type: inline-size;
 }
 .cup-art img {
+  width: 100%;
   height: 100%;
   display: block;
 }
 .cup-art b {
-  color: #fff8df;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 55%;
+  color: #fff8df;
+  inset: 55% 16% auto;
   text-align: center;
-  font: 900 clamp(30px, 4vw, 52px) var(--font);
-  letter-spacing: -0.07em;
+  font: 900 14cqw/1 var(--font);
 }
 .cup-art small {
   display: block;
   font:
-    650 0.8rem Inter,
+    650 4.5cqw/1.5 Inter,
     sans-serif;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  margin-top: 5%;
 }
 #art[data-flavor$='kampul'] .cup-art::after {
   content: '';
   position: absolute;
-  width: 42%;
-  height: 35%;
-  top: 10%;
+  width: 38%;
+  aspect-ratio: 1;
+  top: 12%;
   right: -8%;
   background: url('/brand/lemon.svg') center / contain no-repeat;
 }
 #model {
-  width: 100%;
+  width: min(100%, 860px);
   height: 100%;
   position: absolute;
-  inset: 0;
+  pointer-events: none;
 }
-#art:has(#model:not([hidden])) .cup-art {
-  visibility: hidden;
-}
+#art:has(#model:not([hidden])) .cup-art,
 #art:has(#product-photo:not([hidden])) :is(.cup-art, #model) {
   visibility: hidden;
 }
 #product-photo {
   position: absolute;
-  width: 90%;
-  height: 90%;
+  max-width: min(74%, 490px);
+  max-height: 85%;
+  border-radius: 30px;
   object-fit: contain;
-  border-radius: 24px;
+  box-shadow: 0 10px 22px #572d3514;
 }
-#promotions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-  margin-top: 26px;
-  overflow-wrap: anywhere;
+#art-note {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--muted);
+  pointer-events: none;
 }
-#promotions img {
-  width: 100%;
-  max-height: 300px;
-  max-width: 100%;
-  object-fit: contain;
-  border-radius: 16px;
+#motion,
+.carousel button {
+  position: relative;
+  background: var(--paper);
+  color: var(--wine);
+  border-radius: 50%;
+  padding: 0;
+  width: 56px;
+  min-height: 56px;
+  font-size: 1.4rem;
 }
-#promotions p {
-  white-space: pre-line;
+#motion {
+  position: absolute;
+  bottom: 8px;
+  right: 2.4%;
+  width: 44px;
+  min-height: 44px;
+  border-color: #782d3840;
+  font-size: 1rem;
+}
+#motion:disabled {
+  visibility: hidden;
+}
+.chooser {
+  position: relative;
+  text-align: center;
+  padding: 28px 4% 8px;
 }
 .carousel {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 46px;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  width: min(98%, 475px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: min(100%, 680px);
+  margin: auto;
 }
-.carousel button {
-  padding: 0;
-  font-size: 1.35rem;
-}
-.carousel h2 {
-  font-size: clamp(1.27rem, 2.4vw, 2rem);
-  overflow-wrap: anywhere;
+.carousel h1 {
+  font:
+    550 1.125rem/1.25 Inter,
+    sans-serif;
+  letter-spacing: normal;
+  background: var(--wine);
+  color: #fff8f4;
+  padding: 16px 20px;
+  box-shadow: 0 4px 0 var(--ink);
+  border-radius: 32px;
+  width: fit-content;
+  min-width: min(280px, 100%);
+  max-width: 100%;
+  margin: auto;
 }
 .carousel p {
-  font-size: 0.86rem;
-  margin-top: 6px;
+  min-height: 1.35em;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  margin: 12px auto 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 #dots {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  min-height: 40px;
+  justify-content: safe center;
+  overflow-x: auto;
   max-width: 100%;
+  scrollbar-width: thin;
 }
 #dots button {
-  padding: 0;
-  width: 26px;
-  min-height: 30px;
   background: none;
-  border: 0;
+  border: none;
+  padding: 0;
+  min-height: 40px;
+  flex: 0 0 clamp(29px, 7.4vw, 38px);
+  border-radius: 12px;
+  outline-offset: -4px;
 }
 #dots button::before {
   content: '';
   width: 9px;
   height: 9px;
+  border: 1px solid var(--wine);
   border-radius: 50%;
-  background: #cb9fa8;
+  box-sizing: border-box;
 }
 #dots button[aria-pressed='true']::before {
   background: var(--wine);
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
-.process {
-  padding: 54px 3%;
+#reload-menu {
+  margin-block: 14px;
 }
-.process ol {
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  counter-reset: steps;
+.hero:has(#reload-menu:not([hidden])) .carousel button {
+  visibility: hidden;
 }
-.process li {
-  position: relative;
-  padding-left: 54px;
-  counter-increment: steps;
+@media (hover: hover) {
+  #motion:enabled:hover,
+  .carousel button:enabled:hover {
+    background: var(--wine);
+    color: var(--paper);
+  }
+  #dots button:hover::before {
+    background: var(--purple);
+  }
 }
-.process li::before {
-  content: counter(steps);
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: var(--pink);
-  color: var(--wine);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font: 800 1.25rem var(--font);
-}
-.process strong {
-  font: 750 1.35rem var(--font);
-}
-.process p {
-  font-size: 0.94rem;
-  margin-top: 5px;
-}
-.event {
-  padding: 38px 5%;
-  background: #f5dfcc url('/brand/bukit.svg') right center / 38% auto no-repeat;
-  border-radius: 30px;
-  gap: 12px;
-}
-.event p {
-  max-width: 60%;
-}
-@media (max-width: 800px) {
+@media (max-width: 660px) {
+  .home-nav nav:has(#order[hidden])::after {
+    width: 83px;
+    height: 44px;
+  }
   .hero {
-    grid-template-columns: 1fr;
+    min-height: clamp(590px, calc(100svh - 30px), 950px);
   }
-  .intro {
-    padding: 30px 16px 0;
-    align-items: center;
-    text-align: center;
-    gap: 13px;
+  .garden {
+    width: clamp(570px, 168vw, 880px);
+    left: 50%;
+    transform: translateX(-50%);
   }
-  .intro h1 {
-    font-size: clamp(2.45rem, 9vw, 3.6rem);
+  #motion {
+    right: 12px;
+    bottom: 5px;
   }
-  .intro h1 br:last-of-type {
-    display: none;
+  .carousel {
+    gap: 9px;
   }
-  .intro p:not(.eyebrow) {
-    font-size: 0.94rem;
+  .carousel button {
+    width: 46px;
+    min-height: 46px;
+    font-size: 1.25rem;
   }
-  .intro .button {
-    padding: 13px 22px;
+  .carousel h1 {
+    font-size: 0.9rem;
+    padding: 14px 9px;
   }
   .chooser {
-    padding: 16px 10px;
-    gap: 8px;
+    padding-top: 26px;
   }
-  #art {
-    height: clamp(205px, 57vw, 300px);
+  .cup-art {
+    height: min(78%, 105vw);
   }
-  #art::before {
-    background-size: contain;
+  #art-note {
+    font-size: 0.63rem;
   }
-  .carousel h2 {
-    font-size: 1.13rem;
+}
+@media (max-width: 360px) {
+  .carousel button {
+    width: 41px;
+    min-height: 41px;
   }
-  .process {
-    padding: 34px 0;
+  .carousel h1 {
+    font-size: 0.84rem;
+    min-width: 0;
   }
-  .process ol {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  .carousel {
+    gap: 6px;
   }
-  .event {
-    background-image: none;
-    padding: 26px 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero:not(.paused),
+  .hero:not(.paused) + .story .companions {
+    transition: background-color 1.4s;
   }
-  .event p {
-    max-width: 100%;
+  .hero:not(.paused) .cup-art {
+    animation: bob 5s ease-in-out infinite alternate;
+  }
+  .hero:not(.paused) .garden {
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes bob {
+  to {
+    translate: 0 -1%;
+    rotate: 2deg;
+  }
+}
+@keyframes sway {
+  from {
+    translate: 0 -1%;
+  }
+  to {
+    translate: 0 1%;
   }
 }

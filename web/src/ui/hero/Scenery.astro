@@ -1,0 +1,202 @@
+---
+// Motif dan koordinat ilustrasi hero yang telah disetujui.
+// Setiap rasa punya komposisi tetap, terlepas dari urutan katalog.
+type Motif = [string, number, number, number, number?]
+const scenes: Record<string, Motif[]> = {
+  original: [
+    ['stem', 190, 0, 1],
+    ['right-stem', 1050, 0, 1],
+    ['star', 360, 70, 0.9, 14],
+    ['leaf', 970, 540, 1.5, 80],
+    ['flower', 275, 530, 0.65],
+  ],
+  hijau: [
+    ['tea-leaf', 240, 265, 1.65, -27],
+    ['tea-leaf', 1000, 400, 1.8, 35],
+    ['flower', 980, 110, 0.8],
+    ['star', 290, 540, 0.7],
+    ['tea-leaf', 390, 65, 0.55, 100],
+  ],
+  'original-kampul': [
+    ['citrus', 205, 310, 1.75, -20],
+    ['citrus', 1040, 430, 1.25, 30],
+    ['right-stem', 1000, 0, 1],
+    ['star', 310, 80, 0.8],
+    ['leaf', 260, 600, 1.4, 55],
+  ],
+  'hijau-kampul': [
+    ['tea-leaf', 210, 240, 1.5, -15],
+    ['citrus', 280, 510, 1.05, 15],
+    ['citrus', 1000, 190, 1.4, -20],
+    ['tea-leaf', 1020, 540, 1.5, 55],
+    ['star', 360, 65, 0.7],
+  ],
+  leci: [
+    ['lychee-art', 235, 270, 1.6, -24],
+    ['lychee-art', 1020, 440, 1.35, 26],
+    ['flower', 1030, 120, 0.8],
+    ['flower', 220, 550, 0.7],
+    ['star', 345, 90, 0.65],
+  ],
+  apel: [
+    ['apple-art', 225, 285, 1.65, -18],
+    ['apple-art', 1010, 460, 1.4, 25],
+    ['leaf', 1050, 200, 1.3, 110],
+    ['flower', 240, 555, 0.65],
+    ['star', 950, 60, 0.8],
+  ],
+  jasmine: [
+    ['jasmine-art', 215, 290, 1.6, -22],
+    ['jasmine-art', 1025, 430, 1.5, 26],
+    ['tea-leaf', 1000, 150, 0.8, 80],
+    ['jasmine-art', 330, 65, 0.6],
+    ['star', 250, 560, 0.6],
+  ],
+  blackcurrant: [
+    ['berries-art', 215, 300, 1.7, -18],
+    ['berries-art', 1010, 490, 1.4, 25],
+    ['flower', 1030, 130, 0.85],
+    ['leaf', 260, 580, 1.4, 75],
+    ['star', 340, 75, 0.8],
+  ],
+}
+---
+
+<svg class="garden" viewBox="0 0 1200 660" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="flower">
+      <g fill="var(--petal)">
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <ellipse cy="-50" rx="34" ry="53" transform={'rotate(' + a + ')'} />
+        ))}
+      </g>
+      <circle r="27" fill="#fff8f4" />
+    </g>
+    <g id="leaf">
+      <path d="M0 0 Q-95 -90 -125 -165 Q-10 -150 0 0" fill="#7a538c" />
+      <path
+        d="M-9 -15L-100 -140M-46 -72L-75 -76M-67 -103L-65 -130"
+        fill="none"
+        stroke="#fff8f4"
+        stroke-width="2"
+      />
+    </g>
+    <g id="star">
+      <path
+        d="M0 -68L15 -24L55 -46L34 -7L75 7L29 22L51 61L11 39L-9 79L-20 31L-61 53L-36 12L-79 -7L-31 -19L-50 -59L-10 -38Z"
+        fill="#782d38"
+      />
+    </g>
+    <g id="tea-leaf">
+      <path d="M0 110C-155 30-120-100 30-120C140-80 125 65 0 110" fill="#7a538c" />
+      <path
+        d="M0 110L30-120M10 35L-65-15M18-20L-45-65M12 20L80-20M22-45L70-75"
+        fill="none"
+        stroke="#fff8f4"
+        stroke-width="3"
+      />
+    </g>
+    <g id="citrus">
+      <circle r="98" fill="var(--accent)" />
+      <circle r="82" fill="#fff8f4" />
+      <circle r="73" fill="var(--petal)" />
+      {[0, 45, 90, 135].map((a) => (
+        <path d="M-73 0H73" stroke="#fff8f4" stroke-width="5" transform={'rotate(' + a + ')'} />
+      ))}
+      <circle r="10" fill="#fff8f4" />
+    </g>
+    <g id="lychee-art">
+      <circle cx="-28" cy="15" r="76" fill="var(--accent)" />
+      <circle cx="43" cy="40" r="62" fill="#fff8f4" />
+      <circle cx="43" cy="40" r="29" fill="#782d38" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle
+          cx={-75 + (i % 3) * 30}
+          cy={-25 + Math.floor(i / 3) * 24}
+          r="4"
+          fill="#fff8f4"
+          opacity=".6"
+        />
+      ))}
+      <use href="#leaf" transform="translate(0 -50) rotate(70) scale(.5)" />
+    </g>
+    <g id="apple-art">
+      <path
+        d="M0-60C-100-120-125 10-65 82Q-25 120 0 100Q35 125 72 76C130-20 90-115 0-60Z"
+        fill="var(--accent)"
+      />
+      <path d="M0-55Q-8-91 12-120" stroke="#782d38" stroke-width="9" fill="none" />
+      <path d="M20-75Q28-132 90-99Q75-52 20-75" fill="#7a538c" />
+      <path
+        d="M-49-38Q-80-8-63 23"
+        stroke="#fff8f4"
+        stroke-width="8"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </g>
+    <g id="jasmine-art">
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse
+          cy="-49"
+          rx="30"
+          ry="66"
+          transform={'rotate(' + a + ')'}
+          fill="#fffdfb"
+          stroke="#d9b7cd"
+          stroke-width="2"
+        />
+      ))}
+      <circle r="23" fill="#782d38" />
+    </g>
+    <g id="berries-art">
+      <use href="#leaf" transform="translate(12 -40) rotate(65) scale(.65)" />
+      {[
+        [-45, -10],
+        [30, -15],
+        [-65, 48],
+        [2, 46],
+        [57, 43],
+        [-20, 98],
+      ].map(([x = 0, y = 0], i) => (
+        <g>
+          <circle cx={x} cy={y} r="36" fill={i % 2 ? '#7a538c' : '#572d35'} />
+          <path
+            d={'M' + (x - 15) + ' ' + (y - 12) + 'q5-9 14-9'}
+            stroke="#fff8f4"
+            stroke-width="3"
+            fill="none"
+          />
+        </g>
+      ))}
+    </g>
+    <g id="stem">
+      <path d="M0 660 Q-90 400 10 170" fill="none" stroke="#7a538c" stroke-width="9" />
+      <use href="#leaf" transform="translate(-22 455) rotate(95) scale(1.15)" />
+      <use href="#leaf" transform="translate(-44 350) rotate(-10)" />
+      <use href="#flower" transform="translate(10 175) rotate(20) scale(.8)" />
+    </g>
+    <g id="right-stem">
+      <path d="M0 660 Q90 400 -10 170" fill="none" stroke="#7a538c" stroke-width="9" />
+      <use href="#leaf" transform="translate(22 455) rotate(-95) scale(1.15)" />
+      <use href="#leaf" transform="translate(44 350) rotate(10)" />
+      <use href="#flower" transform="translate(-10 175) rotate(20) scale(.8)" />
+    </g>
+    {Object.entries(scenes).map(([slug, motifs]) => (
+      <g id={'scene-' + slug}>
+        {motifs.map(([id, x, y, scale, angle = 0]) => (
+          <use
+            href={'#' + id}
+            transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
+          />
+        ))}
+        <g fill="none" stroke="#782d38" stroke-width="3">
+          <circle cx="360" cy="310" r="10" />
+          <circle cx="870" cy="270" r="7" />
+          <path d="M342 352l8-8m519-30l10 6" />
+        </g>
+      </g>
+    ))}
+  </defs>
+  <use id="scenery" href="#scene-original" />
+</svg>
