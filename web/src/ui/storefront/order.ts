@@ -2,16 +2,16 @@ import { quoteOrder } from '../../modules/orders/domain/quote'
 import { OrderError, type OrderInput, type Quote } from '../../modules/orders/domain/types'
 import { element, todayWib } from '../shared/display'
 import { catalog, whatsappURL, type Storefront } from './catalog'
-import { clearCart, rememberCart } from './cart-storage'
+import { clearCart, readCart, rememberCart } from './cart-storage'
 import { orderCart } from './order-cart'
 import { drinkPicker } from './order-drink'
 import { markPending, pendingKey } from './order-intent'
-import { review, screen, success, type Receipt } from './order-review'
+import { recoveryView, review, screen, success, type Receipt } from './order-review'
 import { verification } from './turnstile'
 
 interface Submission {
   order: OrderInput
-  quote: Quote
+  quote: Quote | null
   key: string
 }
 
@@ -32,6 +32,7 @@ function setup(initial: Storefront) {
   const edit = element<HTMLButtonElement>('edit')
   const failed = element('failed')
   const recovery = element('pending-save')
+  const retryNotes = element<HTMLTextAreaElement>('recovery-notes')
   const startNew = element<HTMLButtonElement>('new-request')
   const confirmNew = element<HTMLButtonElement>('confirm-new')
   let reset: (() => void) | undefined
@@ -48,9 +49,12 @@ function setup(initial: Storefront) {
   function showRecovery() {
     recovery.hidden = !retryKey
     if (retryKey) {
-      element('pending-help').textContent = uncertain
-        ? 'Pilihanmu masih ada. Pilih Coba lagi untuk memeriksa permintaan yang sama.'
-        : 'Periksa kembali pilihan dan tanggal. Catatan pribadi tidak disimpan di perangkat. Jika ada catatan sebelumnya, masukkan kembali persis seperti semula. Periksa pesanan lalu pilih Coba lagi.'
+      element('pending-help').textContent =
+        submission?.quote === null
+          ? 'Katalog, ketentuan atau tanggal sudah berubah. Periksa permintaan lama sebelum memesan lagi.'
+          : uncertain
+            ? 'Pilihanmu masih ada. Pilih Coba lagi untuk memeriksa permintaan yang sama.'
+            : 'Periksa kembali pilihan dan tanggal. Catatan pribadi tidak disimpan di perangkat. Jika ada catatan sebelumnya, masukkan kembali persis seperti semula. Periksa pesanan lalu pilih Coba lagi.'
     }
     save.textContent = retryKey ? 'Coba lagi' : 'Simpan permintaan'
     startNew.disabled = busy || !store.variants.length
@@ -69,6 +73,8 @@ function setup(initial: Storefront) {
   confirmNew.onclick = () => {
     if (busy || !retryKey || !store.variants.length) return
     retryKey = submission = undefined
+    retryNotes.value = ''
+    recoveryView()
     markPending()
     window.removeEventListener('beforeunload', guard)
     uncertain = edit.disabled = false
@@ -100,6 +106,23 @@ function setup(initial: Storefront) {
     element('entry').hidden = false
   }
   menu(new URLSearchParams(location.search).get('rasa'))
+  // Draf lama harus dicocokkan dengan sidik permintaan asli. Harga, ketentuan,
+  // atau ketersediaan saat ini tidak menentukan apakah kode sudah tercatat.
+  const saved = readCart()
+  if (
+    retryKey &&
+    saved?.items.length &&
+    saved.neededOn &&
+    (saved.catalogVersion !== store.catalogVersion ||
+      saved.policyVersion !== store.policyVersion ||
+      saved.neededOn < todayWib() ||
+      !store.variants.length)
+  ) {
+    submission = { key: retryKey, order: { ...saved, notes: '' }, quote: null }
+    showRecovery()
+    recoveryView(submission.order)
+    reset = verification(store.turnstileSiteKey, element('check'), updateToken)
+  }
   edit.onclick = () => screen('entry')
 
   element('details').onsubmit = (event) => {
@@ -130,6 +153,13 @@ function setup(initial: Storefront) {
     const fresh = await catalog()
     const slug = element<HTMLSelectElement>('flavor').value
     store = fresh
+    if (submission?.quote === null) {
+      const notes = element<HTMLTextAreaElement>('notes')
+      notes.value = retryNotes.value
+      element('notes-count').textContent = notes.value.length + '/500'
+      retryNotes.value = ''
+      recoveryView()
+    }
     submission = undefined
     cart.reconcile(fresh)
     screen('entry')
@@ -139,22 +169,28 @@ function setup(initial: Storefront) {
 
   save.onclick = async () => {
     if (busy || !submission || token === null) return
+    const checking = submission.quote === null
+    if (checking) submission.order.notes = retryNotes.value
+    retryNotes.disabled = true
     busy = save.disabled = edit.disabled = true
     startNew.disabled = true
     confirmRestart(false)
     rememberCart(submission.order)
     markPending(submission.key)
     window.addEventListener('beforeunload', guard)
-    save.textContent = 'Menyimpan…'
+    save.textContent = checking ? 'Memeriksa…' : 'Menyimpan…'
     failed.textContent = ''
     element('manual-contact').hidden = true
     try {
-      const response = await fetch('/api/orders?summary=1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submission.key },
-        body: JSON.stringify({ ...submission.order, turnstileToken: token }),
-        signal: AbortSignal.timeout(25000),
-      })
+      const response = await fetch(
+        checking ? '/api/orders?summary=1&recover=1' : '/api/orders?summary=1',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submission.key },
+          body: JSON.stringify({ ...submission.order, turnstileToken: token }),
+          signal: AbortSignal.timeout(25000),
+        },
+      )
       const data: Partial<Receipt> & { error?: string; code?: string } = await response.json()
       if (response.ok && data.reference && /^D17-[A-Z0-9]{6}$/.test(data.reference)) {
         window.removeEventListener('beforeunload', guard)
@@ -175,13 +211,14 @@ function setup(initial: Storefront) {
       ) {
         retryKey = submission.key
         uncertain = false
-        failed.textContent =
-          'Permintaan sebelumnya sudah tercatat dengan rincian berbeda. Pilih Ubah pilihan untuk mencocokkan kembali minuman, tanggal dan catatan asli atau hubungi Om Agus.'
+        failed.textContent = checking
+          ? 'Rincian belum cocok. Periksa catatan sebelumnya atau hubungi Om Agus.'
+          : 'Permintaan sebelumnya sudah tercatat dengan rincian berbeda. Pilih Ubah pilihan untuk mencocokkan kembali minuman, tanggal dan catatan asli atau hubungi Om Agus.'
       } else if (response.status === 409) {
-        retryKey = undefined
         uncertain = false
         try {
           await refreshCatalog()
+          retryKey = undefined
         } catch {
           failed.textContent =
             'Katalog berubah tetapi belum bisa dimuat. Periksa koneksi lalu coba lagi.'
@@ -201,6 +238,7 @@ function setup(initial: Storefront) {
     if (!uncertain || pendingKey() === retryKey) window.removeEventListener('beforeunload', guard)
     element('manual-contact').hidden = !retryKey || !whatsappURL(store.whatsappNumber)
     busy = false
+    retryNotes.disabled = false
     showRecovery()
     edit.disabled = uncertain
     reset?.()

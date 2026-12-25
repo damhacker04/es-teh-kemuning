@@ -36,7 +36,7 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 [Website pelanggan](docs/pelanggan.md) · [Animasi dan gelas 3D](docs/animasi.md) · [Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
 - **Pelanggan** — Beranda, keranjang per tab, tinjauan, penyimpanan, salin kode dan ringkasan, FAQ serta halaman bantuan. Astro, TypeScript strict dan CSS. Three.js dan GSAP hanya dimuat saat dibutuhkan di Beranda. Enam rasa dalam data awal masih menunggu harga. Setelah nomor toko dikonfigurasi, pelanggan bisa menghubungi toko dan mengirim kode sesudah permintaan tersimpan.
-- **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor menampilkan antrean dan kas bersih hari ini. Formulir profil, FAQ dan aturan toko masih perlu dihubungkan.
+- **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Terbitkan profil, kontak dan jam lewat [Pengaturan](http://127.0.0.1:8787/pengaturan). Tinjau minimum cup, DP, tenggat dan FAQ di [Ketentuan](http://127.0.0.1:8787/ketentuan). Dasbor menampilkan antrean dan kas bersih hari ini.
 - **Laporan** — [Laporan penjualan](http://127.0.0.1:8787/laporan) memisahkan omzet, kas masuk, pengembalian, koreksi, biaya operasional dan estimasi laba. Grafik dan CSV mengikuti pilihan hari, bulan atau tahun WIB. Terapkan migrasi `0012_operating_expenses.sql` sebelum memperbarui Worker.
 - **Pesanan** — server menghitung ulang harga, memeriksa revisi dan menyimpan rincian permintaan sekali per kunci operasi. API pemilik mencakup pesanan manual, konfirmasi, riwayat, pembatalan, pembayaran, koreksi dan pengembalian. Laporan memisahkan penjualan selesai, kas bersih dan tagihan.
 
@@ -46,7 +46,7 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 web/
 ├── src/pages/ dan src/ui/       Halaman Astro dan interaksi di browser
 ├── src/contracts/               Validasi Zod untuk permintaan publik dan admin
-├── src/modules/                 catalog, content, orders, payments, reports, identity
+├── src/modules/                 catalog, content, orders, payments, expenses, reports, identity
 │   └── orders/
 │       ├── domain/              Aturan keranjang, harga, tanggal dan status
 │       ├── application/         Proses bisnis serta antarmuka penyimpanan
@@ -77,6 +77,7 @@ npm run test:e2e
 Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:PW_CHANNEL = 'chrome'` di PowerShell sebelum menjalankan tes peramban.
 
 - Untuk menjalankan seluruh rangkaian di atas setelah browser siap, gunakan `npm run security`. Lihat [cakupan pengujian tiga fase dan pemeriksaan sebelum rilis](docs/pengujian-keamanan.md).
+- Untuk menjalankan seluruh integrasi Worker, build dan perjalanan browser, gunakan `npm run test:integration`. [Panduan integrasi dan E2E](docs/pengujian-integrasi.md) menjelaskan alur lintas fase, data pembanding, simulasi gangguan dan cara mengulang tes tertentu.
 - `npm run test:security` memeriksa templat konfigurasi, hasil build dan pemulihan SQLite lokal. Perintah ini dijalankan otomatis sesudah build di dalam `npm run verify`.
 - `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, operasi pemilik di SQLite dalam memori, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
 - `npm run format` merapikan kode. `npm run lighthouse` memeriksa Beranda saat server lokal aktif.

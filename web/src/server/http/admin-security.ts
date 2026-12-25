@@ -3,11 +3,12 @@ import { jwtVerify, SignJWT } from 'jose'
 import type { Context, MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { MutationError } from '../../shared/errors'
+import { adminJsonBytes } from '../../contracts/admin-limits'
 import type { HttpEnv } from './context'
 
 type AdminContext = Context<HttpEnv>
 const jsonLimit = bodyLimit({
-  maxSize: 64 * 1024,
+  maxSize: adminJsonBytes,
   onError: (c) => c.json({ error: 'Data terlalu besar.' }, 413),
 })
 const mediaLimit = bodyLimit({

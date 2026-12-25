@@ -54,8 +54,10 @@ export function checkEligibility(
     )
   }
   if (input.purpose === 'acara') {
+    const deadline =
+      policies.settlementDaysBefore === 0 ? 'pada hari acara' : 'H-' + policies.settlementDaysBefore
     warnings.push(
-      `Untuk acara, DP ${policies.depositPercent}% setelah konfirmasi dan pelunasan paling lambat H-${policies.settlementDaysBefore}.`,
+      `Untuk acara, DP ${policies.depositPercent}% setelah konfirmasi dan pelunasan paling lambat ${deadline}.`,
     )
   }
   if (input.delivery === 'antar') {

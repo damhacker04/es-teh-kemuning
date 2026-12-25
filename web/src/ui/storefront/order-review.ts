@@ -47,7 +47,20 @@ export function screen(id: 'entry' | 'review' | 'success') {
   main.scrollIntoView({ block: 'start', behavior: 'instant' })
 }
 
+export function recoveryView(order?: OrderInput) {
+  for (const id of ['review-items', 'review-details', 'edit', 'review-quote'])
+    element(id).hidden = !!order
+  element('recovery-fields').hidden = element('recovery-check').hidden = !order
+  if (!order) return
+  const cups = order.items.reduce((count, item) => count + item.qty, 0)
+  element('recovery-details').textContent = [cups + ' cup', ...deliveryDetails(order)].join(' · ')
+  screen('review')
+  element('title').textContent = 'Pulihkan kode pesanan.'
+  element('subtitle').textContent = 'Cocokkan kembali rincian yang dikirim sebelumnya.'
+}
+
 export function review(order: OrderInput, quote: Quote, settlementDays: number) {
+  recoveryView()
   const items = quote.items.map((item) => {
     const row = document.createElement('div')
     row.className = 'review-item'
@@ -101,9 +114,17 @@ async function copy(text: string, codeOnly: boolean) {
   }
 }
 
-export function success(receipt: Receipt, order: OrderInput, quote: Quote, phone: string | null) {
+export function success(
+  receipt: Receipt,
+  order: OrderInput,
+  quote: Quote | null,
+  phone: string | null,
+) {
   const { reference, summary = quote } = receipt
-  const total = summary.totalCups + ' cup · Subtotal ' + money(summary.subtotalIdr)
+  // Jangan memakai harga atau nama varian terbaru untuk bukti revisi lama.
+  const total = summary
+    ? summary.totalCups + ' cup · Subtotal ' + money(summary.subtotalIdr)
+    : 'Rincian dikonfirmasi dengan toko'
   element('reference').textContent = reference
   element('saved-total').textContent = total + ' · ' + dateLabel(order.neededOn)
   const intro = 'Halo Om Agus, mohon konfirmasi permintaan ' + reference + '.'
@@ -118,7 +139,9 @@ export function success(receipt: Receipt, order: OrderInput, quote: Quote, phone
   }
   const message = [
     intro,
-    ...quote.items.map((item) => item.qty + ' × ' + item.productName + ' · ' + sizeName(item)),
+    ...(quote?.items ?? []).map(
+      (item) => item.qty + ' × ' + item.productName + ' · ' + sizeName(item),
+    ),
     deliveryDetails(order).join(' · '),
     total,
     'Mohon info ketersediaan, total akhir dan cara pembayaran. Terima kasih.',

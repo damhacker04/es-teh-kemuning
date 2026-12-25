@@ -55,12 +55,18 @@ publicApi.post(
     if (!(await challenge(turnstileToken, c.req.raw)))
       return c.json({ error: 'Verifikasi gagal. Silakan ulangi.' }, 403)
     try {
-      const result = await submitOrder(order, key.data, {
-        todayWib: day.date,
-        writer,
-        catalog,
-        fingerprint,
-      })
+      const mode = c.req.query('recover') === '1' ? 'recover' : 'submit'
+      const result = await submitOrder(
+        order,
+        key.data,
+        {
+          todayWib: day.date,
+          writer,
+          catalog,
+          fingerprint,
+        },
+        mode,
+      )
       if (result.kind === 'keyConflict')
         return c.json(
           { code: result.kind, error: 'Kode pengiriman ini sudah dipakai untuk pesanan lain.' },

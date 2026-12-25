@@ -8,6 +8,7 @@ import OrderHome from './orders/OrderHome.astro'
 import Orders from './orders/Orders.astro'
 import Payments from './payments/Payments.astro'
 import Reports from './reports/Reports.astro'
+import StoreEditor from './StoreEditor.astro'
 import './admin.css'
 import './orders/orders.css'
 import './orders/queue.css'
@@ -101,13 +102,9 @@ const moreActive = more.some(({ slug }) => slug === active)
         <Payments />
       ) : active === 'laporan' ? (
         <Reports />
-      ) : (
-        <section class="panel stack">
-          <h2>Fitur belum tersedia</h2>
-          <p>Bagian ini masih dalam pengembangan.</p>
-          <a href="/">Kembali ke dasbor</a>
-        </section>
-      )}
+      ) : active === 'pengaturan' || active === 'ketentuan' ? (
+        <StoreEditor profile={active === 'pengaturan'} />
+      ) : null}
     </main>
     <nav class="admin-tabs" aria-label="Pengelolaan toko">
       {tabs.map(({ slug, title, icon }) => (

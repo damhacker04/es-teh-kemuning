@@ -54,12 +54,22 @@ test('halaman pelanggan dan admin tidak meluber', async ({ page }) => {
     '/ketentuan',
     admin + '/',
     admin + '/produk',
+    admin + '/media',
+    admin + '/promo',
+    admin + '/pesanan',
+    admin + '/pengaturan',
+    admin + '/ketentuan',
     admin + '/laporan',
     admin + '/pembayaran',
   ]) {
     const response = await page.goto(path)
     expect(response?.status(), path).toBe(200)
-    if (path.startsWith(admin)) await expect(page.locator('#owner-name')).toBeVisible()
+    if (path.startsWith(admin)) {
+      await expect(page.locator('#owner-name')).toBeVisible()
+      await expect(page.locator('#main')).not.toContainText('Fitur belum tersedia')
+      if (path === admin + '/pengaturan' || path === admin + '/ketentuan')
+        await expect(page.locator('#content-form')).toBeVisible()
+    }
     if (path === '/') await expect(page.locator('#order')).toBeVisible()
     if (path === '/pesan') await expect(page.locator('#entry')).toBeVisible()
     if (path === '/ketentuan') await expect(page.locator('#terms-cutoff')).toContainText('WIB')

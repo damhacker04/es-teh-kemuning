@@ -3,7 +3,7 @@ import type { PaymentHistory } from '../../../contracts/payment-view'
 import type { PaymentType } from '../../../modules/payments/domain/ledger'
 import { element, textNode } from '../../shared/display'
 import { adminRequest, AdminError } from '../api'
-import { canCorrectPayment, hasLoginTime } from '../session'
+import { hasRecentLogin, hasLoginTime } from '../session'
 import { button, dateLabel, link, node, problem } from '../orders/presentation'
 import { ledgerUrl, receiptOptions } from './actions'
 import { startPaymentForm } from './form'
@@ -123,7 +123,7 @@ export function startPayments(session: AbortSignal) {
       replace(url, 'Tindakan sudah tidak tersedia. Periksa status, saldo dan transaksi asal.')
       return
     }
-    if (type === 'adjustment' && !canCorrectPayment()) {
+    if (type === 'adjustment' && !hasRecentLogin()) {
       reauth(editor, order.id)
       return
     }

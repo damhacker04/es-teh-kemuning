@@ -1,0 +1,181 @@
+---
+import './content.css'
+import { ruleFields } from './content-fields'
+interface Props {
+  profile: boolean
+}
+const { profile } = Astro.props
+---
+
+<div class="store-editor">
+  <form id="content-form" hidden autocomplete="off">
+    <fieldset id="content-inputs" class="stack">
+      <legend class="content-sr">{profile ? 'Informasi toko' : 'Aturan pesanan'}</legend>
+      {profile ? (
+        <>
+          <section class="panel stack">
+            <h2>Profil stand</h2>
+            <label>
+              Nama toko
+              <input id="name" maxlength="100" required />
+            </label>
+            <label>
+              Lokasi pengambilan
+              <textarea
+                id="location"
+                rows="2"
+                maxlength="500"
+                placeholder="Alamat atau patokan stand"
+              ></textarea>
+              <small>Kosongkan bila lokasi akan disepakati melalui WhatsApp.</small>
+            </label>
+            <label>
+              Nomor WhatsApp
+              <input
+                id="whatsappNumber"
+                type="tel"
+                inputmode="numeric"
+                pattern="62[1-9][0-9]{7,12}"
+                maxlength="15"
+                placeholder="62…"
+                aria-describedby="contact-hint"
+              />
+              <small id="contact-hint">
+                Awali dengan 62 tanpa spasi. Kosongkan untuk menonaktifkan tautan WhatsApp.
+              </small>
+            </label>
+            <div class="notice stack" id="contact-change" hidden>
+              <label id="confirm-number">
+                Ulangi nomor baru
+                <input id="confirmWhatsappNumber" type="tel" inputmode="numeric" maxlength="15" />
+              </label>
+              <label id="remove-number" class="content-check" hidden>
+                <input type="checkbox" id="clear-whatsapp" /> Saya ingin menghapus kontak toko.
+              </label>
+              <small>
+                Perubahan kontak memerlukan login dalam 10 menit terakhir. Periksa nomor tujuan
+                sebelum menerbitkan.
+              </small>
+            </div>
+          </section>
+          <section class="panel stack">
+            <h2>Jam pelayanan</h2>
+            <div class="time-fields">
+              <label>
+                Buka
+                <input type="time" id="opensAt" required />
+              </label>
+              <label>
+                Tutup
+                <input type="time" id="closesAt" required />
+              </label>
+              <label>
+                Batas pesan
+                <input type="time" id="orderCutoff" required />
+              </label>
+            </div>
+            <small>Jam berlaku setiap hari dalam WIB.</small>
+          </section>
+        </>
+      ) : (
+        <>
+          {['Jumlah & pembayaran', 'Waktu persiapan'].map((title, index) => (
+            <section class="panel stack">
+              <h2>{title}</h2>
+              {ruleFields
+                .filter((field) => field.group === index)
+                .map((field) => (
+                  <label class="rule-line">
+                    <span>
+                      {field.title}
+                      <small>{field.hint}</small>
+                    </span>
+                    <span class="rule-value">
+                      <input
+                        id={field.key}
+                        type="number"
+                        min={field.min}
+                        max={field.max}
+                        inputmode="numeric"
+                        step="1"
+                        required={field.key !== 'leadDays51To200'}
+                        placeholder="—"
+                      />
+                      <span>{field.unit}</span>
+                    </span>
+                  </label>
+                ))}
+            </section>
+          ))}
+          <section class="panel stack">
+            <h2>Pertanyaan tambahan</h2>
+            <small>
+              Jawaban ini tampil di halaman Ketentuan. Tandai informasi yang masih perlu
+              dikonfirmasi saat pelanggan memesan.
+            </small>
+            <div class="stack" id="faq-list"></div>
+            <button type="button" class="outline" id="add-faq">
+              + Tambah pertanyaan
+            </button>
+            <template id="faq-template">
+              <div class="faq-row stack">
+                <div class="faq-head">
+                  <strong></strong>
+                  <button class="outline" type="button" data-remove>
+                    Hapus
+                  </button>
+                </div>
+                <label>
+                  Pertanyaan
+                  <input name="question" required maxlength="180" />
+                </label>
+                <label>
+                  Jawaban<textarea name="answer" required maxlength="1000" rows="3"></textarea>
+                </label>
+                <label class="content-check">
+                  <input type="checkbox" name="pending" /> Menunggu konfirmasi
+                </label>
+              </div>
+            </template>
+          </section>
+        </>
+      )}
+    </fieldset>
+  </form>
+  <section class="panel stack publish-panel" aria-label="Penerbitan">
+    <div id="content-preview" class="stack" hidden>
+      <p class="eyebrow">Pratinjau pelanggan</p>
+      <h2 id="preview-title"></h2>
+      <dl id="preview-lines"></dl>
+    </div>
+    <div class="stack publish-actions">
+      <p role="status" tabindex="-1" id="content-status">
+        Memuat data toko…
+      </p>
+      <button type="submit" form="content-form" id="publish-content" disabled>
+        Tinjau perubahan
+      </button>
+      <button type="button" class="outline" id="reload-content" disabled>
+        Muat ulang
+      </button>
+    </div>
+  </section>
+  <dialog id="publish-review" class="panel" aria-labelledby="publish-title">
+    <div class="stack">
+      <h2 id="publish-title">Terbitkan perubahan?</h2>
+      <p>
+        Pelanggan akan melihat informasi baru. Pesanan yang sudah tersimpan tetap mengikuti data
+        sebelumnya.
+      </p>
+      <dl id="review-changes" tabindex="0" aria-label="Rincian perubahan"></dl>
+      <div class="publish-buttons">
+        <button type="button" id="publish-cancel" class="outline" autofocus>
+          Kembali
+        </button>
+        <button type="button" id="publish-confirm">
+          Terbitkan
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
