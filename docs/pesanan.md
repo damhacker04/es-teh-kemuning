@@ -27,6 +27,6 @@ Dasbor menampilkan jumlah pesanan terjadwal, jumlah yang selesai dan kas bersih 
 
 ## Untuk pengembang
 
-[Kontrak pesanan](api-orders.md) dan [API pembayaran](api-finance.md) menjelaskan penulisan terpisah. Layar pesanan membaca pembayaran dan menggabungkannya ke riwayat berdasarkan versi. Formulir pencatatan pembayaran, koreksi dan pengembalian merupakan cakupan tahap Payment Management.
+[Kontrak pesanan](api-orders.md) dan [API pembayaran](api-finance.md) menjelaskan penulisan terpisah. Layar pesanan membaca pembayaran dan menggabungkannya ke riwayat berdasarkan versi. Buka [panduan pembayaran](pembayaran.md) untuk mencatat penerimaan, koreksi dan pengembalian.
 
 Komponen ada di `web/src/ui/admin/orders/`. Aturan kesepakatan dan status dipakai bersama oleh antarmuka serta server dari `web/src/modules/orders/domain/`. Server memvalidasi ulang dan menyimpan perubahan, riwayat serta audit dalam transaksi D1. Jalankan `npm run verify` dan `npm run test:e2e` dari `web/` sesuai [petunjuk proyek](../README.md).

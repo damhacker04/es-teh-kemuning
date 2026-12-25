@@ -9,15 +9,19 @@ export interface Outstanding {
 export interface PaymentReader {
   balance(orderId: string): Promise<Balance | null>
   outstanding(): Promise<Outstanding>
-  history(
-    orderId: string,
-    page: number,
-    limit: number,
-  ): Promise<
-    PaymentOrder &
-      Balance & { page: number; limit: number; total: number; payments: PaymentEntry[] }
-  >
+  history(orderId: string, page: number, limit: number, monthWib?: string): Promise<PaymentHistory>
 }
+
+export type PaymentHistory = PaymentOrder &
+  Balance & {
+    page: number
+    limit: number
+    total: number
+    receivedCount: number
+    monthWib: string
+    monthNetIdr: number
+    payments: PaymentEntry[]
+  }
 
 export interface PaymentOrder {
   orderId: string
@@ -48,7 +52,11 @@ export interface PaymentEntry {
   reason: string | null
   merchantReference: string | null
   relatedPaymentId: string | null
+  relatedReference: string | null
+  correctedIdr: number
   refundableIdr: number | null
+  // Saat mengoreksi pengembalian, yang dibatasi ialah sisa dana penerimaan asal.
+  availableIdr: number | null
 }
 
 export interface PaymentLedger {

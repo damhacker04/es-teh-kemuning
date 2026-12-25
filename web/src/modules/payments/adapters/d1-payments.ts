@@ -1,8 +1,10 @@
 import { audit, assertChanged } from '../../../server/infrastructure/writes'
 import { MutationError } from '../../../shared/errors'
+import { wibDay } from '../../../shared/wib'
 import type {
   Outstanding,
   PaymentEntry,
+  PaymentHistory,
   PaymentLedger,
   PaymentOperation,
   PaymentOrder,
@@ -15,8 +17,11 @@ const entryColumns = `
   SELECT p.id,p.order_id AS orderId,p.order_version AS version,p.type,p.amount_idr AS amountIdr,
     p.merchant_reference AS merchantReference,p.related_payment_id AS relatedPaymentId,
     p.reason,p.actor_id AS actorId,p.paid_at AS paidAt,p.recorded_at AS recordedAt,
-    p.refundable_idr AS refundableIdr
-  FROM payment_ledger p`
+    p.refundable_idr AS refundableIdr,p.corrected_idr AS correctedIdr,
+    original.merchant_reference AS relatedReference,
+    CASE WHEN p.type='refund' THEN original.refundable_idr ELSE p.refundable_idr END AS availableIdr
+  FROM payment_ledger p LEFT JOIN payment_ledger original
+    ON original.id=p.related_payment_id AND original.order_id=p.order_id`
 
 const eventDescriptions = {
   deposit: 'Uang muka diterima',
@@ -32,15 +37,18 @@ export class D1Payments implements PaymentReader, PaymentLedger {
     this.db = db
   }
 
-  private orderQuery(orderId: string) {
+  private orderQuery(orderId: string, monthWib: string | null = null) {
     return this.db
       .prepare(
         `SELECT o.id AS orderId,o.reference,o.status,o.version,
       o.deposit_due_idr AS depositDueIdr,o.final_amount_idr AS finalAmountIdr,
-      coalesce(sum(p.amount_idr),0) AS netPaidIdr,count(p.id) AS total
-      FROM orders o LEFT JOIN payments p ON p.order_id=o.id WHERE o.id=? GROUP BY o.id`,
+      coalesce(sum(p.amount_idr),0) AS netPaidIdr,count(p.id) AS total,
+      count(*) FILTER (WHERE p.type IN ('deposit','settlement')) AS receivedCount,
+      coalesce(sum(p.amount_idr) FILTER (WHERE ?2 IS NOT NULL
+        AND strftime('%Y-%m',p.paid_at,'unixepoch','+7 hours')=?2),0) AS monthNetIdr
+      FROM orders o LEFT JOIN payments p ON p.order_id=o.id WHERE o.id=?1 GROUP BY o.id`,
       )
-      .bind(orderId)
+      .bind(orderId, monthWib)
   }
 
   order(orderId: string) {
@@ -73,24 +81,43 @@ export class D1Payments implements PaymentReader, PaymentLedger {
       .first<PaymentTarget>()
   }
 
-  async history(orderId: string, page: number, limit: number) {
+  async history(
+    orderId: string,
+    page: number,
+    limit: number,
+    monthWib = wibDay(new Date()).date.slice(0, 7),
+  ): Promise<PaymentHistory> {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthWib)) throw new RangeError('Bulan WIB tidak valid')
+    // Ringkasan meliputi seluruh pesanan, termasuk mutasi di halaman lain.
     const [summary, entries] = await this.db.batch([
-      this.orderQuery(orderId),
+      this.orderQuery(orderId, monthWib),
       this.db
         .prepare(
           entryColumns + ' WHERE p.order_id=? ORDER BY p.paid_at DESC,p.id DESC LIMIT ? OFFSET ?',
         )
         .bind(orderId, limit, (page - 1) * limit),
     ])
-    const order = summary?.results[0] as (PaymentOrder & { total: number }) | undefined
+    type Summary = PaymentOrder & Pick<PaymentHistory, 'total' | 'receivedCount' | 'monthNetIdr'>
+    const order = summary?.results[0] as Summary | undefined
     if (!order) throw new MutationError(404, 'Pesanan tidak ditemukan.')
     if (!entries) throw new Error('Riwayat pembayaran tidak tersedia.')
+    const payments = entries.results as PaymentEntry[]
+    if (
+      !Number.isSafeInteger(order.monthNetIdr) ||
+      payments.some((payment) =>
+        [payment.amountIdr, payment.correctedIdr, payment.refundableIdr, payment.availableIdr].some(
+          (amount) => amount !== null && !Number.isSafeInteger(amount),
+        ),
+      )
+    )
+      throw new Error('Nominal riwayat pembayaran melampaui presisi.')
     return {
       ...order,
       ...paymentBalance(order.finalAmountIdr, order.netPaidIdr, acceptsReceipt(order.status)),
       page,
       limit,
-      payments: entries.results as PaymentEntry[],
+      monthWib,
+      payments,
     }
   }
 

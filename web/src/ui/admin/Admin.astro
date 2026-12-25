@@ -6,6 +6,7 @@ import Media from './Media.astro'
 import Promotions from './Promotions.astro'
 import OrderHome from './orders/OrderHome.astro'
 import Orders from './orders/Orders.astro'
+import Payments from './payments/Payments.astro'
 import './admin.css'
 import './orders/orders.css'
 import './orders/queue.css'
@@ -14,7 +15,6 @@ interface Props {
 }
 const { active = '' } = Astro.props
 const current = sections.find((s) => s.slug === active)
-const report = active === 'laporan' || active === 'pembayaran'
 const menu = [{ slug: '', icon: 'home', title: 'Dasbor' }, ...sections]
 const tabs = [
   { slug: '', title: 'Ringkasan', icon: 'home' },
@@ -77,7 +77,7 @@ const moreActive = more.some(({ slug }) => slug === active)
       </div>
     </aside>
     <main class="stack" id="main" data-section={active}>
-      {active && active !== 'produk' && active !== 'pesanan' && (
+      {active && !['produk', 'pesanan', 'pembayaran'].includes(active) && (
         <header class="stack">
           <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
           <h1>{current?.title ?? 'Ringkasan toko'}</h1>
@@ -96,7 +96,9 @@ const moreActive = more.some(({ slug }) => slug === active)
         <OrderHome />
       ) : active === 'pesanan' ? (
         <Orders />
-      ) : report ? (
+      ) : active === 'pembayaran' ? (
+        <Payments />
+      ) : active === 'laporan' ? (
         <section class="stack panel">
           <h2>Ringkasan bulanan</h2>
           <p id="status" role="status">

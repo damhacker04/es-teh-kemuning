@@ -15,7 +15,8 @@ export const financeApi = new Hono<HttpEnv>()
 financeApi.get('/orders/:id/payments', async (c) => {
   const id = financeId.parse(c.req.param('id'))
   const { page, limit } = financePage.parse(c.req.query())
-  return c.json(await c.var.services.payments.history(id, page, limit))
+  const { payments, day } = c.var.services
+  return c.json(await payments.history(id, page, limit, day.date.slice(0, 7)))
 })
 
 financeApi.post('/orders/:id/payments', async (c) => {

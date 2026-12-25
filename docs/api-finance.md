@@ -4,7 +4,20 @@ Seluruh alamat di bawah memakai host admin dan sesi pemilik aktif. Untuk pencata
 
 ## Riwayat dan pencatatan
 
+[Panduan layar pengelola](pembayaran.md) menjelaskan alur dari daftar tagihan sampai pemeriksaan mutasi merchant.
+
 `GET /api/orders/:id/payments` memakai ID internal pesanan. Hasilnya memuat `version`, `status`, `reference`, `finalAmountIdr`, `depositDueIdr`, `netPaidIdr`, `balanceIdr`, `paymentStatus` dan daftar `payments`. Gunakan `refundableIdr` pada entri penerimaan sebagai batas dana yang masih bisa dikembalikan. Setelah pembatalan, tagihan bernilai `null` dan dana yang belum dikembalikan tetap dicatat.
+
+Ringkasan riwayat mencakup semua halaman. `receivedCount` menghitung penerimaan awal termasuk yang kemudian dikoreksi. `total` menghitung semua entri termasuk koreksi dan pengembalian. `monthWib` menyatakan bulan server saat permintaan dibaca. `monthNetIdr` menjumlahkan mutasi bertanda pesanan ini selama bulan tersebut.
+
+| Kolom entri | Penggunaan |
+|---|---|
+| `amountIdr` | Nominal asli bertanda. Nilai ini tetap tersimpan. |
+| `correctedIdr` | Nominal setelah koreksi langsung atas entri ini. Gunakan sebagai dasar selisih saat mengoreksi lagi. |
+| `relatedReference` | Referensi merchant transaksi induk jika tersedia. Tetap gunakan `relatedPaymentId` sebagai identitas induk. |
+| `availableIdr` | Sisa dana pada penerimaan asal, termasuk untuk koreksi pengembalian dana. Bernilai `null` untuk entri koreksi. |
+
+Endpoint sesi menyertakan batas waktu `correctionUntil` dalam detik Unix. Nilai nol berarti bukti waktu masuk tidak tersedia. Server memeriksa ulang setiap penulisan sensitif. HTTP 403 dengan header `X-Admin-Reauth: required` meminta autentikasi baru. Pengelola harus memeriksa riwayat setelah masuk kembali.
 
 `POST /api/orders/:id/payments` mencatat hasil pemeriksaan manual pemilik terhadap mutasi merchant. Endpoint ini tidak memindahkan dana. Semua nominal dalam rupiah bulat. `paidAt` adalah waktu transaksi sebenarnya dalam detik Unix, paling lambat saat ini. Contoh fiktif berikut menggambarkan pencatatan uang muka setelah pemilik memeriksa penerimaan.
 
