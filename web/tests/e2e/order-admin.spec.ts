@@ -12,6 +12,15 @@ test.beforeEach(async ({ page }) => {
   await loginApi(page.request)
 })
 
+// Navigasi melalui hash dapat memunculkan dialog sesudah click() selesai.
+// Tunggu jawaban dialog ini sebelum menyiapkan jawaban untuk klik berikutnya.
+async function leaveDraft(page: Page, selector: string, accept: boolean) {
+  await Promise.all([
+    page.waitForEvent('dialog').then((dialog) => (accept ? dialog.accept() : dialog.dismiss())),
+    page.locator(selector).click(),
+  ])
+}
+
 async function fitsScreen(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -172,6 +181,11 @@ test('cari pesanan web lalu sepakati varian tertunda, jadwal, ongkir, potongan d
 }, info) => {
   const { reference, id } = await fromCustomer(page, true)
   await page.goto(list)
+  await expect(page.locator('#reference')).toBeEnabled()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('a.skip')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#order-list h1')).toBeFocused()
   await page.locator('#reference').fill(reference.toLowerCase())
   await page.locator('#filter-status').selectOption('requested')
   await page.locator('#filter-from').fill(neededOn)
@@ -313,11 +327,9 @@ test('respons penolakan hilang setelah tersimpan, muat ulang tanpa mengulangi pe
   })
   await page.locator('#transition-submit').click()
   await expect(page.locator('#transition-submit')).toBeDisabled()
-  page.once('dialog', (dialog) => dialog.dismiss())
-  await page.locator('#order-reload').click()
+  await leaveDraft(page, '#order-reload', false)
   await expect(page.locator('#transition-reason')).toHaveValue(reason)
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.locator('#order-reload').click()
+  await leaveDraft(page, '#order-reload', true)
   await expect(page.locator('#order-history')).toContainText(reason)
   expect(attempts).toBe(1)
   expect(await read(page, id)).toMatchObject({ status: 'rejected', version: 2 })
@@ -342,8 +354,7 @@ test('permintaan kedaluwarsa di tab lain tidak tertimpa oleh konfirmasi versi la
   await page.locator('#confirm-save').click()
   expect((await conflict).status()).toBe(409)
   await expect(page.locator('#confirm-error')).toBeVisible()
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.locator('#confirm-reload').click()
+  await leaveDraft(page, '#confirm-reload', true)
   await expect(page.locator('#order-history')).toContainText(reason)
   await expect(page.locator('#open-confirm')).toBeHidden()
   expect(await read(page, id)).toMatchObject({
@@ -375,11 +386,10 @@ test('dasbor, pencarian manual dan filter tetap mengarah ke permintaan yang tepa
   await expect(page).toHaveURL(detail(id))
   await page.locator('#open-confirm').click()
   await page.locator('#confirm-time').fill('08:45')
-  page.once('dialog', (dialog) => dialog.dismiss())
-  await page.locator('#confirm-back').click()
+  await leaveDraft(page, '#confirm-back', false)
+  await expect(page).toHaveURL(list + '#konfirmasi/' + id)
   await expect(page.locator('#confirm-time')).toHaveValue('08:45')
-  page.once('dialog', (dialog) => dialog.accept())
-  await page.locator('#confirm-back').click()
+  await leaveDraft(page, '#confirm-back', true)
   await page.locator('#order-detail .order-back').click()
   await expect(page.locator('#reference')).toHaveValue(reference)
   await expect(page.locator('#orders a')).toHaveCount(1)
