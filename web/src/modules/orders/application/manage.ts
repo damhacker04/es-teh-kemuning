@@ -5,7 +5,12 @@ import {
   type Confirmation,
   type StoredItem,
 } from '../domain/confirmation'
-import { canTransition, type OrderStatus } from '../domain/status'
+import {
+  canTransition,
+  closesWithoutDelivery,
+  transitionWarnings,
+  type OrderStatus,
+} from '../domain/status'
 import type { BusinessPolicies, OrderInput } from '../domain/types'
 
 export interface Header {
@@ -23,6 +28,9 @@ export interface OrderDetail
       'purpose' | 'delivery' | 'neededOn' | 'notes' | 'policyVersion' | 'catalogVersion'
     > {
   source: 'admin' | 'web'
+  manualChannel: NonNullable<OrderInput['manualChannel']> | null
+  neededTime: string | null
+  requestedNeededTime: string | null
   requestedNeededOn: string
   policies: BusinessPolicies
   shippingIdr: number | null
@@ -101,18 +109,8 @@ export async function transitionOrder(
   if (!canTransition(current.status, input.status))
     throw new MutationError(409, 'Perubahan status tidak diizinkan dari tahap ini.')
   const reason = input.reason?.trim() || null
-  if (['rejected', 'expired', 'cancelled'].includes(input.status) && !reason)
+  if (closesWithoutDelivery(input.status) && !reason)
     throw new MutationError(422, 'Tuliskan alasan penutupan pesanan.')
   const result = await store.transition(current, input.status, reason, actorId)
-  const warnings: string[] = []
-  if (input.status === 'cancelled' && current.netPaidIdr > 0)
-    warnings.push('Dana tetap tercatat. Periksa kebutuhan pengembalian secara terpisah.')
-  if (['preparing', 'ready', 'completed'].includes(input.status) && (current.balanceIdr ?? 0) > 0) {
-    warnings.push(
-      current.netPaidIdr < (current.depositDueIdr ?? 0)
-        ? 'Uang muka belum terpenuhi.'
-        : 'Masih ada sisa tagihan.',
-    )
-  }
-  return { ...result, warnings }
+  return { ...result, warnings: transitionWarnings(current, input.status) }
 }

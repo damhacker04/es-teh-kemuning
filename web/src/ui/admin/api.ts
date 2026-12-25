@@ -4,6 +4,7 @@ export class AdminError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code?: string,
   ) {
     super(message)
   }
@@ -13,6 +14,7 @@ interface Options {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  idempotencyKey?: string
 }
 
 // Semua penulisan admin menggunakan token dari sesi yang sedang tampil.
@@ -26,6 +28,7 @@ export async function adminRequest<T>(path: string, options: Options = {}): Prom
   const binary = body instanceof Blob
   if (method !== 'GET') {
     headers.set('X-CSRF-Token', writeToken())
+    if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey)
     headers.set('Content-Type', binary ? body.type : 'application/json')
   }
   const deadline = AbortSignal.timeout(binary ? 60000 : 20000)
@@ -59,7 +62,11 @@ export async function adminRequest<T>(path: string, options: Options = {}): Prom
   if (!response.ok) {
     const message =
       typeof data?.error === 'string' ? data.error : 'Permintaan gagal. Coba lagi nanti.'
-    throw new AdminError(response.status, message)
+    throw new AdminError(
+      response.status,
+      message,
+      typeof data?.code === 'string' ? data.code : undefined,
+    )
   }
   if (!data) throw unavailable()
   return data as T

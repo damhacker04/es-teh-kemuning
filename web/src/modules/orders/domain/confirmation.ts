@@ -1,5 +1,5 @@
 import { checkEligibility } from './eligibility'
-import { OrderError, type BusinessPolicies, type OrderInput, type Variant } from './types'
+import { OrderError, timeWib, type BusinessPolicies, type OrderInput, type Variant } from './types'
 
 type KnownSize = Exclude<Variant['size'], 'pending'>
 
@@ -32,9 +32,10 @@ export interface Confirmation {
   depositBasis?: Basis
   finalAmountIdr?: number
   neededOn?: string
+  neededTime?: string | null
 }
 
-type RequestSnapshot = Pick<OrderInput, 'neededOn' | 'purpose' | 'delivery'> & {
+type RequestSnapshot = Pick<OrderInput, 'neededOn' | 'neededTime' | 'purpose' | 'delivery'> & {
   policies: BusinessPolicies
   items: StoredItem[]
 }
@@ -44,7 +45,16 @@ function checkAmount(value: number) {
   return value
 }
 
-function deposit(order: RequestSnapshot, input: Confirmation, final: number) {
+// Pratinjau dan penyimpanan memakai dasar dan pembulatan rupiah yang sama.
+export function depositRange(order: RequestSnapshot, input: Confirmation, final: number) {
+  const basis = input.depositBasis ?? (input.shippingIdr === 0 ? 'withoutShipping' : null)
+  if (!basis) throw new OrderError('Sepakati nominal dan dasar uang muka acara.')
+  const base = basis === 'withShipping' ? final : final - input.shippingIdr
+  const scaled = BigInt(base) * BigInt(order.policies.depositPercent)
+  return { basis, floor: Number(scaled / 100n), ceil: Number((scaled + 99n) / 100n) }
+}
+
+export function validateDeposit(order: RequestSnapshot, input: Confirmation, final: number) {
   const amount = input.depositDueIdr ?? null
   if (amount !== null && (checkAmount(amount) < 0 || amount > final))
     throw new OrderError('Uang muka harus berada dalam nilai pesanan.')
@@ -52,18 +62,15 @@ function deposit(order: RequestSnapshot, input: Confirmation, final: number) {
     if (input.depositBasis) throw new OrderError('Dasar persentase hanya untuk acara.')
     return { depositBasis: null, depositDueIdr: amount }
   }
-  const basis = input.depositBasis ?? (input.shippingIdr === 0 ? 'withoutShipping' : null)
-  if (!basis || !amount) throw new OrderError('Sepakati nominal dan dasar uang muka acara.')
-  const base = basis === 'withShipping' ? final : final - input.shippingIdr
-  // Pemilik menyepakati pembulatan ke rupiah utuh ke bawah atau ke atas.
+  if (!amount) throw new OrderError('Sepakati nominal dan dasar uang muka acara.')
+  const { basis, floor, ceil } = depositRange(order, input, final)
   const percent = order.policies.depositPercent
-  const scaled = BigInt(base) * BigInt(percent)
-  if (BigInt(amount) !== scaled / 100n && BigInt(amount) !== (scaled + 99n) / 100n)
+  if (amount !== floor && amount !== ceil)
     throw new OrderError(`Uang muka belum sesuai dengan ${percent}% dari dasar yang dipilih.`)
   return { depositBasis: basis, depositDueIdr: amount }
 }
 
-export function agreement(order: RequestSnapshot, input: Confirmation, todayWib: string) {
+export function agreementTotals(order: RequestSnapshot, input: Confirmation, todayWib: string) {
   const { shippingIdr, adjustmentIdr, resolutions } = input
   if (checkAmount(shippingIdr) < 0 || (order.delivery === 'ambil' && shippingIdr !== 0))
     throw new OrderError('Ongkir harus nol untuk pengambilan dan tidak boleh negatif.')
@@ -90,6 +97,9 @@ export function agreement(order: RequestSnapshot, input: Confirmation, todayWib:
   }
   if (pending.size || !totalCups) throw new OrderError('Rincian tidak sesuai pesanan.')
   const neededOn = input.neededOn ?? order.neededOn
+  const neededTime = input.neededTime === undefined ? (order.neededTime ?? null) : input.neededTime
+  if (neededTime !== null && !timeWib.test(neededTime))
+    throw new OrderError('Periksa jam pesanan dalam WIB.')
   const warnings = checkEligibility(
     { ...order, neededOn },
     { totalCups, mediumCups },
@@ -106,14 +116,19 @@ export function agreement(order: RequestSnapshot, input: Confirmation, todayWib:
     throw new OrderError('Total harus sesuai rincian, penyesuaian dan ongkir.')
   return {
     neededOn,
+    neededTime,
     shippingIdr,
     adjustmentIdr,
     adjustmentReason,
     finalAmountIdr,
     resolutions,
-    ...deposit(order, input, finalAmountIdr),
     warnings,
   }
+}
+
+export function agreement(order: RequestSnapshot, input: Confirmation, todayWib: string) {
+  const terms = agreementTotals(order, input, todayWib)
+  return { ...terms, ...validateDeposit(order, input, terms.finalAmountIdr) }
 }
 
 export type Agreement = ReturnType<typeof agreement>

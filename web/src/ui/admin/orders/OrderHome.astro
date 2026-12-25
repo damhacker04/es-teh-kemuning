@@ -1,0 +1,58 @@
+---
+import OrderRows from './OrderRows.astro'
+---
+
+<header class="order-heading">
+  <div class="stack">
+    <h1 id="home-title">Ringkasan toko</h1>
+    <p id="home-date"></p>
+  </div>
+  <div class="order-links">
+    <a class="button outline" href="/pesanan">
+      Cari kode
+    </a>
+    <a class="button" href="/pesanan#baru">
+      + Pesanan baru
+    </a>
+  </div>
+</header>
+<div class="metrics">
+  {[
+    ['today', 'Dijadwalkan hari ini', 'calendar'],
+    ['completedToday', 'Selesai hari ini', 'shopping-bag'],
+    ['cashIdr', 'Kas bersih hari ini', 'credit-card'],
+  ].map(([id, label, icon]) => (
+    <div class="panel stack">
+      <div>
+        <span>{label}</span>
+        <img alt="" width="21" height="21" src={'/brand/' + icon + '.svg'} />
+      </div>
+      <strong id={id}>—</strong>
+    </div>
+  ))}
+</div>
+<a href="/pesanan#permintaan" class="order-note pending-orders" id="pending" hidden>
+  <img src="/brand/clock.svg" width="22" height="22" alt="" />
+  <span></span>
+  <strong>Periksa pesanan →</strong>
+</a>
+<p id="due" class="notice" hidden></p>
+<div class="home-grid">
+  <section class="stack panel">
+    <div class="order-heading">
+      <h2>Antrean pesanan</h2>
+      <a href="/pesanan">Lihat semua</a>
+    </div>
+    <p id="status" role="status">
+      Memuat antrean…
+    </p>
+    <OrderRows />
+  </section>
+  <section class="stack panel">
+    <h2>Jadwal hari ini</h2>
+    <div id="schedule"></div>
+    <a id="today-list" href="/pesanan#hari-ini">
+      Semua pesanan hari ini →
+    </a>
+  </section>
+</div>

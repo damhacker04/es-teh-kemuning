@@ -1,0 +1,137 @@
+---
+import './manual.css'
+---
+
+<div class="stack manual">
+  <form id="manual-lookup" class="notice" autocomplete="off">
+    <div>
+      <label for="manual-reference">Ada kode pesanan dari WhatsApp?</label>
+      <p id="manual-hint">
+        Cari kode lebih dulu. Jika koneksi sempat putus saat menyimpan, periksa daftar pesanan
+        sebelum mencatat ulang.
+      </p>
+    </div>
+    <input
+      id="manual-reference"
+      aria-describedby="manual-hint"
+      required
+      spellcheck="false"
+      autocapitalize="characters"
+      placeholder="D17-K7M4P9"
+    />
+    <button class="outline" id="manual-search">
+      Cari kode
+    </button>
+  </form>
+
+  <form id="manual-form" autocomplete="off">
+    <fieldset id="manual-fields" class="panel stack" aria-labelledby="manual-heading" disabled>
+      <h2 id="manual-heading">Detail pesanan</h2>
+      <label>
+        Sumber
+        <select id="manual-source" required>
+          <option value="whatsapp">WhatsApp · belum tercatat</option>
+          <option value="stand">Langsung di stan</option>
+        </select>
+      </label>
+
+      <div class="stack" id="manual-items"></div>
+      <template id="manual-row">
+        <div class="manual-line">
+          <label>
+            Produk dan ukuran
+            <select required></select>
+          </label>
+          <label>
+            Jumlah cup
+            <input required type="number" inputmode="numeric" value="1" min="1" max="9999" />
+          </label>
+          <small hidden></small>
+          <button type="button" class="manual-remove outline">
+            Hapus
+          </button>
+        </div>
+      </template>
+      <button type="button" class="outline" id="manual-add">
+        ＋ Tambah minuman
+      </button>
+      <div class="manual-pair">
+        <label>
+          Keperluan
+          <select id="manual-purpose" required>
+            <option value="biasa">Biasa</option>
+            <option value="acara">Acara</option>
+          </select>
+        </label>
+        <label>
+          Cara menerima
+          <select id="manual-delivery" required>
+            <option value="ambil">Ambil sendiri</option>
+            <option value="antar">Diantar</option>
+          </select>
+        </label>
+      </div>
+      <div class="manual-pair">
+        <label>
+          Tanggal kebutuhan
+          <input id="manual-date" type="date" max="9999-12-31" required />
+        </label>
+        <label>
+          Jam WIB (opsional)
+          <input id="manual-time" type="time" step="60" />
+        </label>
+      </div>
+      <label>
+        Catatan (opsional)
+        <textarea
+          id="manual-notes"
+          rows="2"
+          maxlength="500"
+          placeholder="Misalnya, es dipisah"
+          aria-describedby="manual-privacy"
+        ></textarea>
+        <span id="manual-privacy">
+          Maksimal 500 karakter. Hindari nama, nomor telepon, alamat, dan data pembayaran.
+        </span>
+      </label>
+    </fieldset>
+
+    <section class="panel stack manual-summary" aria-labelledby="manual-title">
+      <h2 id="manual-title">Nilai pesanan</h2>
+      <div id="manual-estimate" class="stack" aria-live="polite" aria-atomic="true">
+        <p id="manual-count"></p>
+        <div class="manual-value">
+          <span id="manual-subtotal-label">Total pesanan</span>
+          <strong id="manual-subtotal"></strong>
+        </div>
+        <div class="manual-value" id="manual-dp-row" hidden>
+          <span id="manual-dp-label"></span>
+          <strong id="manual-dp"></strong>
+        </div>
+        <div class="manual-value manual-total">
+          <span>Total usulan</span>
+          <strong id="manual-total"></strong>
+        </div>
+      </div>
+      <p id="manual-guidance">Harga akhir dan ongkir disepakati saat konfirmasi.</p>
+      <ul class="notice" id="manual-warnings" hidden></ul>
+      <p role="status" id="manual-status" tabindex="-1"></p>
+      <p role="alert" id="manual-error" class="error" tabindex="-1"></p>
+      <button type="button" class="outline" id="manual-reload" hidden>
+        Muat ulang katalog
+      </button>
+      <a id="manual-check" href="/pesanan" target="_blank" rel="noopener" hidden>
+        Periksa daftar pesanan di tab baru ↗
+      </a>
+      <button type="button" id="manual-retry" hidden>
+        Coba lagi dengan data yang sama
+      </button>
+      <button type="submit" id="manual-save" disabled>
+        Simpan permintaan
+      </button>
+      <button type="button" class="outline" id="manual-cancel">
+        Kembali
+      </button>
+    </section>
+  </form>
+</div>

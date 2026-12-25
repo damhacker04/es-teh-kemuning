@@ -34,6 +34,7 @@ export class D1OrderAdmin implements OrderManagement {
           `
         SELECT o.id, o.reference, o.status, o.version, o.source, o.purpose, o.delivery,
           o.needed_on AS neededOn, coalesce(o.requested_needed_on,o.needed_on) AS requestedNeededOn,
+          o.manual_channel AS manualChannel, o.needed_time AS neededTime, o.requested_needed_time AS requestedNeededTime,
           coalesce(o.notes,'') AS notes, o.policy_version AS policyVersion, o.catalog_version AS catalogVersion,
           o.policy_snapshot AS snapshot, o.shipping_idr AS shippingIdr, o.adjustment_idr AS adjustmentIdr,
           o.adjustment_reason AS adjustmentReason, o.final_amount_idr AS finalAmountIdr,
@@ -121,7 +122,7 @@ export class D1OrderAdmin implements OrderManagement {
       this.db
         .prepare(
           `
-      UPDATE orders SET version=?,status='confirmed',needed_on=?,shipping_idr=?,adjustment_idr=?,
+      UPDATE orders SET version=?,status='confirmed',needed_on=?,needed_time=?,shipping_idr=?,adjustment_idr=?,
         adjustment_reason=?,final_amount_idr=?,deposit_due_idr=?,deposit_basis=?
       WHERE id=? AND status='requested' AND version=?
     `,
@@ -129,6 +130,7 @@ export class D1OrderAdmin implements OrderManagement {
         .bind(
           current.version + 1,
           terms.neededOn,
+          terms.neededTime,
           terms.shippingIdr,
           terms.adjustmentIdr,
           terms.adjustmentReason,

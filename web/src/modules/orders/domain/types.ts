@@ -40,6 +40,8 @@ export interface OrderInput {
   purpose: 'biasa' | 'acara'
   delivery: 'ambil' | 'antar'
   neededOn: string
+  neededTime?: string | null
+  manualChannel?: 'whatsapp' | 'stand'
   notes: string
   catalogVersion: number
   policyVersion: number
@@ -56,3 +58,5 @@ export interface Quote {
 export class OrderError extends Error {
   override name = 'OrderError'
 }
+
+export const timeWib = /^(?:[01]\d|2[0-3]):[0-5]\d$/

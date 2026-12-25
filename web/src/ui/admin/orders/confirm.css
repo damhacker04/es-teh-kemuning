@@ -1,0 +1,149 @@
+#order-confirm {
+  container: confirm / inline-size;
+  overflow-wrap: anywhere;
+}
+#confirm-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+#confirm-form .panel {
+  padding: clamp(18px, 2.5cqi, 28px);
+  gap: 16px;
+}
+#confirm-review {
+  border: 0;
+  padding: 0;
+  gap: 14px;
+}
+#confirm-form h2 {
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+#confirm-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  min-width: 0;
+}
+#confirm-form :is(input:not([type='checkbox']), select, textarea) {
+  background: var(--paper);
+  border: 1px solid #c5afb5;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-weight: 450;
+  border-radius: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#confirm-form textarea {
+  resize: vertical;
+}
+#confirm-form label [aria-invalid='true'] {
+  border-color: #932333;
+}
+.confirm-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+#confirm-form p,
+#confirm-warnings,
+#confirm-error {
+  font-size: 0.87rem;
+}
+#confirm-error {
+  grid-column: 1 / -1;
+  scroll-margin-block: 16px;
+}
+#confirm-items > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+#confirm-items > div:first-child {
+  padding-top: 0;
+}
+#confirm-items img {
+  object-fit: contain;
+  background: var(--pink);
+  padding: 4px;
+  border-radius: 12px;
+}
+#confirm-items .confirm-pair {
+  grid-column: 1 / -1;
+}
+#confirm-notes p {
+  white-space: pre-wrap;
+}
+#confirm-context {
+  margin-top: -6px;
+}
+.confirm-amounts {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.confirm-amounts > div,
+.confirm-dp {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.91rem;
+  color: var(--muted);
+  padding-block: 5px;
+}
+.confirm-amounts dd,
+.confirm-dp strong {
+  margin: 0;
+  color: var(--ink);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.confirm-amounts > div:last-child {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.confirm-help {
+  margin-top: -14px;
+}
+#confirm-warnings {
+  padding: 14px 16px 14px 30px;
+  background: #fff2dc;
+  color: #754409;
+  border-radius: 12px;
+}
+#confirm-warnings li + li {
+  margin-top: 6px;
+}
+#confirm-form .confirm-agreement {
+  cursor: pointer;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  font-weight: 500;
+}
+#confirm-agreed {
+  margin: 2px 0;
+  accent-color: var(--wine);
+  width: 20px;
+  height: 20px;
+}
+@container confirm (max-width: 740px) {
+  #confirm-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

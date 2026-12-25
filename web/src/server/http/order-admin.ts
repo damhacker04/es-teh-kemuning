@@ -13,7 +13,6 @@ import {
   transitionOrder,
 } from '../../modules/orders/application/manage'
 import { submitOrder } from '../../modules/orders/application/submit'
-import { MutationError } from '../../shared/errors'
 import type { HttpEnv } from './context'
 
 export const orderAdminApi = new Hono<HttpEnv>()
@@ -34,11 +33,19 @@ orderAdminApi.post('/orders', async (c) => {
     fingerprint,
   })
   if (result.kind === 'catalogChanged')
-    throw new MutationError(409, 'Harga atau ketentuan berubah. Periksa kembali pesanan.')
+    return c.json(
+      { code: result.kind, error: 'Harga atau ketentuan berubah. Periksa kembali pesanan.' },
+      409,
+    )
   if (result.kind === 'keyConflict')
-    throw new MutationError(409, 'Kunci sudah digunakan untuk permintaan berbeda.')
+    return c.json(
+      { code: result.kind, error: 'Kunci sudah digunakan untuk permintaan berbeda.' },
+      409,
+    )
   return c.json(await orderAdmin.created(result.reference), result.kind === 'created' ? 201 : 200)
 })
+
+orderAdminApi.get('/orders/catalog', async (c) => c.json(await c.var.services.catalog.load()))
 
 orderAdminApi.get('/orders/:id', async (c) => {
   const id = entityId.parse(c.req.param('id'))
