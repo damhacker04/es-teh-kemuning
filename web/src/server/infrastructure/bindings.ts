@@ -9,4 +9,5 @@ export interface Bindings {
   ACCESS_AUD: string
   TURNSTILE_SITE_KEY: string
   TURNSTILE_SECRET_KEY?: string
+  CSRF_SECRET?: string
 }

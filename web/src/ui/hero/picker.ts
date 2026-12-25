@@ -1,8 +1,34 @@
-import { catalog } from '../storefront/catalog'
-import { element, money } from '../shared/display'
+import { catalog, photoURL } from '../storefront/catalog'
+import { element, money, textNode } from '../shared/display'
 
 async function picker() {
-  const { variants } = await catalog()
+  const { variants, promotions, policies } = await catalog()
+  element('minimum').textContent =
+    'Mulai dari ' +
+    policies.minimumMedium +
+    ' cup Medium untuk acara atau pengantaran. Pastikan jadwal dengan Om Agus sebelum hari acara.'
+  const offers = element('promotions')
+  for (const promo of promotions) {
+    const panel = document.createElement('article')
+    panel.className = 'panel stack'
+    if (promo.photoId) {
+      const img = new Image()
+      img.alt = ''
+      img.loading = 'lazy'
+      img.src = photoURL(promo.photoId)
+      img.onerror = () => img.remove()
+      panel.append(img)
+    }
+    panel.append(textNode('h2', promo.title), textNode('p', promo.description))
+    offers.append(panel)
+  }
+  offers.hidden = !promotions.length
+  if (!variants.length) {
+    element('flavorName').textContent = 'Menu belum tersedia'
+    element('price').textContent = 'Silakan cek lagi nanti.'
+    element('order').hidden = true
+    return
+  }
   const flavors = Array.from(new Map(variants.map((v) => [v.slug, v])).values())
   const art = element('art')
   const prev = element<HTMLButtonElement>('prev')
@@ -32,6 +58,18 @@ async function picker() {
     Array.from(dots.children).forEach((dot, j) =>
       dot.setAttribute('aria-pressed', String(index === j)),
     )
+    const photo = element<HTMLImageElement>('product-photo')
+    photo.hidden = true
+    photo.removeAttribute('src')
+    if (flavor.photoId) {
+      photo.onload = () => {
+        photo.hidden = false
+      }
+      photo.onerror = () => {
+        photo.hidden = true
+      }
+      photo.src = photoURL(flavor.photoId)
+    }
     scene.change?.(slug, !reduce.matches)
   }
   flavors.forEach((v, i) => {

@@ -14,6 +14,7 @@ const makeBindings = (): Bindings => ({
   PUBLIC_ORIGIN: store,
   ADMIN_ORIGIN: admin,
   ACCESS_AUD: '',
+  CSRF_SECRET: crypto.randomUUID(),
   ACCESS_ISSUER: '',
   TURNSTILE_SITE_KEY: '',
   ORDER_LIMITER: { limit: async () => ({ success: true }) },
@@ -60,7 +61,7 @@ describe('Batas HTTP pelanggan dan pengelola', () => {
     expect((await local.fetch(new Request(admin + '/api/session'), bindings)).status).toBe(503)
     expect((await production.fetch(request(crypto.randomUUID()), bindings)).status).toBe(403)
   })
-  it('menolak identitas tidak aktif dan metode admin yang belum diizinkan', async () => {
+  it('menolak identitas tidak aktif dan penulisan tanpa origin atau token', async () => {
     const bindings = makeBindings()
     const read = () => app.fetch(new Request(admin + '/api/session'), bindings)
     expect((await read()).status).toBe(403)
@@ -68,7 +69,7 @@ describe('Batas HTTP pelanggan dan pengelola', () => {
     expect((await read()).status).toBe(200)
     expect(
       (await app.fetch(new Request(admin + '/api/products', { method: 'POST' }), bindings)).status,
-    ).toBe(405)
+    ).toBe(403)
     await env.DB.prepare('UPDATE admins SET active=0').run()
     expect((await read()).status).toBe(403)
   })

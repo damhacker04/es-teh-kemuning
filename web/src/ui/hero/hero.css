@@ -114,6 +114,22 @@
 #art:has(#model:not([hidden])) .cup-art {
   visibility: hidden;
 }
+#art:has(#product-photo:not([hidden])) :is(.cup-art, #model) {
+  visibility: hidden;
+}
+#product-photo {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  border-radius: 24px;
+}
+#promotions img {
+  max-height: 300px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+}
 .carousel {
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr) 46px;

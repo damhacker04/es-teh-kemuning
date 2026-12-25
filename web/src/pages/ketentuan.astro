@@ -11,11 +11,11 @@ const groups: [string, [string, string, boolean?][]][] = [
       ],
       [
         'Berapa minimum pesanan?',
-        'Pesanan biasa untuk diambil sendiri tidak terkena minimum acara. Pesanan acara atau antar perlu setidaknya 50 cup Medium dengan ukuran pasti.',
+        'Pesanan acara dan pengantaran memiliki jumlah minimum. Periksa jumlahnya saat menyusun pesanan.',
       ],
       [
         'Apakah subtotal sudah final?',
-        'Subtotal hanya memuat harga yang tersedia. Konfirmasikan ukuran dan harga yang belum pasti, tambahan, ongkir dan harga khusus mulai 201 Medium.',
+        'Subtotal hanya memuat harga yang tersedia. Konfirmasikan harga khusus, ukuran, tambahan dan biaya pengantaran.',
         true,
       ],
     ],
@@ -25,7 +25,7 @@ const groups: [string, [string, string, boolean?][]][] = [
     [
       [
         'Kapan saya harus memesan?',
-        'Stand buka setiap hari pukul 08.00–17.30 WIB. Batas pemesanan pukul 15.00 WIB. Pesan 50 cup paling lambat H-1 dan mulai 201 cup paling lambat H-7.',
+        'Hubungi Om Agus untuk memastikan jam pelayanan dan batas waktu pesanan besar.',
       ],
       [
         'Bagaimana dengan 51–200 cup?',
@@ -39,7 +39,7 @@ const groups: [string, [string, string, boolean?][]][] = [
     [
       [
         'Bagaimana ketentuan pengantaran?',
-        'Minimal 50 Medium. Tanyakan cakupan gratis ongkir di sekitar Kebayoran Lama Selatan dan biaya ke tujuan lain melalui WhatsApp.',
+        'Tanyakan batas minimum, cakupan pengantaran dan ongkir melalui WhatsApp.',
         true,
       ],
       [
@@ -54,7 +54,7 @@ const groups: [string, [string, string, boolean?][]][] = [
     [
       [
         'Bagaimana cara membayar?',
-        'Gunakan QRIS setelah menerima petunjuk Om Agus. Untuk acara, uang muka 50% dan pelunasan paling lambat H-1.',
+        'Gunakan QRIS setelah menerima petunjuk Om Agus. Konfirmasikan uang muka dan waktu pelunasan.',
       ],
       [
         'Berapa nominal uang muka?',
@@ -104,19 +104,23 @@ const groups: [string, [string, string, boolean?][]][] = [
         {groups.map(([title, items], i) => (
           <section id={'topik-' + i} class="panel">
             <h2>{title}</h2>
-            {items.map(([q, a, pending]) => (
+            {items.map(([q, a, pending], j) => (
               <details>
                 <summary>{q}</summary>
                 {pending && <strong>Menunggu konfirmasi</strong>}
-                <p>{a}</p>
+                <p id={'answer-' + i + '-' + j}>{a}</p>
               </details>
             ))}
           </section>
         ))}
+        <section id="additional-faq" class="panel" hidden>
+          <h2>Informasi dari toko</h2>
+        </section>
         <a class="button" href="/pesan">
           Susun pesanan
         </a>
       </div>
     </div>
   </main>
+  <script src="../ui/storefront/terms.ts"></script>
 </Page>

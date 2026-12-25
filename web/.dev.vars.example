@@ -1,2 +1,3 @@
 # Gunakan secret Cloudflare pada setiap lingkungan. Mode lokal tidak membutuhkan token.
 TURNSTILE_SECRET_KEY=
+CSRF_SECRET=

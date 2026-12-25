@@ -9,6 +9,7 @@ export default defineConfig(async () => {
       cloudflareTest({
         main: './src/server/worker.ts',
         miniflare: {
+          modulesRules: [{ type: 'CompiledWasm', include: ['**/*.wasm'] }],
           compatibilityDate: '2026-10-01',
           compatibilityFlags: ['nodejs_compat'],
           d1Databases: ['DB'],

@@ -1,7 +1,7 @@
 import { quoteOrder } from '../../modules/orders/domain/quote'
 import { OrderError, type OrderInput, type Variant } from '../../modules/orders/domain/types'
 import { element, money, textNode, todayWib } from '../shared/display'
-import { catalog, sizeName, type Storefront } from './catalog'
+import { catalog, photoURL, sizeName, type Storefront } from './catalog'
 import { verification } from './turnstile'
 
 const input = (id: string) => element<HTMLInputElement>(id)
@@ -79,6 +79,7 @@ function setup(initial: Storefront) {
   let reset: (() => void) | undefined
   let token: string | null = null
   let busy = false
+  let uncertain = false
   let submission: { order: OrderInput; key: string } | undefined
   const updateToken = (value: string | null) => {
     token = value
@@ -92,11 +93,24 @@ function setup(initial: Storefront) {
     )
     const medium = choices.find((v) => v.size === 'medium')
     if (medium) variant.value = medium.id
-    element<HTMLImageElement>('cup').src = flavor.value.startsWith('hijau')
-      ? '/brand/hijau.svg'
-      : '/brand/original.svg'
+    const img = element<HTMLImageElement>('cup')
+    const fallback = flavor.value.startsWith('hijau') ? '/brand/hijau.svg' : '/brand/original.svg'
+    const photo = choices[0]?.photoId
+    img.onerror = () => {
+      img.onerror = null
+      img.src = fallback
+    }
+    img.src = photo ? photoURL(photo) : fallback
   }
   function menu(slug: string | null) {
+    element('minimum-order').textContent =
+      'Acara atau antar minimal ' + store.policies.minimumMedium + ' cup Medium.'
+    if (!store.variants.length) {
+      element('entry').hidden = true
+      element('loading').textContent = 'Belum ada minuman yang tersedia. Silakan cek lagi nanti.'
+      element('loading').hidden = false
+      return
+    }
     const choices = new Map(store.variants.map((v) => [v.slug, v.productName]))
     flavor.replaceChildren(...Array.from(choices, ([id, label]) => new Option(label, id)))
     flavor.value =
@@ -107,6 +121,7 @@ function setup(initial: Storefront) {
     showCart(store.variants)
   }
   menu(new URLSearchParams(location.search).get('rasa'))
+  if (!store.variants.length) return
   flavor.onchange = sizes
   input('date').min = todayWib()
   element('loading').hidden = true
@@ -136,7 +151,7 @@ function setup(initial: Storefront) {
       policyVersion: store.policyVersion,
     }
     try {
-      const quote = quoteOrder(order, store.variants, todayWib())
+      const quote = quoteOrder(order, store.variants, todayWib(), store.policies)
       if (!submission || JSON.stringify(submission.order) !== JSON.stringify(order)) {
         submission = { order, key: crypto.randomUUID() }
         save.textContent = 'Simpan permintaan'
@@ -170,18 +185,26 @@ function setup(initial: Storefront) {
     busy = save.disabled = edit.disabled = true
     element('failed').textContent = ''
     try {
-      const response = await fetch('/api/orders', {
+      const response = await fetch('/api/orders?summary=1', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submission.key },
         body: JSON.stringify({ ...submission.order, turnstileToken: token }),
         signal: AbortSignal.timeout(25000),
       })
-      const data: { reference?: string; error?: string } = await response.json()
+      const data: {
+        reference?: string
+        error?: string
+        summary?: { totalCups: number; subtotalIdr: number | null }
+      } = await response.json()
       if (response.ok && data.reference) {
+        if (data.summary)
+          element('saved-total').textContent =
+            data.summary.totalCups + ' cup · Subtotal ' + money(data.summary.subtotalIdr)
         success(data.reference, store.whatsappNumber)
         return
       }
       if (response.status === 409) {
+        uncertain = false
         const fresh = await catalog()
         const changes = [...cart.keys()].map((id) => {
           const old = store.variants.find((v) => v.id === id)
@@ -195,19 +218,24 @@ function setup(initial: Storefront) {
             : ''
         })
         store = fresh
+        screen('entry', 'Tinjau perubahan.')
         menu(flavor.value)
+        submission = undefined
         element('invalid').textContent =
           'Katalog atau aturan berubah. Periksa kembali pilihanmu. ' + changes.join(' ')
-        screen('entry', 'Tinjau perubahan.')
+      } else if (response.status >= 500 || response.ok) {
+        throw new Error('Status penyimpanan belum diketahui.')
       } else {
         element('failed').textContent = data.error || 'Belum dapat menyimpan permintaan.'
       }
     } catch {
+      uncertain = true
       element('failed').textContent =
         'Status penyimpanan belum diketahui. Coba lagi untuk memeriksa permintaan yang sama.'
       save.textContent = 'Coba lagi'
     }
-    busy = edit.disabled = false
+    busy = false
+    edit.disabled = uncertain
     reset?.()
   }
 }

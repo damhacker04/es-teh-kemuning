@@ -1,9 +1,10 @@
-import type { OrderInput, Quote, Variant } from '../domain/types'
+import type { BusinessPolicies, OrderInput, Quote, Variant } from '../domain/types'
 
 export interface PublishedCatalog {
   catalogVersion: number
   policyVersion: number
   variants: readonly Variant[]
+  policies?: BusinessPolicies
 }
 
 export interface PublishedCatalogReader {

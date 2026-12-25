@@ -29,11 +29,13 @@ Untuk menguji kedua sisi, pilih **Es Teh Hijau**, ukuran Medium, 50 cup untuk ac
 
 Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/state/`. Menjalankan ulang `npm run dev` mempertahankan pesanan. Hentikan server dengan Ctrl+C. Jalankan kembali setelah mengubah UI. `npm run dev:ui` hanya menjalankan Astro dengan pembaruan otomatis tanpa API dan pemisahan host.
 
-## Cakupan inisialisasi
+## Cakupan aplikasi dan API
+
+[Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
 - **Pelanggan** — Astro, TypeScript strict, CSS, delapan rasa dan 12 varian, ilustrasi serta Three.js dan GSAP yang dimuat saat dibutuhkan di Beranda. Enam varian masih menunggu harga. Tautan WhatsApp baru tersedia setelah nomor toko diisi dan permintaan tersimpan.
-- **Admin** — dasbor responsif dan API baca. Media, promo, pengaturan dan ketentuan masih berupa kerangka. Penyuntingan katalog, unggahan, dan penerbitan konten belum aktif.
-- **Pesanan** — server memvalidasi masukan, menghitung ulang harga, memeriksa revisi dan menyimpan permintaan beserta rinciannya. Pengulangan dengan kunci dan data yang sama mengembalikan kode semula. Konfirmasi, perubahan status dan pencatatan pembayaran oleh admin masih perlu dihubungkan ke formulir dan API tulis.
+- **Admin** — API baca dan tulis untuk katalog, varian, harga, foto, promo, profil, FAQ dan aturan toko. Dasbor menampilkan antrean dan laporan. Formulir pengelolaan di browser masih perlu dihubungkan ke API.
+- **Pesanan** — server menghitung ulang harga, memeriksa revisi dan menyimpan rincian permintaan sekali per kunci operasi. API pemilik mencakup pesanan manual, konfirmasi, riwayat, pembatalan, pembayaran, koreksi dan pengembalian. Laporan memisahkan penjualan selesai, kas bersih dan tagihan.
 
 ## Menambahkan fitur
 
@@ -59,7 +61,7 @@ Tambahkan perubahan skema sebagai migrasi bernomor berikutnya. Jangan ubah migra
 
 ## Pemeriksaan sebelum menggabungkan perubahan
 
-Jalankan dari `web/`. Kosongkan port 8787 untuk Playwright. Tes peramban menyalakan server sendiri dengan data terpisah di `.wrangler/e2e/`.
+Jalankan dari `web/`. Kosongkan port 8788 untuk Playwright. Tes peramban menyalakan server sendiri dengan data terpisah di `.wrangler/e2e/`. Pengembangan di port 8787 dapat tetap berjalan.
 
 ```shell
 npm audit --audit-level=high
@@ -83,7 +85,7 @@ Kerjakan perubahan pada cabang terpisah, perbarui cabang terhadap `main` dan buk
 2. Gunakan `wrangler.jsonc` sebagai templat untuk `wrangler.staging.jsonc` dan `wrangler.production.jsonc`. Pakai `src/server/worker.ts`, dua origin HTTPS berbeda tanpa garis miring akhir, D1, R2 privat dan pembatas permintaan terpisah per lingkungan. Pertahankan pemeriksaan Worker sebelum aset. Jangan sajikan `dist/` langsung sebagai situs publik.
 3. Lindungi seluruh host admin dengan Cloudflare Access, akun Google yang diizinkan dan MFA. Isi `ACCESS_ISSUER` dan `ACCESS_AUD`. Daftarkan subjek pemilik terverifikasi sebagai admin aktif di D1. Worker [memeriksa token Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) dan status pemilik pada setiap permintaan admin.
 4. Isi `TURNSTILE_SITE_KEY` dan simpan `TURNSTILE_SECRET_KEY` sebagai secret Worker untuk [verifikasi Turnstile di server](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/). Jangan simpan token, rahasia atau data pelanggan di Git.
-5. Sebelum mengaktifkan penulisan admin, tambahkan pemeriksaan asal permintaan, perlindungan CSRF, validasi versi dan jejak audit. Uji akun yang dicabut, permintaan berulang, pemulihan cadangan, kontak usaha, ketentuan dan informasi privasi bersama Om Agus.
+5. Pasang secret Worker `CSRF_SECRET` yang acak dan berbeda per lingkungan. Konfigurasikan waktu autentikasi tepercaya untuk perubahan kontak dan koreksi pembayaran sesuai [panduan sesi](docs/backend.md). Uji akun yang dicabut, permintaan berulang, pemulihan cadangan, kontak usaha, ketentuan dan informasi privasi bersama Om Agus.
 
 Arsip desain, prototipe lama, keluaran build, database lokal dan konfigurasi privat dikecualikan dari Git. Aplikasi dapat dibangun tanpa direktori prototipe.
 

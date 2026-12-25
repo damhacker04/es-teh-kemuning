@@ -1,4 +1,4 @@
-import { OrderError, type OrderInput, type Quote } from './types'
+import { defaultPolicies, OrderError, type OrderInput, type Quote } from './types'
 
 // Kedua nilai sudah berupa tanggal kalender WIB. UTC hanya untuk menghitung
 // selisih hari tanpa pengaruh zona waktu mesin yang menjalankan kode.
@@ -14,35 +14,49 @@ function calendarDay(value: string): number {
 }
 
 export function checkEligibility(
-  input: OrderInput,
+  input: Pick<OrderInput, 'neededOn' | 'purpose' | 'delivery'>,
   counts: Pick<Quote, 'totalCups' | 'mediumCups'>,
   todayWib: string,
+  policies = defaultPolicies,
 ): string[] {
   const days = calendarDay(input.neededOn) - calendarDay(todayWib)
   if (days < 0) throw new OrderError('Tanggal kebutuhan tidak boleh di masa lalu.')
 
   const { totalCups, mediumCups } = counts
-  if ((input.purpose === 'acara' || input.delivery === 'antar') && mediumCups < 50) {
-    throw new OrderError('Pesanan acara atau antar memerlukan minimal 50 cup Medium.')
+  if (
+    (input.purpose === 'acara' || input.delivery === 'antar') &&
+    mediumCups < policies.minimumMedium
+  ) {
+    throw new OrderError(
+      `Pesanan acara atau antar memerlukan minimal ${policies.minimumMedium} cup Medium.`,
+    )
   }
 
   const warnings: string[] = []
-  if (totalCups === 50 && days < 1) {
-    warnings.push('Pesan 50 cup paling lambat H-1. Konfirmasikan ketersediaan dengan Om Agus.')
-  } else if (totalCups > 50 && totalCups <= 200) {
+  const lead =
+    totalCups === 50
+      ? policies.leadDaysFor50
+      : totalCups > 200
+        ? policies.leadDaysOver200
+        : totalCups > 50
+          ? policies.leadDays51To200
+          : 0
+  if (lead === null) {
     warnings.push('Jadwal persiapan untuk 51–200 cup perlu dikonfirmasi.')
-  } else if (totalCups > 200 && days < 7) {
+  } else if (days < lead) {
     warnings.push(
-      'Pesan lebih dari 200 cup paling lambat H-7. Konfirmasikan jadwal dengan Om Agus.',
+      `Pesan ${totalCups} cup paling lambat H-${lead}. Konfirmasikan jadwal dengan Om Agus.`,
     )
   }
-  if (mediumCups > 200) {
+  if (mediumCups > policies.specialPriceAboveMedium) {
     warnings.push(
-      'Harga khusus di atas 200 cup Medium dikonfirmasi terpisah. Subtotal memakai harga standar.',
+      `Harga khusus di atas ${policies.specialPriceAboveMedium} cup Medium dikonfirmasi terpisah. Subtotal memakai harga standar.`,
     )
   }
   if (input.purpose === 'acara') {
-    warnings.push('Untuk acara, DP 50% setelah konfirmasi dan pelunasan paling lambat H-1.')
+    warnings.push(
+      `Untuk acara, DP ${policies.depositPercent}% setelah konfirmasi dan pelunasan paling lambat H-${policies.settlementDaysBefore}.`,
+    )
   }
   if (input.delivery === 'antar') {
     warnings.push('Konfirmasikan tujuan dan ongkir melalui WhatsApp.')

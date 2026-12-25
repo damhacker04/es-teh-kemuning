@@ -1,11 +1,18 @@
 import { normalizeOrder } from './cart'
 import { checkEligibility } from './eligibility'
-import { OrderError, type OrderInput, type Quote, type Variant } from './types'
+import {
+  OrderError,
+  type BusinessPolicies,
+  type OrderInput,
+  type Quote,
+  type Variant,
+} from './types'
 
 export function quoteOrder(
   input: OrderInput,
   variants: readonly Variant[],
   todayWib: string,
+  policies?: BusinessPolicies,
 ): Quote {
   const order = normalizeOrder(input)
   const byId = new Map(variants.map((variant) => [variant.id, variant]))
@@ -46,7 +53,7 @@ export function quoteOrder(
     subtotalIdr += amount
   }
 
-  const warnings = checkEligibility(order, { totalCups, mediumCups }, todayWib)
+  const warnings = checkEligibility(order, { totalCups, mediumCups }, todayWib, policies)
   if (pendingCups) {
     warnings.push(
       `${pendingCups} cup menunggu konfirmasi ukuran dan harga, belum termasuk subtotal.`,

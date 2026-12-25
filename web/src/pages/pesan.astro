@@ -66,7 +66,7 @@ import '../ui/storefront/order.css'
           ></textarea>
         </label>
         <p>
-          Acara atau antar minimal 50 cup Medium. Sampaikan alamat lengkap hanya lewat WhatsApp.
+          <span id="minimum-order"></span> Sampaikan alamat lengkap hanya lewat WhatsApp.
         </p>
         <button>Periksa pesanan</button>
         <p class="error" id="invalid" role="alert"></p>
@@ -93,6 +93,7 @@ import '../ui/storefront/order.css'
       <h2>Menunggu konfirmasi Om Agus</h2>
       <p>Kode permintaanmu</p>
       <strong class="notice" id="reference"></strong>
+      <p id="saved-total"></p>
       <p id="contact">
         Simpan kode ini. Nomor WhatsApp toko belum tersedia di situs. Sampaikan kode kepada Om Agus
         saat menghubungi toko.
