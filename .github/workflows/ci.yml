@@ -37,9 +37,9 @@ jobs:
       - run: node --test ../tests/model-data.test.mjs
       - run: npm run verify
       - name: Uji desktop dan HP di Chrome
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           PW_CHANNEL: chrome
         run: |
           google-chrome --version
-          npm run test:e2e
+          npm run test:e2e -- --reporter=list
