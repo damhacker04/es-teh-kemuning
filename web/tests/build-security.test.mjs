@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, URL } from 'node:url'
 import { relative, resolve, sep } from 'node:path'
+import { parsers } from 'prettier/plugins/html'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const out = resolve(root, 'dist')
@@ -52,21 +53,34 @@ test('hasil build hanya berisi halaman aplikasi, bundel dan aset publik yang ter
   }
 })
 
-test('halaman statis memuat modul lokal dan memisahkan tampilan admin dari pelanggan', () => {
+// Baca elemen hasil kompilasi tanpa menjalankan skrip atau mengunduh sumbernya.
+function* elements(node) {
+  if (node.name) yield node
+  for (const child of node.children ?? []) yield* elements(child)
+}
+const attribute = (node, key) => node.attrs.find((attr) => attr.name === key)?.value
+
+test('halaman statis memuat modul lokal dan memisahkan tampilan admin dari pelanggan', async () => {
   for (const path of html) {
-    const source = read(path)
-    const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    const tree = await parsers.html.parse(read(path), { parser: 'html' })
+    const nodes = [...elements(tree)]
+    const scripts = nodes.filter((node) => node.name === 'script')
     assert.ok(scripts.length > 0, path)
-    for (const [, attributes, body] of scripts) {
-      const file = attributes.match(/\bsrc="\/(_astro\/[\w.-]+\.js)"/)?.[1]
+    for (const script of scripts) {
+      assert.equal(attribute(script, 'type'), 'module', path)
+      const file = attribute(script, 'src')?.match(/^\/(_astro\/[\w.-]+\.js)$/)?.[1]
       assert.ok(
-        file && files.includes(file) && !body.trim(),
+        file && files.includes(file) && script.children.length === 0,
         path + ' memerlukan modul lokal hasil build',
       )
       if (!path.startsWith('admin/')) assert.ok(!file.startsWith('_astro/Admin.'), path)
     }
-    if (path.startsWith('admin/'))
-      assert.ok(source.includes('<meta name="robots" content="noindex,nofollow"'), path)
+    if (path.startsWith('admin/')) {
+      const robots = nodes.find(
+        (node) => node.name === 'meta' && attribute(node, 'name') === 'robots',
+      )
+      assert.ok(robots && attribute(robots, 'content') === 'noindex,nofollow', path)
+    }
   }
 })
 

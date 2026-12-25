@@ -2,10 +2,20 @@ import { expect, test, type Page } from '@playwright/test'
 import type { Storefront } from '../../src/ui/storefront/catalog'
 import { admin, loginPage } from './admin'
 
+function expectSources(policy: string | undefined, orderPage: boolean) {
+  const widget = 'https://challenges.cloudflare.com'
+  const directives = (policy ?? '').split(';').map((line) => line.trim().split(/\s+/))
+  const sources = (name: string) => directives.filter(([directive]) => directive === name)
+  expect(sources('frame-ancestors')).toEqual([['frame-ancestors', "'none'"]])
+  expect(sources('script-src')).toEqual([
+    orderPage ? ['script-src', "'self'", widget] : ['script-src', "'self'"],
+  ])
+  expect(sources('frame-src')).toEqual([['frame-src', orderPage ? widget : "'none'"]])
+}
+
 test('header halaman yang disajikan Worker mengikuti fungsi dan host masing-masing', async ({
   page,
 }) => {
-  const widget = 'https://challenges.cloudflare.com'
   for (const path of ['/', '/ketentuan', '/pesan?rasa=leci', admin + '/login']) {
     const res = await page.goto(path)
     expect(res?.status()).toBe(200)
@@ -14,9 +24,7 @@ test('header halaman yang disajikan Worker mengikuti fungsi dan host masing-masi
     expect(headers['referrer-policy']).toBe(local ? 'same-origin' : 'no-referrer')
     expect(headers['x-frame-options']).toBe('DENY')
     expect(headers['x-content-type-options']).toBe('nosniff')
-    const policy = headers['content-security-policy'] ?? ''
-    expect(policy).toContain("frame-ancestors 'none'")
-    expect(policy.includes(widget)).toBe(path.startsWith('/pesan'))
+    expectSources(headers['content-security-policy'], path.startsWith('/pesan'))
     if (local) {
       expect(headers['cache-control']).toContain('no-store')
       expect(headers['x-robots-tag']).toContain('noindex')
@@ -28,7 +36,7 @@ test('header halaman yang disajikan Worker mengikuti fungsi dan host masing-masi
   const headers = response!.headers()
   expect(headers['cache-control']).toContain('no-store')
   expect(headers['referrer-policy']).toBe('no-referrer')
-  expect(headers['content-security-policy']).not.toContain(widget)
+  expectSources(headers['content-security-policy'], false)
   await expect(page.locator('#results')).toContainText('Kas bersih')
 })
 
