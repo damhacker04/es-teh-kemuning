@@ -1,0 +1,104 @@
+import { jwtVerify, SignJWT } from 'jose'
+import type { Context, MiddlewareHandler } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { MutationError } from '../../shared/errors'
+import type { HttpEnv } from './context'
+
+type AdminContext = Context<HttpEnv>
+const jsonLimit = bodyLimit({
+  maxSize: 64 * 1024,
+  onError: (c) => c.json({ error: 'Data terlalu besar.' }, 413),
+})
+const mediaLimit = bodyLimit({
+  maxSize: 3 * 1024 * 1024,
+  onError: (c) => c.json({ error: 'Foto maksimal 3 MiB.' }, 413),
+})
+
+function signingKey(c: AdminContext) {
+  const key = c.var.services.csrfSecret
+  if (!key || key.length < 32)
+    throw new MutationError(503, 'Perlindungan sesi belum dikonfigurasi.')
+  return new TextEncoder().encode(key)
+}
+
+async function sessionId(c: AdminContext) {
+  return c.var.services.fingerprint(c.req.header('Cf-Access-Jwt-Assertion') ?? '')
+}
+
+export async function session(c: AdminContext) {
+  const expiresAt = Math.floor(Date.now() / 1000) + 1800
+  const csrfToken = await new SignJWT({ session: await sessionId(c) })
+    .setProtectedHeader({ alg: 'HS256', typ: 'csrf+jwt' })
+    .setSubject(c.var.owner.id)
+    .setAudience(c.env.ADMIN_ORIGIN)
+    .setIssuedAt()
+    .setExpirationTime(expiresAt)
+    .setJti(crypto.randomUUID())
+    .sign(signingKey(c))
+  return c.json({
+    owner: c.var.owner,
+    permissions: ['store:write', 'orders:write', 'payments:write', 'reports:read'],
+    csrfToken,
+    expiresAt,
+  })
+}
+
+async function checkToken(c: AdminContext) {
+  const token = c.req.header('X-CSRF-Token')
+  if (!token || token.length > 1024) return false
+  const key = signingKey(c)
+  try {
+    const { payload } = await jwtVerify(token, key, {
+      algorithms: ['HS256'],
+      typ: 'csrf+jwt',
+      subject: c.var.owner.id,
+      audience: c.env.ADMIN_ORIGIN,
+      requiredClaims: ['iat', 'exp', 'jti', 'session'],
+      maxTokenAge: 1800,
+    })
+    return payload.session === (await sessionId(c))
+  } catch {
+    return false
+  }
+}
+
+export const guardWrite: MiddlewareHandler<HttpEnv> = async (c, next) => {
+  if (c.req.method === 'GET' || c.req.method === 'HEAD') return next()
+  if (!['PATCH', 'DELETE', 'POST'].includes(c.req.method))
+    return c.json({ error: 'Metode tidak tersedia.' }, 405)
+  const site = c.req.header('Sec-Fetch-Site')
+  if (
+    c.req.header('Origin') !== c.env.ADMIN_ORIGIN ||
+    (site && site !== 'same-origin') ||
+    !(await checkToken(c))
+  ) {
+    return c.json({ error: 'Periksa sesi dan muat ulang halaman.' }, 403)
+  }
+  if (c.req.path === '/api/media' && c.req.method === 'POST') return mediaLimit(c, next)
+  if (c.req.header('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+    return c.json({ error: 'Gunakan JSON untuk operasi ini.' }, 415)
+  }
+  return jsonLimit(c, async () => {
+    let data: unknown
+    try {
+      data = await c.req.json<unknown>()
+    } catch {
+      throw new MutationError(400, 'JSON tidak valid.')
+    }
+    if (
+      data !== null &&
+      typeof data === 'object' &&
+      ('confirmWhatsappNumber' in data || ('type' in data && data.type === 'adjustment'))
+    ) {
+      const issued = c.var.services.identity.authenticatedAt?.()
+      const now = Date.now() / 1000
+      if (!issued || now - issued > 600 || issued > now + 30) {
+        throw new MutationError(
+          403,
+          'Masuk kembali sebelum mengubah nomor atau mengoreksi pembayaran.',
+        )
+      }
+    }
+    await next()
+  })
+}

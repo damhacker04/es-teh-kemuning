@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const admin = 'http://127.0.0.1:8787'
+const admin = 'http://127.0.0.1:8788'
 test('katalog, keranjang, penyimpanan dan antrean admin', async ({ page }, info) => {
   const failures: string[] = []
   page.on('pageerror', (e) => failures.push(e.message))

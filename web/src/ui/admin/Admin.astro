@@ -55,7 +55,7 @@ const moreActive = more.some(({ slug }) => slug === active)
               {[
                 ['pending', 'Permintaan baru', 'shopping-bag'],
                 ['today', 'Pesanan hari ini', 'calendar'],
-                ['cashIdr', 'Kas masuk hari ini', 'credit-card'],
+                ['cashIdr', 'Kas bersih hari ini', 'credit-card'],
               ].map(([id, label, icon]) => (
                 <div class="panel stack">
                   <div>
@@ -69,6 +69,7 @@ const moreActive = more.some(({ slug }) => slug === active)
           )}
           <section class="stack panel">
             <h2>{queue ? 'Antrean pesanan' : report ? 'Ringkasan bulanan' : 'Daftar varian'}</h2>
+            {!active && <p id="due" hidden></p>}
             {active === 'pesanan' && (
               <form id="lookup" role="search">
                 <label for="reference">Kode permintaan</label>
@@ -92,6 +93,16 @@ const moreActive = more.some(({ slug }) => slug === active)
               {queue ? 'Memuat antrean…' : 'Memuat data…'}
             </p>
             <div id={queue ? 'orders' : 'results'} class="data-rows"></div>
+            {active === 'pesanan' && (
+              <div id="pager" hidden>
+                <button id="earlier" class="outline" type="button">
+                  Sebelumnya
+                </button>
+                <button id="later" type="button">
+                  Berikutnya
+                </button>
+              </div>
+            )}
             {!active && <a href="/pesanan">Lihat pesanan →</a>}
           </section>
           <noscript>Aktifkan JavaScript untuk membaca data toko.</noscript>

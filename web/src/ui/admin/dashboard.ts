@@ -10,6 +10,8 @@ interface Dashboard extends Queue {
   pending: number
   today: number
   cashIdr: number
+  depositPending: number
+  settlementDue: number
 }
 
 const statuses: Record<string, string> = {
@@ -36,17 +38,36 @@ async function read<T>(path: string, signal: AbortSignal): Promise<T> {
   return response.json()
 }
 
-async function queue(signal: AbortSignal, reference: string) {
+async function queue(signal: AbortSignal, reference: string, page: number) {
   let data: Queue
   if (!section) {
     const dashboard = await read<Dashboard>('dashboard', signal)
     element('pending').textContent = String(dashboard.pending)
     element('today').textContent = String(dashboard.today)
     element('cashIdr').textContent = money(dashboard.cashIdr)
+    const notices = []
+    if (dashboard.depositPending) notices.push(dashboard.depositPending + ' pesanan menunggu DP')
+    if (dashboard.settlementDue)
+      notices.push(dashboard.settlementDue + ' pelunasan jatuh tempo atau lewat waktu')
+    element('due').hidden = !notices.length
+    element('due').textContent = notices.join(' · ')
     data = dashboard
   } else {
-    const query = reference ? '?reference=' + encodeURIComponent(reference) : ''
-    data = await read<Queue>('orders' + query, signal)
+    const query = new URLSearchParams({ page: String(page) })
+    if (reference) query.set('reference', reference)
+    const list = await read<Queue & { page: number; limit: number; total: number }>(
+      'orders?' + query,
+      signal,
+    )
+    if (signal.aborted) return ''
+    data = list
+    const earlier = element<HTMLButtonElement>('earlier')
+    const later = element<HTMLButtonElement>('later')
+    earlier.disabled = page <= 1
+    later.disabled = page * list.limit >= list.total
+    earlier.onclick = () => void load(reference, page - 1)
+    later.onclick = () => void load(reference, page + 1)
+    element('pager').hidden = list.total <= list.limit
   }
   for (const order of data.orders) {
     const row = document.createElement('div')
@@ -135,19 +156,23 @@ async function report(signal: AbortSignal) {
 
 let request: AbortController | undefined
 
-async function load(reference = '') {
+async function load(reference = '', page = 1) {
   request?.abort()
   request = new AbortController()
   const { signal } = request
   const message = element('status')
   const rows = document.getElementById('orders') ?? element('results')
   rows.replaceChildren()
+  if (section === 'pesanan') element('pager').hidden = true
   message.textContent = 'Memuat data…'
   try {
     if (section === 'produk') message.textContent = await products(signal)
     else if (section === 'laporan' || section === 'pembayaran')
       message.textContent = await report(signal)
-    else message.textContent = await queue(signal, reference)
+    else {
+      const result = await queue(signal, reference, page)
+      if (!signal.aborted) message.textContent = result
+    }
   } catch (error) {
     if (signal.aborted) return
     rows.replaceChildren()

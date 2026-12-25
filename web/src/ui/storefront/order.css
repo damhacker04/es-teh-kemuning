@@ -34,6 +34,7 @@
   padding-block: 16px;
 }
 .preview img {
+  object-fit: contain;
   transform: rotate(7deg);
 }
 #cart > div {

@@ -26,7 +26,7 @@ const { title, admin = false } = Astro.props
       <header class="top width">
         <a class="brand" href="/">
           <img src="/brand/logo.jpg" alt="" width="44" height="44" />
-          Dapoer Ibu17
+          <span id="brand-name">Dapoer Ibu17</span>
         </a>
         <nav aria-label="Navigasi utama">
           <a href="/ketentuan">Ketentuan</a>
@@ -39,8 +39,8 @@ const { title, admin = false } = Astro.props
     <slot />
     {!admin && (
       <footer class="width">
-        <strong>Dapoer Ibu17</strong>
-        <span>Stand buka setiap hari · 08.00–17.30 WIB</span>
+        <strong id="shop-name">Dapoer Ibu17</strong>
+        <span id="shop-hours">Jam pelayanan tersedia di halaman ketentuan</span>
         <a href="/ketentuan">Ketentuan pemesanan</a>
       </footer>
     )}

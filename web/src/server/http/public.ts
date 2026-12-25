@@ -64,7 +64,9 @@ publicApi.post(
         return c.json({ error: 'Kode pengiriman ini sudah dipakai untuk pesanan lain.' }, 409)
       if (result.kind === 'catalogChanged')
         return c.json({ error: 'Harga atau ketentuan berubah. Tinjau kembali pesananmu.' }, 409)
-      return c.json({ reference: result.reference }, result.kind === 'created' ? 201 : 200)
+      const summary =
+        c.req.query('summary') === '1' ? await writer.summary(result.reference) : undefined
+      return c.json({ reference: result.reference, summary }, result.kind === 'created' ? 201 : 200)
     } catch (err) {
       if (err instanceof OrderError) return c.json({ error: err.message }, 422)
       throw err

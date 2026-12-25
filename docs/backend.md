@@ -1,0 +1,71 @@
+# Backend Dapoer Ibu17
+
+[Menjalankan aplikasi](../README.md) · [Katalog dan konten](api-management.md) · [Pesanan](api-orders.md) · [Pembayaran dan laporan](api-finance.md)
+
+## Batas sistem
+
+Browser pelanggan dan pemilik memakai host terpisah. Worker memeriksa origin, autentikasi dan hak akses sebelum melayani rute admin, termasuk berkas HTML. Hono memilih handler, Zod memvalidasi data, layanan aplikasi memanggil aturan domain dan adaptor D1 atau R2. [Bootstrap](../web/src/server/bootstrap.ts) merangkai implementasi dan waktu WIB.
+
+| Host | Rute | Fungsi |
+|---|---|---|
+| Publik | `GET /api/storefront` | Produk, foto, harga, jadwal, aturan, FAQ, promo aktif dan dua revisi |
+| Publik | `GET /api/media/:id` | Foto yang masih terhubung ke produk terbit atau promo aktif |
+| Publik | `POST /api/orders?summary=1` | Permintaan baru, kode dan ringkasan dari data tersimpan |
+| Admin | `GET /api/session` | Pemilik, izin, token CSRF dan waktu kedaluwarsa token |
+| Admin | `GET /api/dashboard` | Antrean aktif, jumlah permintaan, pesanan hari ini, kas bersih, DP tertunda dan pelunasan jatuh tempo |
+| Admin | `/api/products`, `/api/promotions`, `/api/settings`, `/api/policies` | Pengelolaan toko dan revisi publik |
+| Admin | `/api/media`, `/api/media/:id` | Perpustakaan foto privat |
+| Admin | `/api/orders`, `/api/orders/:id`, `/confirm`, `/transitions` | Pesanan manual dan pemenuhan. Dua jalur terakhir mengikuti ID pesanan |
+| Admin | `/api/orders/:id/payments`, `/api/reports/*` | Riwayat penerimaan, pengembalian, koreksi dan rekonsiliasi |
+
+Dasbor memprioritaskan pesanan aktif yang harus disiapkan hari ini atau sudah lewat tanggalnya. `depositPending` dan `settlementDue` dapat mencakup pesanan yang sama. Yang kedua dihitung dari tanggal kebutuhan dikurangi masa pelunasan acara pada revisi yang disepakati. Kas bersih hari ini mencakup pengembalian dan koreksi bertanda. Daftar lengkap tersedia melalui API pesanan berpaginasi.
+
+## Sesi dan operasi tulis
+
+1. Buka host admin. Di produksi lindungi semua jalurnya dengan Cloudflare Access dan MFA. Cocokkan penerbit, audiens dan subjek token dengan akun pemilik yang masih aktif di D1. Jangan menerima ID pelaku dari isi permintaan.
+2. Sediakan `CSRF_SECRET` per lingkungan dari setidaknya 32 byte acak yang dikodekan sebagai teks. Gunakan pengelola secret Worker. Lingkungan lokal membuat kunci sementara ketika proses dimulai.
+3. Ambil `csrfToken` dari `GET /api/session`. Simpan di memori halaman. Kirim melalui header `X-CSRF-Token` dari origin admin yang sama untuk setiap POST, PATCH dan DELETE. Token berlaku 30 menit, terikat pada pemilik, host dan token Access. Muat sesi baru saat token berubah atau kedaluwarsa. Jangan memasukkan token ke URL atau log. Lihat [panduan CSRF OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+4. Perubahan nomor dan koreksi pembayaran memerlukan bukti login dalam 10 menit terakhir. Worker hanya memakai waktu autentikasi numerik bertanda tangan dalam `auth_time` atau `custom.auth_time`. Waktu penerbitan JWT sendiri tidak cukup. [Cloudflare menjelaskan cara meneruskan klaim khusus](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/application-token/). Uji dengan penyedia identitas yang dipilih sebelum rilis. Jika klaim tidak ada, operasi sensitif ditolak dengan 403. Di loopback, identitas dan waktu login disimulasikan.
+5. Gunakan JSON hingga 64 KiB untuk permintaan admin selain unggah foto. Batas permintaan pelanggan 16 KiB dan 100 baris sebelum penggabungan. Pesanan dan pencatatan uang membutuhkan UUID v4 stabil di header `Idempotency-Key`. Jangan menerbitkan kunci baru saat hasil simpan belum jelas.
+6. Untuk mengubah data, kirim versi yang dibaca. D1 menerapkan perubahan, pemeriksaan jumlah baris, audit dan riwayat dalam [satu batch](https://developers.cloudflare.com/d1/worker-api/d1-database/). Saat terjadi konflik versi, ambil detail terbaru dan minta pemilik meninjau ulang.
+
+| Status HTTP | Tindakan klien |
+|---|---|
+| 200 atau 201 | Tampilkan hasil. Respons 200 juga dipakai pada pengulangan yang identik. |
+| 400, 413, 415, 422 | Perbaiki format, ukuran, tipe atau isi permintaan. |
+| 401 atau 403 | Periksa sesi, izin, verifikasi atau origin. Masuk kembali jika dibutuhkan. |
+| 404 atau 405 | Periksa host, metode dan ketersediaan data. |
+| 409 | Periksa revisi, status, referensi merchant atau kunci operasi sebelum mengirim ulang. |
+| 429 atau 503 | Tunda percobaan. Jika respons tidak pasti, ulangi niat awal memakai kunci yang sama. |
+
+## Foto
+
+- `POST /api/media` menerima satu foto sebagai badan biner dengan `Content-Type` asli PNG, JPEG atau WebP. Batasi hingga 3 MiB, 2 juta piksel dan sisi 2048 piksel. Abaikan nama asli. Server memeriksa header dan dimensi, mendekode dan mengodekan ulang piksel ke WebP sebelum disimpan. Lihat [panduan unggahan OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+- Simpan ID dari respons. `GET /api/media?page=1&limit=20` mengembalikan foto aktif, penanda keterkaitan dan `hasMore`. Batas 50 per halaman. `GET /api/media/:id` pada host admin menampilkan pratinjau privat.
+- Pasang `photoId` pada produk atau promo dan terbitkan. Untuk menggantinya, unggah foto baru dahulu. Perubahan produk yang gagal tidak melepaskan foto lama.
+- Lepaskan foto dari seluruh produk atau promo, termasuk draf, sebelum `DELETE /api/media/:id` dengan badan `{"version":1}`. Operasi ini mengarsipkan foto dan menutup akses. Salinan R2 privat dipertahankan sampai kebijakan retensi disetujui. Cache foto publik sebelumnya berlaku maksimum 60 detik.
+- D1 menyimpan reservasi sebelum penulisan R2. Reservasi kedaluwarsa setelah satu jam. Tugas harian pukul 02.15 WIB membersihkan maksimal 30 unggahan gagal yang berusia lebih dari 24 jam per eksekusi. Hanya objek tanpa referensi media yang dihapus. Ukur CPU dan memori saat uji staging dengan foto nyata sebelum membuka unggahan produksi.
+
+## Migrasi dan pemeriksaan
+
+Jalankan dari `web/`. `npm run db:local` menjalankan migrasi bernomor yang belum diterapkan dan memasang identitas lokal. `npm run test:workers` memakai basis data dan bucket pengujian yang terpisah. [Tes upgrade](../web/tests/integration/upgrade.test.ts) memulai dengan dua migrasi pertama, menyimpan data lama dan memastikan pelunasan tetap bisa dicatat setelah pembaruan.
+
+| Migrasi | Perubahan |
+|---|---|
+| 0001–0002 | Skema awal dan katalog |
+| 0003 | Pemeriksaan versi, audit pemilik dan reservasi foto |
+| 0004 | Versi produk, promo, pengaturan dan keterkaitan foto |
+| 0005 | Salinan kebijakan, tanggal kebutuhan awal, dasar DP dan riwayat pesanan |
+| 0006 | Kunci operasi dan versi pembayaran, referensi merchant unik dan saldo per penerimaan |
+| 0007 | Batas presisi laporan bulanan dan indeks antrean |
+| 0008 | Integritas riwayat peristiwa, rincian awal dan waktu penyelesaian |
+
+Sebelum menerapkan ke lingkungan yang sudah berisi transaksi, siapkan cadangan dan uji pemulihannya. Periksa referensi merchant yang hanya berbeda kapitalisasi atau spasi. Jika kueri berikut menghasilkan baris, selesaikan rekonsiliasi terlebih dahulu. Jangan menghapus catatan transaksi untuk melewati indeks unik.
+
+```sql
+SELECT upper(trim(merchant_reference)) AS normalized_ref, count(*) AS entries
+FROM payments WHERE merchant_reference IS NOT NULL
+GROUP BY upper(trim(merchant_reference)) HAVING count(*) > 1;
+```
+
+Verifikasi `PRAGMA foreign_key_check` tidak menghasilkan baris dan `PRAGMA quick_check` menghasilkan `ok`. Gunakan berkas staging atau produksi terpisah, tanpa `dev/owner.sql`. Penyediaan akun, migrasi jarak jauh, pengujian identitas asli, transaksi merchant dan penerapan produksi dilakukan terpisah dari pengujian lokal.

@@ -12,10 +12,11 @@ export interface SubmitDependencies {
 
 export async function submitOrder(
   input: OrderInput,
-  key: string,
+  requestKey: string,
   deps: SubmitDependencies,
 ): Promise<CreateResult> {
-  if (!key.trim()) throw new OrderError('Kunci permintaan wajib diisi.')
+  const key = requestKey.trim().toLowerCase()
+  if (!key) throw new OrderError('Kunci permintaan wajib diisi.')
   const order = normalizeOrder(input)
   const fingerprint = await deps.fingerprint(JSON.stringify(order))
 
@@ -34,6 +35,6 @@ export async function submitOrder(
   ) {
     return { kind: 'catalogChanged' }
   }
-  const quote = quoteOrder(order, current.variants, deps.todayWib)
+  const quote = quoteOrder(order, current.variants, deps.todayWib, current.policies)
   return deps.writer.createOnce(order, quote, key, fingerprint)
 }

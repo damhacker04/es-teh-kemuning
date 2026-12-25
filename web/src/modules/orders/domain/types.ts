@@ -1,8 +1,30 @@
+export interface BusinessPolicies {
+  minimumMedium: number
+  depositPercent: number
+  settlementDaysBefore: number
+  leadDaysFor50: number
+  leadDays51To200: number | null
+  leadDaysOver200: number
+  specialPriceAboveMedium: number
+}
+
+// Revisi awal untuk pratinjau lokal dan permintaan lama sebelum migrasi snapshot.
+export const defaultPolicies: BusinessPolicies = {
+  minimumMedium: 50,
+  depositPercent: 50,
+  settlementDaysBefore: 1,
+  leadDaysFor50: 1,
+  leadDays51To200: null,
+  leadDaysOver200: 7,
+  specialPriceAboveMedium: 200,
+}
+
 export interface Variant {
   id: string
   productId: string
   productName: string
   slug: string
+  photoId?: string
   size: 'kecil' | 'medium' | 'besar' | 'pending'
   volumeMl: number | null
   unitPriceIdr: number | null

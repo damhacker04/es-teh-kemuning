@@ -1,12 +1,20 @@
 import { cloudflareAccess } from '../modules/identity/adapters/cloudflare-access'
 import { createApp } from './http/app'
 import { turnstile } from './infrastructure/turnstile'
+import { D1Library } from '../modules/catalog/adapters/d1-library'
+import type { Bindings } from './infrastructure/bindings'
 
 // Entrypoint deployment tidak pernah mengimpor identitas pengembangan.
-export default createApp((env, url) => {
+const app = createApp((env, url) => {
   if (url.protocol !== 'https:' || url.hostname.endsWith('.invalid')) return null
   return {
     identity: cloudflareAccess(env.ACCESS_ISSUER, env.ACCESS_AUD),
     challenge: turnstile(env.TURNSTILE_SITE_KEY ? env.TURNSTILE_SECRET_KEY : undefined),
   }
 })
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Bindings) {
+    await new D1Library(env.DB, env.MEDIA).clean()
+  },
+}

@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://localhost:8787'
+const baseURL = 'http://localhost:8788'
+const adminURL = 'http://127.0.0.1:8788'
 const db = '--local --config wrangler.local.jsonc --persist-to .wrangler/e2e'
 
 export default defineConfig({
@@ -29,7 +30,13 @@ export default defineConfig({
     command: [
       'wrangler d1 migrations apply DB ' + db,
       'wrangler d1 execute DB ' + db + ' --file dev/owner.sql',
-      'wrangler dev ' + db + ' --show-interactive-dev-session=false',
+      'wrangler dev ' +
+        db +
+        ' --port 8788 --var PUBLIC_ORIGIN:' +
+        baseURL +
+        ' --var ADMIN_ORIGIN:' +
+        adminURL +
+        ' --show-interactive-dev-session=false',
     ].join(' && '),
     url: baseURL + '/api/storefront',
     reuseExistingServer: false,

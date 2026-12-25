@@ -1,5 +1,13 @@
 import type { CreateResult, OrderWriter } from '../application/ports'
 import type { OrderInput, Quote } from '../domain/types'
+import { audit } from '../../../server/infrastructure/writes'
+
+interface OrderSummary extends Pick<OrderInput, 'neededOn' | 'purpose' | 'delivery'> {
+  totalCups: number
+  mediumCups: number
+  pendingCups: number
+  subtotalIdr: number | null
+}
 
 // Kode untuk dicocokkan lewat chat, bukan kredensial untuk membaca pesanan.
 function newReference(): string {
@@ -11,16 +19,49 @@ function newReference(): string {
 export class D1Orders implements OrderWriter {
   private readonly db: D1Database
 
-  constructor(db: D1Database) {
+  constructor(
+    db: D1Database,
+    private readonly actorId?: string,
+  ) {
     this.db = db
   }
 
+  private scopedKey(key: string) {
+    return this.actorId ? `admin:${this.actorId}:${key}` : key
+  }
+
+  // Ringkasan hanya untuk respons pengiriman, tanpa endpoint pembacaan lewat kode.
+  async summary(reference: string): Promise<OrderSummary> {
+    const summary = await this.db
+      .prepare(
+        `
+      SELECT coalesce(o.requested_needed_on, o.needed_on) AS neededOn, o.purpose, o.delivery,
+             sum(i.qty) AS totalCups,
+             sum(CASE WHEN i.size = 'medium' THEN i.qty ELSE 0 END) AS mediumCups,
+             sum(CASE WHEN i.size = 'pending' THEN i.qty ELSE 0 END) AS pendingCups,
+             sum(i.qty * i.unit_price_idr) AS subtotalIdr
+      FROM orders o JOIN order_items i ON i.order_id = o.id
+      WHERE o.reference = ? AND o.source = 'web' GROUP BY o.id
+    `,
+      )
+      .bind(reference)
+      .first<OrderSummary>()
+    if (!summary) throw new Error('Ringkasan tidak tersedia')
+    return summary
+  }
+
   findByKey(key: string): Promise<{ reference: string; fingerprint: string } | null> {
+    // Versi awal menyimpan UUID web tanpa normalisasi huruf besar/kecil.
+    // Untuk admin, pertahankan kepekaan huruf pada ID akun dalam kunci.
+    const select = 'SELECT reference, request_fingerprint AS fingerprint FROM orders '
     return this.db
       .prepare(
-        'SELECT reference, request_fingerprint AS fingerprint FROM orders WHERE idempotency_key = ?',
+        select +
+          (this.actorId
+            ? "WHERE source = 'admin' AND idempotency_key = ?"
+            : "WHERE source = 'web' AND idempotency_key = ? COLLATE NOCASE ORDER BY created_at, rowid LIMIT 1"),
       )
-      .bind(key)
+      .bind(this.scopedKey(key))
       .first<{ reference: string; fingerprint: string }>()
   }
 
@@ -39,14 +80,14 @@ export class D1Orders implements OrderWriter {
           `
         INSERT INTO orders (
           id, reference, idempotency_key, request_fingerprint, catalog_version,
-          policy_version, purpose, delivery, needed_on, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          policy_version, purpose, delivery, needed_on, notes, source, requested_needed_on, policy_snapshot
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT policies_json FROM site_settings WHERE id = 'public'))
       `,
         )
         .bind(
           id,
           reference,
-          key,
+          this.scopedKey(key),
           fingerprint,
           input.catalogVersion,
           input.policyVersion,
@@ -54,35 +95,37 @@ export class D1Orders implements OrderWriter {
           input.delivery,
           input.neededOn,
           input.notes,
+          this.actorId ? 'admin' : 'web',
+          input.neededOn,
         )
-      const itemInsert = this.db.prepare(`
+      // JSON terikat memungkinkan seluruh baris masuk dalam satu pernyataan D1.
+      const items = this.db
+        .prepare(
+          `
         INSERT INTO order_items (
           id, order_id, variant_id, product_name, size, volume_ml, unit_price_idr, qty
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      const items = quote.items.map((item) =>
-        itemInsert.bind(
-          crypto.randomUUID(),
+        ) SELECT value->>'$.lineId', ?, value->>'$.id', value->>'$.productName',
+          value->>'$.size', value->>'$.volumeMl', value->>'$.unitPriceIdr', value->>'$.qty'
+          FROM json_each(?)
+      `,
+        )
+        .bind(
           id,
-          item.id,
-          item.productName,
-          item.size,
-          item.volumeMl,
-          item.unitPriceIdr,
-          item.qty,
-        ),
-      )
+          JSON.stringify(quote.items.map((item) => ({ ...item, lineId: crypto.randomUUID() }))),
+        )
       const event = this.db
         .prepare(
           `
-        INSERT INTO order_events (id, order_id, version, status) VALUES (?, ?, 1, 'requested')
+        INSERT INTO order_events (id, order_id, version, status, actor_id) VALUES (?, ?, 1, 'requested', ?)
       `,
         )
-        .bind(crypto.randomUUID(), id)
+        .bind(crypto.randomUUID(), id, this.actorId ?? null)
 
       try {
         // Trigger D1 memeriksa revisi dan varian di dalam transaksi atomik ini.
-        await this.db.batch([header, ...items, event])
+        const batch = [header, items, event]
+        if (this.actorId) batch.push(audit(this.db, this.actorId, 'order.create', 'order', id))
+        await this.db.batch(batch)
         return { kind: 'created', reference }
       } catch (error) {
         // Permintaan lain bisa sudah menang, bahkan jika revisi sekarang berbeda.

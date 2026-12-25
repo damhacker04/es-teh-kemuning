@@ -28,6 +28,7 @@ import '../ui/hero/hero.css'
             </b>
           </div>
           <canvas id="model" hidden aria-hidden="true"></canvas>
+          <img id="product-photo" hidden alt="" />
         </div>
         <div class="carousel">
           <button type="button" disabled id="prev" class="outline" aria-label="Rasa sebelumnya">
@@ -44,6 +45,7 @@ import '../ui/hero/hero.css'
         <div id="dots"></div>
       </div>
     </section>
+    <section id="promotions" class="width stack" aria-label="Promo aktif" hidden></section>
     <section class="process width stack">
       <h2>Cara memesan</h2>
       <ol>
@@ -63,10 +65,7 @@ import '../ui/hero/hero.css'
     </section>
     <section class="event width stack">
       <h2>Merencanakan acara?</h2>
-      <p>
-        Mulai dari 50 cup Medium untuk acara atau pengantaran. Pastikan jadwal dengan Om Agus
-        sebelum hari acara.
-      </p>
+      <p id="minimum">Pastikan jumlah dan jadwal dengan Om Agus sebelum hari acara.</p>
       <a href="/ketentuan">Baca ketentuan pemesanan →</a>
     </section>
   </main>

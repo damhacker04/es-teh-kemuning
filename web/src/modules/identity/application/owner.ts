@@ -10,6 +10,7 @@ export interface OwnerDirectory {
 
 export interface IdentityProvider {
   subject(request: Request): Promise<string | null>
+  authenticatedAt?(): number | undefined
 }
 
 export async function authenticateOwner(

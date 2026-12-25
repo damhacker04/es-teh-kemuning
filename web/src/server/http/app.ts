@@ -1,4 +1,7 @@
 import { Hono } from 'hono'
+import { ZodError } from 'zod'
+import { MutationError } from '../../shared/errors'
+import { OrderError } from '../../modules/orders/domain/types'
 import { authenticateOwner } from '../../modules/identity/application/owner'
 import { bootstrap, type Security } from '../bootstrap'
 import type { Bindings } from '../infrastructure/bindings'
@@ -32,7 +35,22 @@ export function createApp(security: SecurityFactory) {
 }
 function router(admin: boolean, security: SecurityFactory) {
   const app = new Hono<HttpEnv>()
-  app.onError((_err, c) => c.json({ error: 'Layanan belum tersedia. Coba lagi nanti.' }, 503))
+  app.onError((err, c) => {
+    if (err instanceof MutationError) return c.json({ error: err.message }, err.status)
+    if (err instanceof ZodError) return c.json({ error: 'Periksa kembali data yang dikirim.' }, 422)
+    if (err instanceof OrderError) return c.json({ error: err.message }, 422)
+    const message = err.message + ' ' + String(err.cause)
+    if (message.includes('ACTOR_REVOKED')) return c.json({ error: 'Akses ditolak.' }, 403)
+    if (message.includes('MEDIA_IN_USE')) return c.json({ error: 'Foto masih digunakan.' }, 409)
+    if (message.includes('REPORT_PRECISION'))
+      return c.json(
+        { error: 'Nominal melampaui batas ketelitian laporan. Periksa kembali angkanya.' },
+        422,
+      )
+    if (/WRITE_CONFLICT|Versi pesanan sudah berubah|STALE_ORDER_CATALOG/.test(message))
+      return c.json({ error: 'Data sudah berubah. Muat ulang dan periksa kembali.' }, 409)
+    return c.json({ error: 'Layanan belum tersedia. Coba lagi nanti.' }, 503)
+  })
   app.notFound((c) => c.json({ error: 'Tidak ditemukan.' }, 404))
 
   app.use('*', async (c, next) => {
@@ -67,8 +85,7 @@ function router(admin: boolean, security: SecurityFactory) {
         return c.json({ error: 'Masuk melalui Cloudflare Access.' }, 401)
       if (access.kind === 'forbidden') return c.json({ error: 'Akses ditolak.' }, 403)
       c.set('owner', access.owner)
-      // Belum ada mutasi admin. Tambahkan validasi origin dan CSRF sebelum membuka metode lain.
-      if (c.req.method !== 'GET' && c.req.method !== 'HEAD')
+      if (!url.pathname.startsWith('/api/') && c.req.method !== 'GET' && c.req.method !== 'HEAD')
         return c.json({ error: 'Metode tidak tersedia.' }, 405)
     }
     await next()
