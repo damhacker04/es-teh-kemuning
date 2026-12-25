@@ -36,6 +36,18 @@ Isi judul, pesan dan waktu mulai serta akhir dalam WIB. Draf baru diisi dengan r
 
 Pilih **Ubah** pada daftar promo untuk mengatur ulang jadwal, menarik promo sebagai draf, atau mengarsipkannya.
 
+## Mengatur informasi yang dibaca pelanggan
+
+Di HP, buka **Lainnya**. Pilih **Pengaturan** untuk mengubah nama toko, lokasi pengambilan, WhatsApp, jam buka, jam tutup dan batas pesan dalam WIB. Periksa ejaan alamat dan urutan jam. Jam tutup harus setelah jam buka. Kosongkan alamat bila pengambilan perlu disepakati.
+
+Untuk mengganti WhatsApp, masukkan dua kali nomor yang sama dengan awalan 62 tanpa spasi. Untuk menonaktifkan tautan, kosongkan nomor dan centang konfirmasi penghapusan. Perubahan kontak memerlukan login dalam 10 menit terakhir. Bila perlu masuk kembali, simpan perubahan lain lebih dahulu dengan mempertahankan nomor saat ini.
+
+Pilih **Ketentuan** untuk mengatur minimum Medium bagi acara atau pengantaran, ambang harga khusus, persentase DP dan batas pelunasan. Waktu persiapan mengikuti jumlah seluruh cup. Untuk 51–200 cup, kolom kosong berarti jadwal perlu dikonfirmasi. Nilai nol berarti hari yang sama. Tambahkan hingga 30 pertanyaan beserta jawaban dan penanda bila masih memerlukan konfirmasi.
+
+Periksa **Pratinjau pelanggan** dan pilih **Tinjau perubahan**. Baca perbandingan data sebelum dan sesudah. **Kembali** mempertahankan draf. **Terbitkan** memperbarui situs. Keranjang dengan revisi lama harus ditinjau lagi saat disimpan. Pesanan yang telah tersimpan mempertahankan rincian dan aturan sebelumnya.
+
+Bila ada versi baru di perangkat lain atau hasil penerbitan belum diketahui, salin dahulu perubahan yang perlu dipertahankan. Pilih **Muat ulang** lalu periksa data terbaru sebelum mengedit lagi. Menutup halaman atau mengakhiri sesi dapat menghapus draf.
+
 ## Bila terjadi kendala
 
 - **Versi berbeda.** Baca perbandingan dengan data terbaru. Catat perubahan yang ingin dipertahankan sebelum memuat ulang versi tersimpan. Sistem tidak menimpa perubahan dari perangkat lain.

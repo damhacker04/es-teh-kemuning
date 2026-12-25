@@ -218,24 +218,48 @@ import '../ui/storefront/page-motion.css'
         <div class="panel stack">
           <div id="review-items" class="stack"></div>
           <dl class="stack" id="review-details"></dl>
+          <div id="recovery-fields" class="stack" hidden>
+            <h2>Permintaan sebelumnya</h2>
+            <p id="recovery-details"></p>
+            <label class="field-label">
+              Catatan sebelumnya
+              <textarea
+                id="recovery-notes"
+                maxlength="500"
+                rows="3"
+                autocomplete="off"
+                aria-describedby="recovery-guide"
+              ></textarea>
+            </label>
+            <p id="recovery-guide">
+              Masukkan kembali catatan persis seperti sebelumnya. Jika dulu tidak ada catatan,
+              kosongkan kolom ini.
+            </p>
+          </div>
           <button id="edit" class="outline">
             Ubah pilihan
           </button>
         </div>
         <div class="panel stack">
-          <div class="order-pair">
-            <strong id="review-cups"></strong>
-            <strong id="review-total"></strong>
+          <div class="stack" id="review-quote">
+            <div class="order-pair">
+              <strong id="review-cups"></strong>
+              <strong id="review-total"></strong>
+            </div>
+            <p>Belum termasuk tambahan, ongkir dan penyesuaian harga khusus.</p>
+            <div id="review-guidance" class="stack"></div>
+            <div class="before-save">
+              <strong>Sebelum menyimpan</strong>
+              <p>
+                Kami menyimpan pilihan minuman, jumlah, keperluan, cara menerima, tanggal dan
+                catatan untuk menyiapkan pesananmu. Alamat lengkap cukup lewat WhatsApp.
+              </p>
+            </div>
           </div>
-          <p>Belum termasuk tambahan, ongkir dan penyesuaian harga khusus.</p>
-          <div id="review-guidance" class="stack"></div>
-          <div class="before-save">
-            <strong>Sebelum menyimpan</strong>
-            <p>
-              Kami menyimpan pilihan minuman, jumlah, keperluan, cara menerima, tanggal dan catatan
-              untuk menyiapkan pesananmu. Alamat lengkap cukup lewat WhatsApp.
-            </p>
-          </div>
+          <p id="recovery-check" hidden>
+            Pilih Coba lagi untuk mencari kode permintaan yang sama. Pemeriksaan ini tidak membuat
+            pesanan baru.
+          </p>
           <div id="check"></div>
           <div id="failed" class="error" role="alert"></div>
           <button id="save" disabled>

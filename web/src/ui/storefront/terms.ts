@@ -35,7 +35,8 @@ function showPolicies(store: Storefront) {
     const node = document.querySelector(`[data-policy="${field}"]`)
     if (!node) continue
     node.textContent = answer
-    if (field === 'preparation') node.closest('details')?.querySelector('.pending-badge')?.remove()
+    if (field === 'preparation' || field === 'pickup')
+      node.closest('details')?.querySelector('.pending-badge')?.remove()
   }
 }
 

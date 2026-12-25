@@ -14,6 +14,7 @@ export async function submitOrder(
   input: OrderInput,
   requestKey: string,
   deps: SubmitDependencies,
+  mode: 'submit' | 'recover' = 'submit',
 ): Promise<CreateResult> {
   const key = requestKey.trim().toLowerCase()
   if (!key) throw new OrderError('Kunci permintaan wajib diisi.')
@@ -28,6 +29,9 @@ export async function submitOrder(
       : { kind: 'keyConflict' }
   }
 
+  // Pemeriksaan draf lama hanya boleh memulihkan bukti yang sudah tersimpan.
+  // Tanpa bukti, minta persetujuan lagi dengan data katalog terkini.
+  if (mode === 'recover') return { kind: 'catalogChanged' }
   const current = await deps.catalog.load()
   if (
     current.catalogVersion !== order.catalogVersion ||

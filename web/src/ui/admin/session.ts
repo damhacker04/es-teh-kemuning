@@ -159,7 +159,7 @@ export function serverNow() {
   return current.serverTime + Math.floor((performance.now() - current.checkedAt) / 1000)
 }
 
-export function canCorrectPayment() {
+export function hasRecentLogin() {
   return !!current && !locked && serverNow() < (current.correctionUntil ?? 0)
 }
 

@@ -30,6 +30,8 @@ Jika Om Agus menerbitkan foto produk, Beranda dan formulir mengutamakan foto itu
 | Tab sudah ditutup, penyimpanan browser diblokir, atau kode hilang | Tanyakan kepada Om Agus apakah permintaan sebelumnya sudah masuk sebelum memesan kembali. |
 | Foto, WebGL atau animasi tidak tersedia | Gunakan ilustrasi pengganti dan tombol pemilih rasa. Pengaturan kurangi gerakan pada perangkat juga dihormati. |
 
+Jika muncul **Pulihkan kode pesanan**, masukkan lagi catatan yang sama, lalu pilih **Coba lagi**. Kosongkan bila sebelumnya tidak ada catatan. Pemeriksaan ini hanya mencari bukti permintaan sebelumnya. Bila bukti belum ada, periksa kembali keranjang, harga, minimum dan tanggal sebelum menyetujui penyimpanan. Bila ragu, periksa dengan Om Agus lebih dahulu.
+
 ## Catatan pengembang
 
 - [Halaman Astro](../web/src/pages/) dan [komponen pelanggan](../web/src/ui/storefront/) mengatur tampilan. [Pemilih Beranda](../web/src/ui/hero/picker.ts) meneruskan pilihan ke [pengendali animasi](../web/src/ui/hero/stage.ts). API toko menjadi sumber nama, foto, jadwal, harga, promo dan ketentuan.

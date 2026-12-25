@@ -108,6 +108,30 @@ describe('Batas HTTP pelanggan dan pengelola', () => {
     ).toBe(429)
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM orders').first('n')).toBe(0)
   })
+  it('hanya memulihkan bukti cocok dan tidak membuat pesanan walau katalog masih sesuai', async () => {
+    const bindings = makeBindings()
+    const key = crypto.randomUUID()
+    const recover = (body: unknown = order) =>
+      app.fetch(
+        new Request(store + '/api/orders?summary=1&recover=1', request(key, body)),
+        bindings,
+      )
+    expect((await recover()).status).toBe(409)
+    expect(await env.DB.prepare('SELECT count(*) AS n FROM orders').first('n')).toBe(0)
+    const saved = await app.fetch(request(key), bindings)
+    expect(saved.status).toBe(201)
+    const { reference } = await saved.json<{ reference: string }>()
+    expect((await recover({ ...order, turnstileToken: '' })).status).toBe(403)
+    expect((await recover({ ...order, notes: 'Perubahan' })).status).toBe(409)
+    const receipt = await recover()
+    expect(receipt.status).toBe(200)
+    expect(await receipt.json()).toMatchObject({
+      reference,
+      summary: { totalCups: 50, subtotalIdr: 250000 },
+    })
+    expect(await env.DB.prepare('SELECT count(*) AS n FROM orders').first('n')).toBe(1)
+  })
+
   it('mencatat tepat sekali, menerima ulang setelah revisi dan menampilkan kode kepada pemilik', async () => {
     const bindings = makeBindings()
     const key = crypto.randomUUID()

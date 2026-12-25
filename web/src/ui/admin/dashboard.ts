@@ -8,6 +8,7 @@ import { startReports } from './reports/controller'
 import { startOrders } from './orders/router'
 import { home } from './orders/home'
 import { startPayments } from './payments/router'
+import { startContent } from './content'
 
 const section = element('main').dataset.section
 
@@ -48,6 +49,8 @@ startSession(
     else if (section === 'pesanan') startOrders(signal)
     else if (section === 'pembayaran') refreshSection = startPayments(signal)
     else if (section === 'laporan') refreshSection = startReports(signal)
+    else if (section === 'ketentuan' || section === 'pengaturan')
+      startContent(section === 'pengaturan', signal)
     else if (!section) void load(signal)
   },
   () => request?.abort(),

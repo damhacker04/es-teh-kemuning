@@ -149,6 +149,13 @@ describe('Pengiriman permintaan', () => {
     expect(deps.writer.createOnce).toHaveBeenCalledTimes(1)
   })
 
+  it('pemulihan saja tidak menyimpan draf meskipun revisi dan tanggal masih sesuai', async () => {
+    const deps = setup()
+    expect(await submitOrder(order, 'abc', deps, 'recover')).toEqual({ kind: 'catalogChanged' })
+    expect(deps.catalog.load).not.toHaveBeenCalled()
+    expect(deps.writer.createOnce).not.toHaveBeenCalled()
+  })
+
   it('meminta tinjauan ulang jika salah satu revisi berubah', async () => {
     const deps = setup()
     for (const change of [{ catalogVersion: 1 }, { policyVersion: 2 }]) {
