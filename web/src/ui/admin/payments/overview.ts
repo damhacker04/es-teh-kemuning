@@ -208,7 +208,8 @@ export function overview(session: AbortSignal) {
   }
   function refresh() {
     if (!visible || session.aborted) return
-    if (!month) period.value = monthNow()
+    // Jangan timpa bulan yang sedang diketik saat sesi dan saldo diperbarui.
+    if (!month && document.activeElement !== period) period.value = monthNow()
     void loadCash(cashPage)
     void loadBalances(balancePage)
   }
@@ -223,9 +224,7 @@ export function overview(session: AbortSignal) {
       }
       refresh()
     },
-    refresh() {
-      if (document.activeElement !== period && document.activeElement !== filter) refresh()
-    },
+    refresh,
     hide() {
       visible = false
       cancelSearch()
