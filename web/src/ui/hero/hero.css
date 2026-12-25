@@ -70,7 +70,7 @@
   pointer-events: none;
   overflow: visible;
 }
-#art::after {
+#art:not(:has(#model:not([hidden]), #product-photo:not([hidden]), #tea[srcset]))::after {
   content: '';
   position: absolute;
   bottom: 6%;
@@ -93,6 +93,15 @@
   height: 100%;
   display: block;
 }
+.cup-art:has(#tea[srcset]) {
+  height: min(100%, 125vw);
+  aspect-ratio: 4/5;
+  transform: none;
+  filter: none;
+}
+.cup-art:has(#tea[srcset]) b {
+  display: none;
+}
 .cup-art b {
   position: absolute;
   color: #fff8df;
@@ -108,7 +117,7 @@
   letter-spacing: 0.04em;
   margin-top: 5%;
 }
-#art[data-flavor$='kampul'] .cup-art::after {
+#art[data-flavor$='kampul'] .cup-art:not(:has(#tea[srcset]))::after {
   content: '';
   position: absolute;
   width: 38%;

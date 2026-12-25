@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { directionTo, orbitY, pose, turnAt, turnMs } from '../../src/ui/hero/turn'
+import { directionTo, fruitPose, orbitY, pose, turnAt, turnMs } from '../../src/ui/hero/turn'
 
 describe('Koreografi pemilih rasa', () => {
   it('membatasi waktu dan menukar label saat gelas membelakangi pengunjung', () => {
@@ -56,8 +56,35 @@ describe('Koreografi pemilih rasa', () => {
     expect((pivot - 330) * 0.55 + 300).toBeCloseTo(1620)
     expect(orbitY(0, 0, 0)).toBe(330)
   })
-  it('mempertahankan kemiringan gelas saat animasi dijeda', () => {
-    expect(pose(10, 0.15, false)).toEqual({ x: 0, y: 0, z: -0.13, lift: 0 })
+  it('mengembalikan gelas ke meja saat animasi dijeda', () => {
+    expect(pose(10, 0.15, false)).toEqual({
+      x: 0,
+      y: 0,
+      z: 0,
+      lift: 0,
+      drift: 0,
+      orbit: 0,
+      wave: 0,
+      reveal: 1,
+    })
     expect(pose(0, 0.15, true, turnAt(700, -1))).toMatchObject({ y: 0.15 - Math.PI, lift: 0.1 })
+  })
+  it.each([-1, 1])('buah mengitari gelas dan tersembunyi saat pergantian arah %i', (direction) => {
+    const back = fruitPose(turnAt(700, direction).spin)
+    expect(back.x).toBeCloseTo(0)
+    expect(back.z).toBeLessThan(-1.4)
+    const start = fruitPose(0)
+    const end = fruitPose(turnAt(1400, direction).spin)
+    expect(end.x).toBeCloseTo(start.x)
+    expect(end.z).toBeCloseTo(start.z)
+    for (let ms = 0; ms < turnMs; ms += 10) {
+      const frame = turnAt(ms, direction)
+      const { x, z } = fruitPose(frame.spin)
+      expect(Math.hypot(x, z)).toBeCloseTo(1.47)
+      expect(Math.abs(frame.wave)).toBeLessThanOrEqual(0.043)
+      expect(Math.abs(frame.drift)).toBeLessThanOrEqual(0.32)
+      expect(frame.reveal).toBeGreaterThanOrEqual(0)
+      expect(frame.reveal).toBeLessThanOrEqual(1)
+    }
   })
 })

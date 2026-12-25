@@ -1,6 +1,6 @@
 import type { Variant } from '../../modules/orders/domain/types'
 import { element, money, textNode } from '../shared/display'
-import { groupFlavors, illustration, photoURL, sizeName } from './catalog'
+import { groupFlavors, photoURL, setDrinkIllustration, sizeName } from './catalog'
 import { flavorDescription } from './flavor-description'
 import { replacePicture, selectionFeedback } from './order-motion'
 
@@ -20,9 +20,8 @@ export function cup(slug: string, name: string, photoId?: string, preview = fals
   }
   picture.append(image)
   const fallback = () => {
-    image.onerror = null
     image.alt = preview ? 'Ilustrasi ' + name : ''
-    image.src = illustration(slug)
+    setDrinkIllustration(image, slug)
     picture.classList.remove('photo')
     if (!preview) return
     picture.append(textNode('b', 'es teh'))

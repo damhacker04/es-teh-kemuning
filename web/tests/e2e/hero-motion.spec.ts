@@ -137,6 +137,43 @@ test('modul 3D yang gagal diunduh tidak menghalangi pesanan', async ({ page }) =
 
 test.describe('rasterisasi WebGL 2 dengan SwiftShader', () => {
   test.use({ deviceScaleFactor: 3 })
+  test('setiap rasa dapat digambar tanpa memuat gambar pengganti di balik model', async ({
+    page,
+  }) => {
+    const posters = new Set<string>()
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/brand/tea-')) posters.add(path)
+    })
+    await page.goto('/')
+    const model = page.locator('#model')
+    await expect(model).toBeVisible({ timeout: 12000 })
+    await page.locator('#motion').click()
+    // Pilih rasa kedua agar tombol pertama juga menghasilkan frame baru.
+    await page.locator('#next').click()
+    const rendered = await model.evaluate((canvas: HTMLCanvasElement) => {
+      const gl = canvas.getContext('webgl2')!
+      const center = new Uint8Array(4)
+      return Array.from(document.querySelectorAll<HTMLButtonElement>('#dots button'), (button) => {
+        button.click()
+        gl.readPixels(
+          Math.floor(canvas.width / 2),
+          Math.floor(canvas.height / 2),
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          center,
+        )
+        return !canvas.hidden && gl.getError() === gl.NO_ERROR && center[3] === 255
+      })
+    })
+    expect(rendered).toEqual(Array(8).fill(true))
+    expect([...posters]).toEqual(['/brand/tea-original.webp'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(page.locator('#tea')).toHaveAttribute('srcset', '/brand/tea-blackcurrant.webp')
+    await expect(page.locator('#tea')).toBeVisible()
+  })
   test('model 3D pulih sesudah konteks hilang dan mengikuti rasa serta preferensi terbaru', async ({
     page,
   }) => {
