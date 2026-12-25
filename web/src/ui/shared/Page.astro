@@ -1,10 +1,13 @@
 ---
 import './global.css'
+import Header from '../storefront/Header.astro'
 interface Props {
   title: string
+  description?: string
+  home?: boolean
   admin?: boolean
 }
-const { title, admin = false } = Astro.props
+const { title, description, home = false, admin = false } = Astro.props
 ---
 
 <!doctype html>
@@ -13,35 +16,55 @@ const { title, admin = false } = Astro.props
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#782d38" />
+    {description && <meta name="description" content={description} />}
     {admin && <meta name="robots" content="noindex,nofollow" />}
     <link rel="icon" href="/brand/logo.jpg" />
     <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title} · Dapoer Ibu17</title>
   </head>
-  <body>
+  <body class:list={{ store: !admin }}>
     <a href="#main" class="skip">
       Langsung ke isi
     </a>
     {!admin && (
-      <header class="top width">
-        <a class="brand" href="/">
-          <img src="/brand/logo.jpg" alt="" width="44" height="44" />
-          <span id="brand-name">Dapoer Ibu17</span>
-        </a>
-        <nav aria-label="Navigasi utama">
-          <a href="/ketentuan">Ketentuan</a>
-          <a class="button" href="/pesan">
-            Susun pesanan <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
-      </header>
+      <>
+        <div class="announcement">Pilih teh favoritmu. Pesanan dikonfirmasi via WhatsApp.</div>
+        {!home && <Header />}
+        <noscript>
+          <div class="offline-note">
+            Aktifkan JavaScript untuk menyusun pesanan atau <a href="/kontak">lihat kontak toko</a>.
+          </div>
+        </noscript>
+      </>
     )}
     <slot />
     {!admin && (
-      <footer class="width">
-        <strong id="shop-name">Dapoer Ibu17</strong>
-        <span id="shop-hours">Jam pelayanan tersedia di halaman ketentuan</span>
-        <a href="/ketentuan">Ketentuan pemesanan</a>
+      <footer class="site-footer">
+        <a href="/" class="brand" data-name>
+          Dapoer Ibu17
+        </a>
+        <p data-service hidden>
+          Stand <span data-hours></span> · Batas pemesanan <span data-cutoff></span>
+        </p>
+        <p data-location>Lokasi pengambilan dan pengantaran dikonfirmasi saat pemesanan.</p>
+        <nav aria-label="Navigasi bawah">
+          <a href="/">Beranda</a>
+          <a href="/pesan">Susun Pesanan</a>
+          <a href="/ketentuan">Ketentuan</a>
+          <a
+            href="https://www.instagram.com/dapoer_ibu17/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram ↗
+          </a>
+          <a data-whatsapp href="/kontak" hidden target="_blank" rel="noopener noreferrer">
+            WhatsApp ↗
+          </a>
+        </nav>
+        <small>
+          © <span data-name>Dapoer Ibu17</span> · Cookies, Meals &amp; Snack
+        </small>
       </footer>
     )}
   </body>

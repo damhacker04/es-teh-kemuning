@@ -33,9 +33,9 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 
 ## Cakupan aplikasi dan API
 
-[Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
+[Website pelanggan](docs/pelanggan.md) · [Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
-- **Pelanggan** — Astro, TypeScript strict, CSS, delapan rasa dan 12 varian, ilustrasi serta Three.js dan GSAP yang dimuat saat dibutuhkan di Beranda. Enam varian masih menunggu harga. Tautan WhatsApp baru tersedia setelah nomor toko diisi dan permintaan tersimpan.
+- **Pelanggan** — Beranda, keranjang per tab, tinjauan, penyimpanan, salin kode dan ringkasan, FAQ serta halaman bantuan. Astro, TypeScript strict dan CSS. Three.js dan GSAP hanya dimuat saat dibutuhkan di Beranda. Enam rasa dalam data awal masih menunggu harga. Setelah nomor toko dikonfigurasi, pelanggan bisa menghubungi toko dan mengirim kode sesudah permintaan tersimpan.
 - **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor juga menampilkan antrean dan laporan. Formulir profil, FAQ, aturan toko dan pengelolaan transaksi masih perlu dihubungkan.
 - **Pesanan** — server menghitung ulang harga, memeriksa revisi dan menyimpan rincian permintaan sekali per kunci operasi. API pemilik mencakup pesanan manual, konfirmasi, riwayat, pembatalan, pembayaran, koreksi dan pengembalian. Laporan memisahkan penjualan selesai, kas bersih dan tagihan.
 

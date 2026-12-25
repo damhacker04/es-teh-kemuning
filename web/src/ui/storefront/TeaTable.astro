@@ -1,0 +1,22 @@
+---
+interface Props {
+  pair?: boolean
+}
+const { pair = false } = Astro.props
+---
+
+<div class:list={['tea-table', { pair }]} aria-hidden="true">
+  <div class="counter"></div>
+  <span class="still-cup">
+    <img alt="" width="180" height="234" loading="lazy" src="/brand/original.svg" />
+    <b>es teh</b>
+  </span>
+  {pair ? (
+    <span class="still-cup green">
+      <img alt="" width="180" height="234" loading="lazy" src="/brand/hijau.svg" />
+      <b>es teh</b>
+    </span>
+  ) : (
+    <div class="book"></div>
+  )}
+</div>

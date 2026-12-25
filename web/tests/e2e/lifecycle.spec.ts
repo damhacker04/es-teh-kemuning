@@ -45,7 +45,7 @@ test('satu permintaan dari keranjang sampai pelunasan dan laporan WIB', async ({
   await expect(page.locator('#variant')).toHaveValue('original-medium')
   await page.locator('#qty').fill('50')
   await page.getByRole('button', { name: 'Tambah ke pesanan' }).click()
-  await page.locator('#purpose').selectOption('acara')
+  await page.locator('input[name=purpose][value=acara]').check()
   await page.locator('#date').fill('2099-01-07')
   await page.getByRole('button', { name: 'Periksa pesanan' }).click()
   await page.locator('#save').click()

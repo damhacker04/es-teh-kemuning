@@ -16,17 +16,42 @@ export interface Storefront {
   turnstileSiteKey: string | null
 }
 
+export function clockWib(value: string) {
+  return value.replace(':', '.')
+}
+
+export function whatsappURL(number: string | null, message = ''): string | null {
+  if (!number || !/^62[1-9]\d{7,12}$/.test(number)) return null
+  return 'https://wa.me/' + number + (message ? '?text=' + encodeURIComponent(message) : '')
+}
+
+function renderShop(data: Storefront) {
+  function display(selector: string, text: string) {
+    for (const node of document.querySelectorAll(selector)) node.textContent = text
+  }
+  display('[data-name]', data.name)
+  display('[data-hours]', clockWib(data.opensAt) + '–' + clockWib(data.closesAt) + ' WIB')
+  display('[data-cutoff]', clockWib(data.orderCutoff) + ' WIB')
+  display(
+    '[data-location]',
+    data.location || 'Lokasi pengambilan dan pengantaran dikonfirmasi saat pemesanan.',
+  )
+  for (const node of document.querySelectorAll<HTMLElement>('[data-service]')) node.hidden = false
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-whatsapp]')) {
+    const url = whatsappURL(data.whatsappNumber, link.dataset.whatsapp)
+    link.hidden = !url
+    link.href = url ?? '/kontak'
+  }
+}
+
 export async function catalog(): Promise<Storefront> {
-  const response = await fetch('/api/storefront', { cache: 'no-store' })
+  const response = await fetch('/api/storefront', {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  })
   if (!response.ok) throw new Error('Katalog belum tersedia.')
   const data: Storefront = await response.json()
-  const name = document.getElementById('shop-name')
-  const title = document.getElementById('brand-name')
-  const hours = document.getElementById('shop-hours')
-  if (name) name.textContent = data.name
-  if (title) title.textContent = data.name
-  if (hours)
-    hours.textContent = 'Stand buka setiap hari · ' + data.opensAt + '–' + data.closesAt + ' WIB'
+  renderShop(data)
   return data
 }
 

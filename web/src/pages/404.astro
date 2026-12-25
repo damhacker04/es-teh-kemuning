@@ -3,15 +3,59 @@ import Page from '../ui/shared/Page.astro'
 ---
 
 <Page title="Halaman tidak ditemukan">
-  <main class="width section stack" id="main">
-    <p class="eyebrow">404</p>
-    <h1>Halaman tidak ditemukan.</h1>
-    <p>Periksa alamat halaman atau kembali ke menu.</p>
-    <div>
+  <main class="lost width" id="main">
+    <div class="stack">
+      <p class="eyebrow">404</p>
+      <h1>Halaman tidak ditemukan.</h1>
+      <p>Periksa alamat halaman atau pilih teh favoritmu dari Beranda.</p>
       <a class="button" href="/">
-        Kembali ke Beranda
+        Kembali ke Beranda ↗
       </a>
+      <a href="/pesan">Susun pesanan</a>
     </div>
-    <a href="/pesan">Susun pesanan</a>
+    <img src="/brand/original.svg" alt="" width="210" height="273" />
   </main>
+  <script>
+    import { catalog } from '../ui/storefront/catalog'
+    void catalog().catch(() => {
+      /* Navigasi tetap tersedia tanpa data toko. */
+    })
+  </script>
 </Page>
+<style>
+  .lost {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 28px;
+    background: var(--pink) url('/brand/botani.svg') right center / 45% auto no-repeat;
+    border-radius: 32px;
+    padding: 6%;
+    margin-block: 24px 40px;
+  }
+  .lost .stack {
+    align-items: flex-start;
+    max-width: 28rem;
+  }
+  .lost img {
+    transform: rotate(8deg);
+    width: min(24%, 210px);
+    height: auto;
+  }
+  @media (max-width: 680px) {
+    .lost {
+      flex-direction: column-reverse;
+      justify-content: center;
+      background-position: center top;
+      background-size: 90% auto;
+      padding: 40px 22px;
+    }
+    .lost img {
+      width: 95px;
+    }
+    .lost .stack {
+      align-items: center;
+      text-align: center;
+    }
+  }
+</style>

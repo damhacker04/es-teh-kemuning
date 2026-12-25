@@ -17,32 +17,73 @@ export function verification(
   target: HTMLElement,
   ready: (token: string | null) => void,
 ) {
-  let reset = () => ready('')
-  if (siteKey) {
-    const script = document.createElement('script')
-    const unavailable = () => {
-      ready(null)
-      target.textContent = 'Verifikasi belum tersedia. Periksa koneksi dan muat ulang halaman.'
-    }
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    script.onerror = unavailable
-    script.onload = () => {
-      const widget = (window as Window & { turnstile?: Widget }).turnstile
-      if (!widget) return unavailable()
-      const id = widget.render(target, {
-        sitekey: siteKey,
-        size: 'flexible',
-        callback: ready,
-        'expired-callback': () => reset(),
-        'error-callback': () => ready(null),
-      })
-      reset = () => {
-        ready(null)
-        widget.reset(id)
+  if (!siteKey) {
+    ready('')
+    return () => ready('')
+  }
+
+  // Kegagalan memuat verifikasi tidak boleh menghapus ringkasan atau catatan.
+  const key = siteKey
+  const slot = document.createElement('div')
+  const notice = document.createElement('p')
+  notice.setAttribute('role', 'status')
+  const retry = document.createElement('button')
+  retry.type = 'button'
+  retry.className = 'outline'
+  retry.textContent = 'Ulangi verifikasi'
+  target.replaceChildren(slot, notice, retry)
+  let widgetId: string | undefined
+  let script: HTMLScriptElement | undefined
+  function failed() {
+    ready(null)
+    notice.textContent = 'Verifikasi belum berhasil. Periksa koneksi dan coba lagi.'
+    retry.hidden = false
+  }
+  function start() {
+    ready(null)
+    notice.textContent = 'Menunggu verifikasi…'
+    retry.hidden = true
+    const widget = (window as Window & { turnstile?: Widget }).turnstile
+    if (widget) {
+      try {
+        if (widgetId !== undefined) widget.reset(widgetId)
+        else
+          widgetId = widget.render(slot, {
+            sitekey: key,
+            size: 'flexible',
+            callback: (token) => {
+              notice.textContent = ''
+              retry.hidden = true
+              ready(token)
+            },
+            'expired-callback': start,
+            'error-callback': failed,
+          })
+      } catch {
+        failed()
       }
+      return
     }
-    reset = () => ready(null)
-    document.head.appendChild(script)
-  } else ready('')
-  return () => reset()
+    script?.remove()
+    const current = document.createElement('script')
+    script = current
+    current.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    const timeout = window.setTimeout(() => {
+      if (current === script) failed()
+    }, 15000)
+    current.onerror = () => {
+      window.clearTimeout(timeout)
+      if (current === script) failed()
+    }
+    current.onload = () => {
+      window.clearTimeout(timeout)
+      if (current !== script) return
+      if (!('turnstile' in window) || !window.turnstile) failed()
+      else start()
+    }
+    document.head.appendChild(current)
+  }
+  retry.onclick = start
+  start()
+  return start
 }

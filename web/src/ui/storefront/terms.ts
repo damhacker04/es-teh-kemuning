@@ -1,60 +1,82 @@
-import { catalog } from './catalog'
+import { catalog, clockWib, type Storefront } from './catalog'
 import { element, textNode } from '../shared/display'
 
-const lead = (days: number) => (days ? 'H-' + days : 'pada hari pengambilan atau pengantaran')
+const lead = (days: number) => (days ? 'H-' + days : 'pada hari kebutuhan')
 
-async function refresh() {
-  const store = await catalog()
+function policyAnswers(store: Storefront) {
   const p = store.policies
-  element('answer-0-1').textContent =
-    'Pesanan biasa untuk diambil sendiri tidak terkena minimum acara. Pesanan acara atau antar perlu setidaknya ' +
-    p.minimumMedium +
-    ' cup Medium dengan ukuran pasti.'
-  element('answer-0-2').textContent =
-    'Subtotal hanya memuat harga yang tersedia. Konfirmasikan ukuran dan harga yang belum pasti, tambahan, ongkir dan harga khusus mulai ' +
-    (p.specialPriceAboveMedium + 1) +
-    ' Medium.'
-  element('answer-1-0').textContent =
-    'Stand buka setiap hari pukul ' +
-    store.opensAt +
-    '–' +
-    store.closesAt +
-    ' WIB. Batas pemesanan pukul ' +
-    store.orderCutoff +
-    ' WIB. Pesan 50 cup paling lambat ' +
-    lead(p.leadDaysFor50) +
-    ' dan mulai 201 cup paling lambat ' +
-    lead(p.leadDaysOver200) +
-    '.'
-  if (p.leadDays51To200 !== null) {
-    const answer = element('answer-1-1')
-    answer.textContent = 'Untuk 51–200 cup, pesan paling lambat ' + lead(p.leadDays51To200) + '.'
-    answer.parentElement?.querySelector('strong')?.remove()
+  const pendingCount = store.variants.filter((v) => v.size === 'pending').length
+  const pending =
+    pendingCount > 0
+      ? ` Ukuran dan harga ${pendingCount} rasa masih perlu dikonfirmasi. Jumlahnya masuk hitungan cup, tetapi belum masuk subtotal atau hitungan Medium.`
+      : ''
+  return {
+    minimum: `Pesanan acara atau antar memerlukan minimal ${p.minimumMedium} cup Medium. Minimum ini juga berlaku untuk pesanan acara yang diambil sendiri. Pesanan biasa yang diambil sendiri boleh kurang dari itu.`,
+    price: `Subtotal memakai harga standar minuman yang sudah tersedia.${pending} Sepakati tambahan gula atau es, ongkir dan harga khusus untuk lebih dari ${p.specialPriceAboveMedium} cup Medium lewat WhatsApp.`,
+    schedule: `Stand buka setiap hari pukul ${clockWib(store.opensAt)}–${clockWib(store.closesAt)} WIB. Batas pemesanan pukul ${clockWib(store.orderCutoff)} WIB. Untuk tepat 50 cup, pesan paling lambat ${lead(p.leadDaysFor50)}. Untuk lebih dari 200 cup, pesan paling lambat ${lead(p.leadDaysOver200)}. Jadwal mengikuti jumlah seluruh cup dan tetap perlu dikonfirmasi.`,
+    preparation:
+      p.leadDays51To200 === null
+        ? null
+        : `Untuk 51–200 cup, pesan paling lambat ${lead(p.leadDays51To200)}. Sepakati jadwal akhir bersama Om Agus.`,
+    delivery: `Pengantaran memerlukan minimal ${p.minimumMedium} cup Medium. Tanyakan apakah tujuanmu termasuk area gratis ongkir. Konfirmasikan alamat lengkap dan ongkir lewat WhatsApp karena ongkir belum masuk subtotal.`,
+    pickup: store.location
+      ? `Lokasi pengambilan di ${store.location}. Sepakati waktu pengambilan bersama Om Agus.`
+      : null,
+    payment: `Gunakan QRIS setelah Om Agus mengonfirmasi total dan petunjuk pembayaran. Untuk acara, uang muka ${p.depositPercent}% dan pelunasan paling lambat ${lead(p.settlementDaysBefore)}. Om Agus akan memeriksa pembayaranmu.`,
   }
-  element('answer-2-0').textContent =
-    'Minimal ' +
-    p.minimumMedium +
-    ' Medium. Tanyakan cakupan pengantaran dan ongkir melalui WhatsApp.'
-  if (store.location)
-    element('answer-2-1').textContent =
-      store.location + '. Sepakati waktu pengambilan bersama Om Agus.'
-  element('answer-3-0').textContent =
-    'Gunakan QRIS setelah menerima petunjuk Om Agus. Untuk acara, uang muka ' +
-    p.depositPercent +
-    '% dan pelunasan paling lambat ' +
-    lead(p.settlementDaysBefore) +
-    '.'
+}
+
+export type PolicyField = keyof ReturnType<typeof policyAnswers>
+
+function showPolicies(store: Storefront) {
+  element('terms-cutoff').textContent = 'Pukul ' + clockWib(store.orderCutoff) + ' WIB'
+  for (const [field, answer] of Object.entries(policyAnswers(store))) {
+    if (!answer) continue
+    const node = document.querySelector(`[data-policy="${field}"]`)
+    if (!node) continue
+    node.textContent = answer
+    if (field === 'preparation') node.closest('details')?.querySelector('.pending-badge')?.remove()
+  }
+}
+
+function showFaq(items: Storefront['faq']) {
+  if (!items.length) return
   const panel = element('additional-faq')
-  for (const item of store.faq) {
+  for (const item of items) {
     const details = document.createElement('details')
+    details.open = true
     details.append(textNode('summary', item.question))
-    if (item.pending) details.append(textNode('strong', 'Menunggu konfirmasi'))
+    if (item.pending) {
+      const badge = textNode('span', 'Menunggu konfirmasi')
+      badge.className = 'pending-badge'
+      details.append(badge)
+    }
     details.append(textNode('p', item.answer))
     panel.append(details)
   }
-  panel.hidden = !store.faq.length
+  panel.hidden = false
+  element('additional-link').hidden = false
 }
 
-void refresh().catch(() => {
-  /* Informasi umum tetap tersedia tanpa katalog. */
-})
+const retry = element<HTMLButtonElement>('retry-terms')
+const fallback = element('terms-fallback')
+
+async function refresh() {
+  retry.disabled = true
+  try {
+    const store = await catalog()
+    showPolicies(store)
+    showFaq(store.faq)
+    if (!fallback.hidden) element('terms-stats').focus()
+    else if (store.faq.length && location.hash === '#additional-faq')
+      element('additional-faq').scrollIntoView()
+    fallback.hidden = true
+  } catch {
+    fallback.hidden = false
+  } finally {
+    retry.disabled = false
+  }
+}
+
+retry.addEventListener('click', refresh)
+void refresh()

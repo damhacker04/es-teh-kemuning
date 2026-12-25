@@ -21,7 +21,7 @@ Gunakan alamat relatif pada masing-masing host. Lihat juga [alur transaksi](tran
 ```
 
 3. HTTP 201 memberi `reference` untuk chat. Jika `summary=1`, respons juga berisi `summary` dengan `totalCups`, `mediumCups`, `pendingCups`, `subtotalIdr`, `purpose`, `delivery`, `neededOn`. Harga seluruhnya tertunda menghasilkan subtotal `null`. Ringkasan memakai data awal saat disimpan, termasuk jika harga katalog atau jadwal akhir berubah. Tidak ada akses publik untuk melihat pesanan memakai kode.
-4. Bila respons hilang, gunakan kembali kunci dan isi yang sama dengan token Turnstile baru. HTTP 200 menandakan pengulangan. HTTP 409 meminta peninjauan ulang jika isi berubah atau revisi usang. Gunakan kunci baru setelah pelanggan menyetujui perubahan.
+4. Bila respons hilang, gunakan kembali kunci dan isi yang sama dengan token Turnstile baru. HTTP 200 menandakan pengulangan. HTTP 409 dengan `code: "catalogChanged"` meminta peninjauan ulang setelah memuat katalog dan kebijakan terbaru. HTTP 409 dengan `code: "keyConflict"` berarti kunci sudah dipakai dengan rincian berbeda. Pertahankan kunci saat pengguna memperbaiki rincian asli. Mulai permintaan terpisah hanya setelah konfirmasi eksplisit. Lihat [pemulihan di sisi pelanggan](pelanggan.md).
 
 ## Pemilik
 

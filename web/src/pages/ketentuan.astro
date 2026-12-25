@@ -1,22 +1,30 @@
 ---
 import Page from '../ui/shared/Page.astro'
+import type { PolicyField } from '../ui/storefront/terms'
 import '../ui/storefront/terms.css'
-const groups: [string, [string, string, boolean?][]][] = [
+
+// Isi umum tetap bisa dibaca tanpa JavaScript. Nilai yang dapat diubah pemilik
+// baru tampil setelah ketentuan dan katalog dari revisi yang sama diterima.
+type Question = [question: string, answer: string, pending?: boolean, field?: PolicyField]
+const groups: [string, Question[]][] = [
   [
-    'Pemesanan dan harga',
+    'Pemesanan & harga',
     [
       [
-        'Kapan pesanan diterima?',
-        'Setelah menyimpan permintaan, kirim kodenya lewat WhatsApp. Om Agus akan memastikan ketersediaan, jadwal dan harga akhir sebelum menerima pesanan.',
+        'Kapan pesanan saya dianggap diterima?',
+        'Pilih Simpan permintaan untuk mendapat kode, lalu kirim kodenya lewat WhatsApp. Membuka WhatsApp saja belum mengirim pesan. Pesanan diterima setelah Om Agus mengonfirmasi ketersediaan, jadwal dan total akhir.',
       ],
       [
-        'Berapa minimum pesanan?',
-        'Pesanan acara dan pengantaran memiliki jumlah minimum. Periksa jumlahnya saat menyusun pesanan.',
+        'Apakah ada minimum pesanan?',
+        'Pesanan acara dan pengantaran memiliki jumlah minimum. Periksa jumlah cup Medium yang diperlukan saat menyusun pesanan.',
+        false,
+        'minimum',
       ],
       [
-        'Apakah subtotal sudah final?',
-        'Subtotal hanya memuat harga yang tersedia. Konfirmasikan harga khusus, ukuran, tambahan dan biaya pengantaran.',
+        'Apakah harga yang tampil sudah merupakan total akhir?',
+        'Subtotal hanya memuat harga yang tersedia. Konfirmasikan ukuran dan harga yang belum pasti, tambahan gula atau es, ongkir dan harga khusus bersama Om Agus.',
         true,
+        'price',
       ],
     ],
   ],
@@ -24,28 +32,33 @@ const groups: [string, [string, string, boolean?][]][] = [
     'Jadwal kebutuhan',
     [
       [
-        'Kapan saya harus memesan?',
-        'Hubungi Om Agus untuk memastikan jam pelayanan dan batas waktu pesanan besar.',
+        'Kapan saya perlu memesan?',
+        'Hubungi Om Agus untuk memastikan jam buka dan batas waktu pemesanan sesuai jumlah cup yang kamu butuhkan.',
+        false,
+        'schedule',
       ],
       [
-        'Bagaimana dengan 51–200 cup?',
-        'Sampaikan jumlah dan tanggal kebutuhan agar Om Agus dapat memeriksa waktu persiapan.',
+        'Bagaimana untuk pesanan 51–200 cup?',
+        'Sampaikan jumlah cup dan tanggal kebutuhan kepada Om Agus untuk memastikan waktu persiapan.',
         true,
+        'preparation',
       ],
     ],
   ],
   [
-    'Pengambilan dan pengantaran',
+    'Pengambilan & pengantaran',
     [
       [
-        'Bagaimana ketentuan pengantaran?',
+        'Apa ketentuan pesanan antar?',
         'Tanyakan batas minimum, cakupan pengantaran dan ongkir melalui WhatsApp.',
         true,
+        'delivery',
       ],
       [
         'Di mana saya mengambil pesanan?',
         'Sepakati titik pengambilan dan waktu bersama Om Agus lewat WhatsApp.',
         true,
+        'pickup',
       ],
     ],
   ],
@@ -53,74 +66,148 @@ const groups: [string, [string, string, boolean?][]][] = [
     'Pembayaran',
     [
       [
-        'Bagaimana cara membayar?',
-        'Gunakan QRIS setelah menerima petunjuk Om Agus. Konfirmasikan uang muka dan waktu pelunasan.',
+        'Bagaimana cara membayar pesanan?',
+        'Gunakan QRIS setelah menerima petunjuk Om Agus. Konfirmasikan uang muka dan waktu pelunasan sebelum membayar.',
+        false,
+        'payment',
       ],
       [
-        'Berapa nominal uang muka?',
-        'Pastikan dahulu nominal akhir dan apakah ongkir masuk dalam perhitungan. Untuk pesanan biasa, tanyakan waktu pembayarannya.',
+        'Detail pembayaran apa yang masih perlu dipastikan?',
+        'Tanyakan kapan harus membayar pesanan biasa dan apakah ongkir termasuk dalam perhitungan uang muka untuk acara. Pastikan nominal dan petunjuk QRIS bersama Om Agus.',
         true,
       ],
     ],
   ],
   [
-    'Perubahan dan pembatalan',
+    'Perubahan & pembatalan',
     [
       [
-        'Apakah pesanan bisa diubah?',
-        'Hubungi Om Agus untuk memeriksa perubahan jumlah, rasa, waktu dan biaya.',
+        'Apakah jumlah, rasa atau tanggal bisa diubah?',
+        'Kirim kode permintaan dan perubahan yang kamu inginkan kepada Om Agus. Tanyakan batas waktu perubahan, ketersediaan dan penyesuaian biaya.',
         true,
       ],
       [
-        'Bagaimana jika pesanan batal?',
-        'Sebelum membayar, pastikan aturan pengembalian DP atau pelunasan, termasuk bila toko tidak bisa memenuhi pesanan.',
+        'Bagaimana ketentuan pembatalan dan pengembalian dana?',
+        'Sebelum membayar, tanyakan apakah uang muka atau pelunasan bisa dikembalikan jika kamu membatalkan pesanan. Sepakati juga langkahnya jika toko tidak bisa memenuhi pesanan.',
         true,
       ],
     ],
   ],
   [
-    'Penggunaan data',
+    'Data isian pesanan',
     [
       [
-        'Apa saja yang disimpan?',
-        'Saat kamu memilih Simpan permintaan, kami mencatat minuman, jumlah, keperluan, cara menerima, tanggal dan catatan untuk menyiapkan pesanan. Sampaikan alamat lengkap dan informasi pembayaran lewat WhatsApp.',
+        'Untuk apa isian pesanan digunakan?',
+        'Pilihan minuman di keranjang bisa tersimpan sementara di tab ini. Saat kamu memilih Simpan permintaan, kami mencatat minuman, jumlah, keperluan, cara menerima, tanggal dan catatan untuk menyiapkan pesanan. Sampaikan alamat lengkap dan informasi pembayaran hanya lewat WhatsApp.',
       ],
     ],
   ],
 ]
 ---
 
-<Page title="Ketentuan pemesanan">
-  <main id="main" class="section stack width">
-    <p class="eyebrow">Ketentuan pemesanan</p>
-    <h1>Sebelum memesan.</h1>
-    <div class="terms">
-      <nav class="stack" aria-label="Topik">
+<Page
+  title="Ketentuan pemesanan"
+  description="Cek jam buka, minimum cup untuk acara atau antar, jadwal, pembayaran dan cara mengonfirmasi pesanan es teh bersama Om Agus."
+>
+  <main id="main" class="terms-page">
+    <div class="terms-intro">
+      <div>
+        <p class="eyebrow">Ketentuan pemesanan</p>
+        <h1>
+          Sebelum <br />
+          memesan.
+        </h1>
+        <p>Kenali jadwal, cara menerima pesanan dan hal yang perlu dikonfirmasi bersama Om Agus.</p>
+      </div>
+      <div class="terms-cup" aria-hidden="true">
+        <img src="/brand/original.svg" width="200" height="260" alt="" />
+        <b>es teh</b>
+        <img class="terms-lemon" src="/brand/lemon.svg" width="64" height="64" alt="" />
+      </div>
+    </div>
+    <dl class="terms-stats" tabindex="-1" id="terms-stats">
+      <div>
+        <dt>Jam stand</dt>
+        <dd id="terms-hours" data-hours>
+          Tanya Om Agus
+        </dd>
+        <dd>Setiap hari</dd>
+      </div>
+      <div>
+        <dt>Batas pemesanan</dt>
+        <dd id="terms-cutoff">Tanya Om Agus</dd>
+        <dd>Waktu kebutuhan tetap dikonfirmasi</dd>
+      </div>
+      <div>
+        <dt>Konfirmasi</dt>
+        <dd>Lewat WhatsApp</dd>
+        <dd>Pesanan belum otomatis diterima</dd>
+      </div>
+    </dl>
+    <noscript>
+      <p class="notice">Aktifkan JavaScript untuk melihat jam dan ketentuan terbaru dari toko.</p>
+    </noscript>
+    <div id="terms-fallback" class="notice" hidden>
+      <p role="status">
+        Jam dan ketentuan terbaru belum bisa dimuat. Kamu tetap bisa membaca panduan umum di bawah.
+      </p>
+      <button type="button" id="retry-terms" class="outline">
+        Coba lagi
+      </button>
+    </div>
+    <div class="notice terms-notice">
+      <span class="pending-badge">Menunggu konfirmasi</span>
+      <p>
+        Pastikan rincian dengan tanda ini bersama Om Agus sebelum menyepakati pesanan atau membayar.
+      </p>
+    </div>
+    <div class="terms-layout">
+      <nav class="terms-nav" aria-label="Kategori ketentuan">
         {groups.map(([title], i) => (
-          <a href={'#topik-' + i}>{title}</a>
+          <a href={'#topik-' + i}>
+            {title} <span aria-hidden="true">↘</span>
+          </a>
         ))}
+        <a href="#additional-faq" id="additional-link" hidden>
+          Informasi dari toko <span aria-hidden="true">↘</span>
+        </a>
       </nav>
-      <div class="stack">
+      <div class="faq-groups">
         {groups.map(([title, items], i) => (
-          <section id={'topik-' + i} class="panel">
+          <section id={'topik-' + i} tabindex="-1">
             <h2>{title}</h2>
-            {items.map(([q, a, pending], j) => (
-              <details>
+            {items.map(([q, a, pending, field], j) => (
+              <details open>
                 <summary>{q}</summary>
-                {pending && <strong>Menunggu konfirmasi</strong>}
-                <p id={'answer-' + i + '-' + j}>{a}</p>
+                {pending && <span class="pending-badge">Menunggu konfirmasi</span>}
+                <p id={'answer-' + i + '-' + j} data-policy={field}>
+                  {a}
+                </p>
               </details>
             ))}
           </section>
         ))}
-        <section id="additional-faq" class="panel" hidden>
+        <section id="additional-faq" tabindex="-1" hidden>
           <h2>Informasi dari toko</h2>
         </section>
-        <a class="button" href="/pesan">
-          Susun pesanan
-        </a>
       </div>
     </div>
+    <section class="terms-cta">
+      <h2>
+        Masih ingin <br />
+        memastikan sesuatu?
+      </h2>
+      <p>
+        Catat kebutuhanmu saat menyusun pesanan. Setelah menyimpan permintaan, kirim kodenya ke Om
+        Agus lewat WhatsApp.
+      </p>
+      <div>
+        <a class="button" href="/pesan">
+          Susun pesanan <span aria-hidden="true">↗</span>
+        </a>
+        <a href="/">Kembali ke Beranda</a>
+      </div>
+    </section>
   </main>
   <script src="../ui/storefront/terms.ts"></script>
 </Page>

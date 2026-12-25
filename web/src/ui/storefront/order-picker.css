@@ -1,0 +1,339 @@
+#drink {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 3vw, 34px);
+  padding: 10px 0 48px;
+  scroll-margin-top: 20px;
+}
+.product-preview {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  aspect-ratio: 1.08;
+  background: #eee4f1;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+}
+.product-preview[data-slug='hijau'] {
+  background: #e9e5ef;
+}
+.product-preview[data-slug='original-kampul'] {
+  background: #f4e8e0;
+}
+.product-preview[data-slug='hijau-kampul'] {
+  background: #ece7ed;
+}
+.product-preview[data-slug='leci'] {
+  background: #f5e5eb;
+}
+.product-preview[data-slug='apel'] {
+  background: #f1e6e0;
+}
+.product-preview[data-slug='jasmine'] {
+  background: #f3eaf0;
+}
+.product-preview[data-slug='blackcurrant'] {
+  background: #eae1ef;
+}
+.tea-type {
+  position: absolute;
+  top: 8%;
+  left: 3%;
+  color: #fff8f4;
+  font: 900 42cqw/1 var(--font);
+  letter-spacing: -0.05em;
+}
+.picture-tag {
+  position: absolute;
+  bottom: 5%;
+  padding: clamp(7px, 2cqw, 12px) 5%;
+  background: var(--paper);
+  font-size: clamp(0.7rem, 3cqw, 0.84rem);
+  font-weight: 600;
+  max-width: 90%;
+  border-radius: 40px;
+  text-align: center;
+}
+#selected-picture {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+}
+#selected-picture .order-cup {
+  position: relative;
+  aspect-ratio: 270/351;
+  width: 53%;
+  max-width: 270px;
+  rotate: 7deg;
+  filter: drop-shadow(8px 18px 12px #572d3515);
+}
+.order-cup img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#selected-picture .order-cup b {
+  position: absolute;
+  top: 58.5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 700 clamp(1rem, 6.3cqw, 2rem)/1 var(--font);
+  color: #fff8f4;
+}
+#selected-picture .lemon {
+  position: absolute;
+  width: 33%;
+  height: auto;
+  top: 10%;
+  right: -3%;
+}
+#selected-picture .photo {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  rotate: none;
+  filter: none;
+}
+#art-caption {
+  text-align: center;
+  font-size: 0.72rem;
+  margin-top: 10px;
+}
+#drink:has(.photo) .tea-type,
+#drink:has(.photo) #art-caption,
+#drink:has(.photo) .picture-tag,
+#drink:has(#selected-picture:empty) #art-caption {
+  display: none;
+}
+.product-options {
+  min-width: 0;
+}
+#product-title {
+  color: var(--ink);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-block: 12px;
+}
+#product-description {
+  font-size: 0.91rem;
+}
+.picker-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px 4px;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.picker-label:has(select:disabled) {
+  min-height: 44px;
+}
+.picker-label select {
+  width: auto;
+  border: none;
+  background: transparent;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--wine);
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+#size-options,
+#flavor-options {
+  display: grid;
+  gap: 8px;
+}
+#flavor-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#size-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 82px), 1fr));
+}
+#size-options button,
+#flavor-options button {
+  min-width: 0;
+  padding: 10px 8px;
+  min-height: 44px;
+  font-size: 0.81rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+#size-options button {
+  border-radius: 14px;
+  flex-direction: column;
+  gap: 3px;
+  font-weight: 500;
+}
+#size-options .notice {
+  grid-column: 1/-1;
+  font-size: 0.84rem;
+}
+#size-options button[aria-pressed='true'] {
+  background: var(--pink);
+  box-shadow: inset 0 0 0 1px var(--wine);
+}
+#flavor-options button[aria-pressed='true'] {
+  background: var(--wine);
+  color: #fff8f4;
+}
+.add-row {
+  display: flex;
+  gap: 10px;
+  margin-block: 22px 6px;
+  align-items: center;
+}
+#add-drink {
+  flex: 1;
+  display: block;
+  font-size: 0.86rem;
+  padding: 13px 10px;
+  min-height: 50px;
+}
+#add-price {
+  font-variant-numeric: tabular-nums;
+}
+#feedback {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--wine);
+}
+.cart-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+#cart-count,
+#subtotal {
+  font-variant-numeric: tabular-nums;
+}
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 24px;
+  border: 1px solid #d7c2c9;
+  background: var(--paper);
+}
+.quantity button {
+  width: 42px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+.quantity button:enabled:hover {
+  background: var(--pink);
+}
+.quantity input {
+  width: 48px;
+  height: 42px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+  appearance: textfield;
+  font-size: 1rem;
+}
+.quantity input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.quantity:has([aria-invalid='true']) {
+  border-color: #932333;
+}
+.brand-banner {
+  background: var(--wine);
+  color: #fff8f4;
+  text-align: center;
+  padding: 28px 16px;
+  border-radius: 20px;
+  margin-bottom: clamp(32px, 5vw, 60px);
+}
+.brand-banner h2 {
+  font-size: clamp(1.85rem, 4vw, 2.63rem);
+  font-weight: 900;
+  color: inherit;
+  margin-bottom: 9px;
+}
+.brand-banner p {
+  font-size: 0.85rem;
+  color: inherit;
+}
+@media (hover: hover) {
+  #size-options button:hover,
+  #flavor-options button:hover {
+    background: var(--pink);
+    box-shadow: 0 3px 0 #782d3822;
+  }
+}
+@media (max-width: 760px) {
+  #drink {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 28px;
+  }
+  #product-title {
+    font-size: clamp(2.3rem, 11.7vw, 3rem);
+  }
+  .product-preview {
+    aspect-ratio: 1.1;
+    border-radius: 20px;
+  }
+  #add-drink,
+  #flavor-options button {
+    font-size: 0.78rem;
+  }
+  .brand-banner p {
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 370px) {
+  .add-row {
+    flex-wrap: wrap;
+  }
+  #add-drink {
+    flex: auto;
+    width: 100%;
+  }
+  #size-options button {
+    font-size: 0.75rem;
+    padding: 9px 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-preview {
+    transition: background-color 0.45s ease-out;
+  }
+  #selected-picture .order-cup {
+    animation: drink-arrive 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes drink-arrive {
+    from {
+      opacity: 0.1;
+      transform: translateX(26px) rotate(4deg) scale(0.96);
+    }
+  }
+  #feedback:not(:empty) {
+    animation: drink-added 0.25s ease-out;
+  }
+  #cart-count > span,
+  #subtotal > span {
+    display: inline-block;
+    animation: drink-added 0.25s ease-out;
+  }
+  @keyframes drink-added {
+    from {
+      opacity: 0.1;
+      transform: translateY(4px);
+    }
+  }
+}

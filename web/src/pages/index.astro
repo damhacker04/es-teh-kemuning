@@ -1,77 +1,68 @@
 ---
 import Page from '../ui/shared/Page.astro'
+import Header from '../ui/storefront/Header.astro'
+import Scenery from '../ui/hero/Scenery.astro'
+import Story from '../ui/storefront/Story.astro'
 import '../ui/hero/hero.css'
 ---
 
-<Page title="Pilih rasa, nikmati momennya">
-  <main id="main">
-    <section class="hero width" id="hero">
-      <div class="intro stack">
-        <p class="eyebrow">Es Teh Kemuning</p>
-        <h1>
-          Pilih rasa,
-          <br />
-          nikmati <br />
-          momennya.
-        </h1>
-        <p>Segelas teh untuk jeda harianmu atau puluhan cup untuk acara bersama.</p>
-        <a class="button" id="order" href="/pesan" hidden>
-          Susun pesanan ↗
-        </a>
-        <a class="button outline" id="reload-menu" href="/" hidden>
-          Cek menu lagi
-        </a>
-        <noscript>Aktifkan JavaScript untuk melihat menu terbaru.</noscript>
-      </div>
-      <div class="chooser" role="group" aria-label="Pilih rasa teh">
-        <div id="art">
-          <div class="cup-art">
-            <img alt="" src="/brand/original.svg" id="tea" />
+<Page
+  home
+  title="Pilih rasa, nikmati momennya"
+  description="Temukan teh favoritmu dari Dapoer Ibu17. Susun pesanan untuk minum sendiri atau acara, lalu konfirmasi dengan Om Agus melalui WhatsApp."
+>
+  <main id="main" class="home">
+    <section class="hero" id="hero" aria-label="Pilih rasa teh">
+      <Header home />
+      <div class="stage">
+        <div
+          id="art"
+          role="group"
+          aria-label="Pratinjau minuman. Geser ke kiri atau kanan untuk mengganti rasa."
+        >
+          <Scenery />
+          <div class="cup-art" aria-hidden="true">
+            <img
+              alt=""
+              src="/brand/original.svg"
+              id="tea"
+              width="300"
+              height="390"
+              fetchpriority="high"
+              draggable="false"
+            />
             <b>
-              es teh<small>Dapoer Ibu17</small>
+              es teh<small data-name>Dapoer Ibu17</small>
             </b>
           </div>
           <canvas id="model" hidden aria-hidden="true"></canvas>
-          <img id="product-photo" hidden alt="" />
+          <img id="product-photo" hidden alt="" draggable="false" />
         </div>
+        <span id="art-note">Ilustrasi kemasan sementara</span>
+        <button type="button" id="motion" aria-pressed="false" aria-label="Jeda animasi" disabled>
+          Ⅱ
+        </button>
+      </div>
+      <div class="chooser">
         <div class="carousel">
-          <button type="button" disabled id="prev" class="outline" aria-label="Rasa sebelumnya">
+          <button type="button" disabled id="prev" aria-label="Rasa sebelumnya">
             ←
           </button>
-          <div aria-live="polite">
-            <h2 id="flavorName">Memuat menu…</h2>
+          <div aria-live="polite" aria-atomic="true">
+            <h1 id="flavorName">Pilih teh favoritmu</h1>
             <p id="price"></p>
           </div>
-          <button type="button" disabled id="next" class="outline" aria-label="Rasa berikutnya">
+          <button type="button" disabled id="next" aria-label="Rasa berikutnya">
             →
           </button>
         </div>
         <div id="dots" role="group" aria-label="Langsung ke rasa"></div>
+        <a class="button outline" id="reload-menu" href="/" hidden>
+          Cek menu lagi
+        </a>
       </div>
     </section>
-    <section id="promotions" class="width stack" aria-label="Promo aktif" hidden></section>
-    <section class="process width stack">
-      <h2>Cara memesan</h2>
-      <ol>
-        <li>
-          <strong>Pilih minuman</strong>
-          <p>Susun rasa, ukuran dan jumlah cup. Tentukan waktu dan cara menerima pesanan.</p>
-        </li>
-        <li>
-          <strong>Simpan permintaan</strong>
-          <p>Periksa rincian dan subtotal. Simpan permintaan untuk mendapatkan kode.</p>
-        </li>
-        <li>
-          <strong>Kirim kode</strong>
-          <p>Hubungi Om Agus lewat WhatsApp untuk menyepakati jadwal dan harga akhir.</p>
-        </li>
-      </ol>
-    </section>
-    <section class="event width stack">
-      <h2>Merencanakan acara?</h2>
-      <p id="minimum">Pastikan jumlah dan jadwal dengan Om Agus sebelum hari acara.</p>
-      <a href="/ketentuan">Baca ketentuan pemesanan →</a>
-    </section>
+    <Story />
   </main>
   <script src="../ui/hero/picker.ts"></script>
 </Page>

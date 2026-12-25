@@ -1,6 +1,6 @@
 import { OrderError, type Item, type OrderInput } from './types'
 
-function mergeItems(items: readonly Item[]): Item[] {
+export function mergeItems(items: readonly Item[]): Item[] {
   if (!Array.isArray(items) || items.length === 0) {
     throw new OrderError('Tambahkan minuman ke pesanan terlebih dahulu.')
   }

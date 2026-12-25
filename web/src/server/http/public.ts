@@ -61,9 +61,15 @@ publicApi.post(
         fingerprint,
       })
       if (result.kind === 'keyConflict')
-        return c.json({ error: 'Kode pengiriman ini sudah dipakai untuk pesanan lain.' }, 409)
+        return c.json(
+          { code: result.kind, error: 'Kode pengiriman ini sudah dipakai untuk pesanan lain.' },
+          409,
+        )
       if (result.kind === 'catalogChanged')
-        return c.json({ error: 'Harga atau ketentuan berubah. Tinjau kembali pesananmu.' }, 409)
+        return c.json(
+          { code: result.kind, error: 'Harga atau ketentuan berubah. Tinjau kembali pesananmu.' },
+          409,
+        )
       const summary =
         c.req.query('summary') === '1' ? await writer.summary(result.reference) : undefined
       return c.json({ reference: result.reference, summary }, result.kind === 'created' ? 201 : 200)

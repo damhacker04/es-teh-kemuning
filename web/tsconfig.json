@@ -1,6 +1,13 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/pages/**/*", "src/ui/**/*", "tests/e2e/**/*.ts", "*.ts"],
+  "include": [
+    ".astro/types.d.ts",
+    "src/pages/**/*",
+    "src/ui/**/*",
+    "tests/ui/**/*.ts",
+    "tests/e2e/**/*.ts",
+    "*.ts"
+  ],
   "exclude": ["dist", "node_modules", ".wrangler"],
   "compilerOptions": {
     "strict": true,
