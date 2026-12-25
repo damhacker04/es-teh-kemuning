@@ -159,6 +159,43 @@ test('filter tagihan membedakan dana batal, kelebihan, dan belum lunas tanpa men
   await expect(page.locator('#cash-entries a')).toHaveCount(10)
 })
 
+test('saldo diperbarui saat filter fokus tanpa mengganti halaman atau bulan yang sedang diketik', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await fixtures(page)
+  await page.goto(home)
+  await page.locator('#balance-next').click()
+  const kind = page.locator('#balance-kind')
+  const entries = page.locator('#balance-entries')
+  const period = page.locator('#cash-period')
+  await expect(kind).toBeFocused()
+  await expect(entries).toContainText('D17-K7M420')
+  await expect(page.locator('#cash-totals')).toContainText('Rp1.505.000')
+  const current = await period.inputValue()
+
+  async function refresh() {
+    const [cash, due] = await Promise.all([
+      page.waitForResponse((r) => r.url().startsWith(reports + 'cashflow?')),
+      page.waitForResponse((r) => r.url().startsWith(reports + 'balances?')),
+      page.clock.fastForward(61000),
+    ])
+    expect(new URL(cash.url()).searchParams.get('month')).toBe(current)
+    expect(new URL(due.url()).searchParams.get('page')).toBe('2')
+    await expect(entries).toContainText('D17-K7M420')
+  }
+  await refresh()
+  await expect(kind).toBeFocused()
+  await period.focus()
+  // Nilai parsial belum memicu change, sehingga bulan yang diterapkan tetap sama.
+  await period.evaluate((input: HTMLInputElement) => {
+    input.value = ''
+  })
+  await refresh()
+  await expect(period).toBeFocused()
+  await expect(period).toHaveValue('')
+})
+
 test('gangguan kas dapat dicoba ulang sementara tagihan kosong tetap terbaca', async ({ page }) => {
   await fixtures(page)
   await page.route(
