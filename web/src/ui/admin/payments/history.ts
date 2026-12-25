@@ -188,7 +188,11 @@ function balancePanel(order: OrderDetail, data: PaymentHistory) {
   const month = monthLabel(data.monthWib)
   if (data.total)
     panel.append(
-      link('Lihat laporan ' + month, '/laporan', due === 0 ? 'button' : 'button outline'),
+      link(
+        'Lihat laporan ' + month,
+        '/laporan?period=' + data.monthWib,
+        due === 0 ? 'button' : 'button outline',
+      ),
     )
   side.append(panel)
   if (data.total) {

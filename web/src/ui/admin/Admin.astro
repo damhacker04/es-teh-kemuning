@@ -7,6 +7,7 @@ import Promotions from './Promotions.astro'
 import OrderHome from './orders/OrderHome.astro'
 import Orders from './orders/Orders.astro'
 import Payments from './payments/Payments.astro'
+import Reports from './reports/Reports.astro'
 import './admin.css'
 import './orders/orders.css'
 import './orders/queue.css'
@@ -77,7 +78,7 @@ const moreActive = more.some(({ slug }) => slug === active)
       </div>
     </aside>
     <main class="stack" id="main" data-section={active}>
-      {active && !['produk', 'pesanan', 'pembayaran'].includes(active) && (
+      {active && !['produk', 'pesanan', 'pembayaran', 'laporan'].includes(active) && (
         <header class="stack">
           <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
           <h1>{current?.title ?? 'Ringkasan toko'}</h1>
@@ -99,13 +100,7 @@ const moreActive = more.some(({ slug }) => slug === active)
       ) : active === 'pembayaran' ? (
         <Payments />
       ) : active === 'laporan' ? (
-        <section class="stack panel">
-          <h2>Ringkasan bulanan</h2>
-          <p id="status" role="status">
-            Memuat data…
-          </p>
-          <div id="results" class="data-rows"></div>
-        </section>
+        <Reports />
       ) : (
         <section class="panel stack">
           <h2>Fitur belum tersedia</h2>

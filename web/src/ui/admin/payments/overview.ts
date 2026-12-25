@@ -22,9 +22,9 @@ function summary(data: CashPage) {
   amountLine(amounts, 'Koreksi', signed(data.adjustmentsIdr))
   const info = node('div', 'cash-net')
   info.append(
-    node('p', 'cash-caption', 'Kas bersih · ' + monthLabel(data.monthWib)),
+    node('p', 'cash-caption', 'Kas bersih QRIS · ' + monthLabel(data.monthWib)),
     textNode('strong', signed(data.netCashIdr)),
-    textNode('small', data.total + ' transaksi'),
+    textNode('small', data.total + ' transaksi · Sebelum biaya usaha'),
   )
   element('cash-totals').replaceChildren(info, amounts)
 }
@@ -46,7 +46,8 @@ export function overview(session: AbortSignal) {
   const filter = element<HTMLSelectElement>('balance-kind')
   const cash = element('cash-entries')
   const due = element('balance-entries')
-  let month = '',
+  const requested = new URLSearchParams(location.search).get('month') ?? ''
+  let month = /^(?:19[7-9]\d|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/.test(requested) ? requested : '',
     kind = '',
     cashPage = 1,
     balancePage = 1
@@ -209,7 +210,7 @@ export function overview(session: AbortSignal) {
   function refresh() {
     if (!visible || session.aborted) return
     // Jangan timpa bulan yang sedang diketik saat sesi dan saldo diperbarui.
-    if (!month && document.activeElement !== period) period.value = monthNow()
+    if (document.activeElement !== period) period.value = month || monthNow()
     void loadCash(cashPage)
     void loadBalances(balancePage)
   }

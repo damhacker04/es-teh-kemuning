@@ -6,6 +6,7 @@ import { orderHistory } from './history'
 import { badge, button, clock, dateLabel, link, method, node, timestamp } from './presentation'
 import { actions, paymentNotice } from './workflow'
 import { paymentActions } from '../payments/actions'
+import { wibInput } from '../wib-time'
 
 function value(box: HTMLElement, label: string, text: string, emphasize = false) {
   const row = node('div', emphasize ? 'order-total' : '')
@@ -183,7 +184,10 @@ export function showDetail(
         ),
       )
   }
-  if (order.status === 'completed') panel.append(link('Lihat laporan', '/laporan', 'button'))
+  if (order.status === 'completed' && order.completedAt)
+    panel.append(
+      link('Lihat laporan', '/laporan?period=' + wibInput(order.completedAt).slice(0, 7), 'button'),
+    )
   if (closesWithoutDelivery(order.status)) panel.append(link('Kembali ke pesanan', '#', 'button'))
   columns.append(items(order), panel, orderHistory(order, signal))
   target.replaceChildren(header)

@@ -19,7 +19,9 @@ const rules: readonly Rule[] = [
   [/^\/api\/orders\/[^/]+$/, { GET: 'orders:read' }],
   [/^\/api\/orders\/[^/]+\/(confirm|transitions)$/, { POST: 'orders:write' }],
   [/^\/api\/orders\/[^/]+\/payments$/, { GET: 'payments:read', POST: 'payments:write' }],
-  [/^\/api\/reports\/(balances|cashflow|sales)$/, { GET: 'reports:read' }],
+  [/^\/api\/reports\/(balances|cashflow|sales|overview)$/, { GET: 'reports:read' }],
+  [/^\/api\/expenses$/, { GET: 'expenses:read', POST: 'expenses:write' }],
+  [/^\/api\/expenses\/[^/]+\/void$/, { POST: 'expenses:write' }],
 ]
 
 export const authorize: MiddlewareHandler<HttpEnv> = async (c, next) => {

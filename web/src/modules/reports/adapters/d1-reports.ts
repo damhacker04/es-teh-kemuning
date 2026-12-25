@@ -9,6 +9,9 @@ import type {
   CashTotal,
   BalanceTotal,
 } from '../application/ports'
+import type { OverviewReader } from '../application/overview'
+import { readSnapshot } from './d1-overview'
+import { balanceTotals, checked, reconciliation } from './queries'
 
 // Batas eksklusif bulan berikutnya. SQLite tetap dapat memakai indeks waktu UTC.
 function range(month: string) {
@@ -27,24 +30,13 @@ const cashTotal = `SELECT coalesce(sum(CASE WHEN p.type IN ('deposit','settlemen
   coalesce(sum(CASE WHEN p.type='refund' THEN p.amount_idr END),0) AS refundsIdr,
   coalesce(sum(CASE WHEN p.type='adjustment' THEN p.amount_idr END),0) AS adjustmentsIdr,
   coalesce(sum(p.amount_idr),0) AS netCashIdr`
-const reconciliation = `WITH balances AS (
-  SELECT b.*,CASE WHEN b.status='cancelled' AND b.net_paid_idr<>0 THEN 'cancelled'
-         WHEN b.balance_idr>0 THEN 'due' WHEN b.balance_idr<0 THEN 'overpaid' END AS kind
-  FROM order_balances b
-)`
 
-function checked<T extends object>(result: T | null) {
-  if (
-    !result ||
-    Object.values(result).some((v) => typeof v === 'number' && !Number.isSafeInteger(v))
-  ) {
-    throw new Error('Ringkasan keuangan tidak tersedia atau melampaui presisi.')
-  }
-  return result
-}
-
-export class D1Reports implements ReportReader {
+export class D1Reports implements ReportReader, OverviewReader {
   constructor(private readonly db: D1Database) {}
+
+  snapshot(...args: Parameters<OverviewReader['snapshot']>) {
+    return readSnapshot(this.db, ...args)
+  }
 
   async monthly(monthWib: string): Promise<MonthlyReport> {
     const period = range(monthWib)
@@ -113,14 +105,8 @@ export class D1Reports implements ReportReader {
     return this.paginated<BalanceTotal & { total: number }, BalanceRow>(
       this.db
         .prepare(
-          reconciliation +
-            `
-        SELECT count(*) FILTER (WHERE kind='due') AS openOrders,
-          coalesce(sum(balance_idr) FILTER (WHERE kind='due'),0) AS outstandingIdr,
-          count(*) FILTER (WHERE kind='overpaid') AS overpaidOrders,
-          coalesce(sum(-balance_idr) FILTER (WHERE kind='overpaid'),0) AS overpaidIdr,
-          count(*) FILTER (WHERE kind='cancelled') AS cancelledOrders,
-          coalesce(sum(net_paid_idr) FILTER (WHERE kind='cancelled'),0) AS cancelledIdr,
+          balanceTotals +
+            `,
           count(*) FILTER (WHERE kind IS NOT NULL AND (? IS NULL OR kind=?)) AS total
         FROM balances`,
         )

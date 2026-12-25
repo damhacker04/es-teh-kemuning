@@ -1,0 +1,101 @@
+---
+import { expenseCategories } from '../../../modules/expenses/domain/expense'
+import './expenses.css'
+---
+
+<section id="report-expenses" class="panel stack" aria-labelledby="expense-title">
+  <div class="expense-head">
+    <h2 id="expense-title" tabindex="-1">
+      Pengeluaran operasional
+    </h2>
+    <button type="button" id="expense-open" aria-controls="expense-form" aria-expanded="false">
+      Catat pengeluaran
+    </button>
+  </div>
+  <p id="expense-success" class="notice" role="status" tabindex="-1" hidden></p>
+  <form
+    id="expense-form"
+    class="stack"
+    autocomplete="off"
+    novalidate
+    hidden
+    aria-labelledby="expense-action"
+  >
+    <h3 id="expense-action" tabindex="-1"></h3>
+    <fieldset id="expense-fields" disabled aria-labelledby="expense-action">
+      <div id="expense-create">
+        <label>
+          Kategori
+          <select id="expense-category" required>
+            <option value="" disabled selected>
+              Pilih kategori
+            </option>
+            {Object.entries(expenseCategories).map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Nominal (Rp)
+          <input
+            id="expense-amount"
+            required
+            inputmode="numeric"
+            maxlength="24"
+            placeholder="Contoh 45.000"
+            aria-describedby="expense-preview"
+          />
+        </label>
+        <label>
+          Waktu pengeluaran (WIB)
+          <input id="expense-time" type="datetime-local" step="1" required />
+        </label>
+        <label>
+          Catatan
+          <input
+            id="expense-note"
+            required
+            maxlength="240"
+            placeholder="Contoh Gula pasir 3 kg"
+            aria-describedby="expense-hint"
+          />
+        </label>
+      </div>
+      <div id="expense-void" class="stack" hidden>
+        <div class="notice">
+          <strong id="expense-source"></strong>
+          <p id="expense-detail"></p>
+          <p>
+            Catatan tetap ada di riwayat dan dikeluarkan dari perhitungan periode asal. Tindakan ini
+            tidak bisa diurungkan.
+          </p>
+        </div>
+        <label>
+          Alasan pembatalan
+          <textarea
+            id="expense-reason"
+            rows="2"
+            maxlength="240"
+            required
+            aria-describedby="expense-hint"
+          ></textarea>
+        </label>
+      </div>
+    </fieldset>
+    <p id="expense-hint">Hindari data pribadi dan nomor rekening.</p>
+    <p id="expense-error" class="error" role="alert" tabindex="-1" hidden></p>
+    <div class="expense-actions">
+      <strong id="expense-preview" aria-live="polite"></strong>
+      <button type="submit" id="expense-save" disabled>
+        Simpan pengeluaran
+      </button>
+      <button type="button" id="expense-retry" hidden>
+        Coba lagi dengan data yang sama
+      </button>
+      <button type="button" class="outline" id="expense-cancel">
+        Kembali
+      </button>
+    </div>
+  </form>
+  <div id="expense-list"></div>
+</section>

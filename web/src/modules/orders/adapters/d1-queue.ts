@@ -67,7 +67,9 @@ export class D1Queue implements OrderQueue {
         SELECT (SELECT count(*) FROM orders WHERE status='requested') AS pending,
           (SELECT count(*) FROM orders WHERE needed_on = ?1 AND status IN ('confirmed','preparing','ready','completed')) AS today,
           (SELECT count(*) FROM orders WHERE completed_at>=?2 AND completed_at<?3) AS completedToday,
-          (SELECT coalesce(sum(amount_idr),0) FROM payments WHERE paid_at>=?2 AND paid_at<?3) AS cashIdr,
+          (SELECT coalesce(sum(amount_idr),0) FROM payments WHERE paid_at>=?2 AND paid_at<?3)
+            - (SELECT coalesce(sum(amount_idr),0) FROM operating_expenses
+               WHERE voided_at IS NULL AND spent_at>=?2 AND spent_at<?3) AS cashIdr,
           count(*) FILTER (WHERE o.deposit_due_idr>b.net_paid_idr) AS depositPending,
           count(*) FILTER (WHERE o.purpose='acara' AND
             date(o.needed_on,printf('-%d days',coalesce(json_extract(o.policy_snapshot,'$.settlementDaysBefore'),1)))<=?1
