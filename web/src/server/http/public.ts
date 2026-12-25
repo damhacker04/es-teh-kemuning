@@ -36,7 +36,8 @@ publicApi.post(
     onError: (c) => c.json({ error: 'Ukuran permintaan terlalu besar.' }, 413),
   }),
   async (c) => {
-    if (c.req.header('Origin') !== c.env.PUBLIC_ORIGIN)
+    const site = c.req.header('Sec-Fetch-Site')
+    if (c.req.header('Origin') !== c.env.PUBLIC_ORIGIN || (site && site !== 'same-origin'))
       return c.json({ error: 'Asal permintaan tidak diizinkan.' }, 403)
     if (c.req.header('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
       return c.json({ error: 'Kirim permintaan dalam format JSON.' }, 415)

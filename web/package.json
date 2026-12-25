@@ -32,7 +32,9 @@
     "db:migrate": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc",
     "db:local": "npm run db:migrate && wrangler d1 execute DB --local --config wrangler.local.jsonc --file dev/owner.sql",
     "worker:check": "wrangler deploy --dry-run --config wrangler.jsonc --outdir .wrangler/check",
-    "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run test:owner && npm run test:workers && npm run build && npm run worker:check",
+    "test:security": "node --test tests/config-security.test.mjs tests/build-security.test.mjs tests/recovery.test.mjs",
+    "security": "npm audit --audit-level=high && node --test ../tests/model-data.test.mjs ../tests/public-files.test.mjs && npm run verify && npm run test:e2e",
+    "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run test:owner && npm run test:workers && npm run build && npm run test:security && npm run worker:check",
     "lighthouse": "lighthouse http://localhost:8787/ --output html --output-path ./lighthouse-report.html --chrome-flags=--headless"
   },
   "dependencies": {

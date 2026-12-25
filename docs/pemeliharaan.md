@@ -18,7 +18,7 @@ Batas layanan dan harga acuan diperiksa pada 25 Desember 2026 WIB. Periksa tarif
 | Chat dan lokasi | [WhatsApp Click to Chat](https://faq.whatsapp.com/5913398998672934), [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) ketika titik disahkan. | Rp0 biaya API untuk tautan. Pengiriman chat tetap dilakukan pelanggan. |
 | Pembayaran | QRIS merchant yang dimiliki usaha, diperiksa manual oleh Om Agus. | Tidak ada biaya langganan gateway dalam rancangan ini. MDR bergantung pada kategori merchant dan nominal. |
 | Pengembangan | Node.js LTS, npm, TypeScript, Astro Check, ESLint, Prettier, Wrangler, Vitest, [Workers Vitest](https://developers.cloudflare.com/workers/testing/vitest-integration/), Playwright dan Lighthouse. | Rp0 biaya lisensi untuk tooling ini. Node dipakai untuk pengembangan dan build. Worker menjadi runtime API. |
-| Rilis | Git, [GitHub Free privat](https://github.com/pricing), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/). | Paket Free mencakup 3.000 menit build per bulan. Uji browser lokal atau dalam kuota CI yang tersedia. |
+| Rilis | Git, [repositori publik GitHub](https://github.com/pricing), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/). | Paket Free mencakup 3.000 menit build per bulan. Uji browser lokal atau dalam kuota CI yang tersedia. |
 | Cadangan | [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), ekspor SQL dan salinan foto terpisah. | Pemulihan D1 7 hari pada Free, 30 hari pada Paid. Cadangan di luar akun menggunakan kapasitas yang sudah dimiliki. Hitung tambahan bila perlu membeli media atau ruang. |
 
 **Tahap pengembangan.** Satu proyek Workers melayani aset Astro dan API, sesuai [panduan Cloudflare untuk aplikasi baru](https://developers.cloudflare.com/pages/). Paket, simulasi layanan dan konfigurasi awal sudah tersedia untuk [pengembangan lokal](../README.md). Setelan `run_worker_first` saat ini meneruskan setiap permintaan aset melalui Worker untuk menjaga pemisahan host. Perhitungkan permintaan ini dalam kuota Workers. Akun, domain dan layanan produksi belum diaktifkan.
@@ -34,7 +34,7 @@ Gunakan satu domain dengan host publik dan subdomain admin yang dilindungi [Clou
 
 ## 3. Kontrol keamanan dan pengujian
 
-Gunakan [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction/) sebagai acuan risiko. Ini syarat verifikasi sebelum rilis. Belum ada audit produksi.
+Gunakan [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction/) sebagai acuan risiko. [Panduan pengujian tiga fase](pengujian-keamanan.md) memisahkan pemeriksaan otomatis dari verifikasi di staging. Belum ada audit produksi.
 
 | Risiko | Keputusan desain dan bukti yang dicari |
 |---|---|

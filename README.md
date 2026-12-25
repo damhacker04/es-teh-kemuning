@@ -76,6 +76,8 @@ npm run test:e2e
 
 Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:PW_CHANNEL = 'chrome'` di PowerShell sebelum menjalankan tes peramban.
 
+- Untuk menjalankan seluruh rangkaian di atas setelah browser siap, gunakan `npm run security`. Lihat [cakupan pengujian tiga fase dan pemeriksaan sebelum rilis](docs/pengujian-keamanan.md).
+- `npm run test:security` memeriksa templat konfigurasi, hasil build dan pemulihan SQLite lokal. Perintah ini dijalankan otomatis sesudah build di dalam `npm run verify`.
 - `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, operasi pemilik di SQLite dalam memori, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
 - `npm run format` merapikan kode. `npm run lighthouse` memeriksa Beranda saat server lokal aktif.
 - [GitHub Actions](.github/workflows/ci.yml) menjalankan pemeriksaan pada pull request dan push ke `main`. Workflow hanya memiliki izin membaca isi repositori. CI memakai Chrome pada runner Linux.
@@ -87,7 +89,7 @@ Kerjakan perubahan pada cabang terpisah, perbarui cabang terhadap `main` dan buk
 1. `wrangler.local.jsonc` dan `src/server/local.ts` hanya untuk loopback. Identitas pemilik dan pemeriksaan bot disimulasikan. Jangan bagikan lewat tunnel, jangan terbitkan konfigurasi lokal, dan jangan jalankan `dev/owner.sql` di luar komputer pengembang.
 2. Gunakan `wrangler.jsonc` sebagai templat untuk `wrangler.staging.jsonc` dan `wrangler.production.jsonc`. Pakai `src/server/worker.ts`, dua origin HTTPS berbeda tanpa garis miring akhir, D1, R2 privat dan pembatas permintaan terpisah per lingkungan. Pertahankan pemeriksaan Worker sebelum aset. Jangan sajikan `dist/` langsung sebagai situs publik.
 3. Lindungi seluruh host admin dengan Cloudflare Access, akun Google yang diizinkan dan MFA. Isi `ACCESS_ISSUER` dan `ACCESS_AUD`. Daftarkan subjek pemilik terverifikasi sebagai admin aktif di D1. Worker [memeriksa token Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) dan status pemilik pada setiap permintaan admin.
-4. Isi `TURNSTILE_SITE_KEY` dan simpan `TURNSTILE_SECRET_KEY` sebagai secret Worker untuk [verifikasi Turnstile di server](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/). Jangan simpan token, rahasia atau data pelanggan di Git.
+4. Isi `TURNSTILE_SITE_KEY` dan simpan `TURNSTILE_SECRET_KEY` sebagai secret Worker untuk [verifikasi Turnstile di server](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/). Pastikan widget mengenali host pelanggan. Terbitkan antarmuka dan Worker dalam versi yang sama agar keduanya menggunakan tindakan `order_submit`. Jangan simpan token, rahasia atau data pelanggan di Git.
 5. Pasang secret Worker `CSRF_SECRET` yang acak dan berbeda per lingkungan. Konfigurasikan waktu autentikasi tepercaya untuk perubahan kontak dan koreksi pembayaran sesuai [panduan sesi](docs/backend.md). Uji akun yang dicabut, permintaan berulang, pemulihan cadangan, kontak usaha, ketentuan dan informasi privasi bersama Om Agus.
 
 Arsip desain, prototipe lama, keluaran build, database lokal dan konfigurasi privat dikecualikan dari Git. Aplikasi dapat dibangun tanpa direktori prototipe.

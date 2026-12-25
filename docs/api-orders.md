@@ -5,7 +5,7 @@ Gunakan alamat relatif pada masing-masing host. Lihat juga [alur transaksi](tran
 ## Pelanggan
 
 1. Baca `GET /api/storefront` untuk mendapatkan varian terbit, `catalogVersion`, `policyVersion` dan aturan saat ini.
-2. Setelah pengguna menyetujui penyimpanan, kirim `POST /api/orders?summary=1` dari situs publik dengan `Content-Type: application/json`, header `Idempotency-Key` berisi UUID v4 baru dan badan berikut. Ganti tanggal, revisi, dan token dengan nilai saat itu.
+2. Setelah pengguna menyetujui penyimpanan, kirim `POST /api/orders?summary=1` dari origin situs publik yang sama dengan `Content-Type: application/json`, header `Idempotency-Key` berisi UUID v4 baru dan badan berikut. Jika browser mengirim `Sec-Fetch-Site`, nilainya harus `same-origin`. Pada versi rilis, [hasil verifikasi Turnstile](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) harus sukses, dengan `hostname` situs pelanggan dan `action` bernilai `order_submit`. Ganti tanggal, revisi dan token dengan nilai saat itu.
 
 ```json
 {
