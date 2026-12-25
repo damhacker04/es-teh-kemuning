@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -23,17 +23,23 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: '1'
       WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - run: node --test ../tests/public-files.test.mjs
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: node --test ../tests/model-data.test.mjs
       - run: npm run verify
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Uji desktop dan HP di Chrome
+        timeout-minutes: 5
+        env:
+          PW_CHANNEL: chrome
+        run: |
+          google-chrome --version
+          npm run test:e2e

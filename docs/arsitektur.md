@@ -1,10 +1,10 @@
 # Dapoer Ibu17 · Desain sistem terpadu
 
-**Satu rilis mencakup website pelanggan, dasbor Om Agus dan pengelolaan pesanan.** Revisi 25 Desember 2026 WIB. Dokumen ini menggantikan rancangan awal yang hanya meneruskan draf ke WhatsApp. Desain visual publik tetap mengacu pada [Figma yang disetujui](https://www.figma.com/design/nhNGEkI8siBkmHzUnLiDvr/Website-Dapoer-Ibu17?node-id=18-110).
+**Satu rilis mencakup website pelanggan, dasbor pengelola dan pengelolaan pesanan.** Rancangan ini menggantikan alur awal yang hanya meneruskan draf ke WhatsApp.
 
-[Alur dan model data](transaksi.md) · [Skema SQL contoh](model-data.sql) · [Stack, biaya, keamanan dan pemulihan](pemeliharaan.md)
+[Alur dan model data](transaksi.md) · [Skema SQL contoh](model-data.sql) · [Stack, keamanan dan pemulihan](pemeliharaan.md)
 
-> Desain UI/UX tersedia di Figma untuk [dasbor desktop](https://www.figma.com/design/nhNGEkI8siBkmHzUnLiDvr/Website-Dapoer-Ibu17?node-id=105-543), [dasbor HP](https://www.figma.com/design/nhNGEkI8siBkmHzUnLiDvr/Website-Dapoer-Ibu17?node-id=105-544) dan [alur pelanggan](https://www.figma.com/design/nhNGEkI8siBkmHzUnLiDvr/Website-Dapoer-Ibu17?node-id=131-498). [Panduan pengembangan](../README.md) menjelaskan fitur yang sudah berjalan dan cara menguji dua peran secara lokal. Dokumen ini memuat target rilis lengkap. Verifikasi akun asli, pengelolaan pembayaran, persetujuan informasi privasi dan uji penerimaan Om Agus masih diperlukan.
+> [Panduan pengembangan](../README.md) menjelaskan fitur yang sudah berjalan dan cara menguji dua peran secara lokal. Dokumen ini memuat target rilis lengkap. Verifikasi akun asli, pengelolaan pembayaran, persetujuan informasi privasi dan uji penerimaan pemilik masih diperlukan.
 
 ## 1. Keputusan arsitektur
 

@@ -6,6 +6,7 @@
 !/.github/
 !/README.md
 !/docs/
+/docs/internal/
 !/tests/
 !/web/
 # Prototipe lokal memakai aset di luar repositori. Tes ini tetap ada di workspace.
@@ -27,6 +28,18 @@
 **/*.db
 **/*.pem
 **/*.key
+**/*.p12
+**/*.pfx
+**/.npmrc
+**/.netrc
+**/.secrets/
+**/.cloudflared/
+**/id_rsa
+**/id_ed25519
+**/*.sql.gz
+**/*.sql.bak
+**/*.dump
+**/*.har
 **/coverage/
 **/playwright-report/
 **/test-results/
