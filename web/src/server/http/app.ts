@@ -10,18 +10,7 @@ import { adminApi } from './admin'
 import { adminPages, asset } from './assets'
 import type { HttpEnv } from './context'
 import { publicApi } from './public'
-
-const csp = [
-  "default-src 'self'",
-  "script-src 'self' https://challenges.cloudflare.com",
-  'frame-src https://challenges.cloudflare.com',
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "frame-ancestors 'none'",
-  "form-action 'self'",
-].join('; ')
+import { responsePolicy } from './response-policy'
 
 type SecurityFactory = (env: Bindings, url: URL) => Security | null
 export function createApp(security: SecurityFactory) {
@@ -54,25 +43,7 @@ function router(admin: boolean, security: SecurityFactory) {
   })
   app.notFound((c) => c.json({ error: 'Tidak ditemukan.' }, 404))
 
-  app.use('*', async (c, next) => {
-    const url = new URL(c.req.url)
-    await next()
-    c.header('Content-Security-Policy', csp)
-    c.header('X-Content-Type-Options', 'nosniff')
-    c.header('Referrer-Policy', admin && url.pathname === '/login' ? 'same-origin' : 'no-referrer')
-    if (admin) {
-      c.header('Cross-Origin-Resource-Policy', 'same-origin')
-      c.header('X-Robots-Tag', 'noindex, nofollow')
-    }
-    c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-    if (
-      admin ||
-      c.res.status >= 400 ||
-      (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/media/'))
-    ) {
-      c.header('Cache-Control', 'private, no-store')
-    }
-  })
+  app.use('*', responsePolicy(admin))
   app.use('*', async (c, next) => {
     const url = new URL(c.req.url)
     if (

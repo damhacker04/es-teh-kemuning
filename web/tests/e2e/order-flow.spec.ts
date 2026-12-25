@@ -234,7 +234,7 @@ test('verifikasi yang gagal dapat diulang tanpa menghapus catatan atau mengirim 
     return r.fulfill({
       contentType: 'application/javascript',
       body: `window.turnstile={
-      render(el,options){options.callback("verifikasi-uji");return "widget"}
+      render(el,options){options.callback(options.action === "order_submit" ? "verifikasi-uji" : "aksi-berbeda");return "widget"}
     }`,
     })
   })
@@ -280,7 +280,7 @@ test('simpan eksplisit, koreksi penolakan, lalu salin manual atau kirim kode tan
         : { status: 201, json: { reference, summary: { totalCups: 2, subtotalIdr: 10000 } } },
     )
   })
-  await page.goto('/pesan?rasa=original')
+  await page.goto('/pesan?rasa=original&whatsappNumber=contoh')
   await page.locator('#qty').fill('2')
   await page.locator('#add-drink').click()
   await page.locator('#date').fill('2099-05-04')
@@ -305,6 +305,7 @@ test('simpan eksplisit, koreksi penolakan, lalu salin manual atau kirim kode tan
   await expect(wa).toBeVisible()
   const link = new URL(await wa.evaluate((a: HTMLAnchorElement) => a.href))
   expect(link.origin + link.pathname).toBe('https://wa.me/' + menu.whatsappNumber)
+  expect([...link.searchParams.keys()]).toEqual(['text'])
   expect(link.searchParams.get('text')).toContain(reference)
   expect(decodeURIComponent(link.href)).not.toContain('PRIVAT')
   await page.locator('#copy').click()

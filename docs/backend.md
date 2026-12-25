@@ -18,6 +18,9 @@ Browser pelanggan dan pemilik memakai host terpisah. Worker memeriksa origin, au
 | Admin | `/api/media`, `/api/media/:id` | Perpustakaan foto privat |
 | Admin | `/api/orders`, `/api/orders/catalog`, `/api/orders/:id`, `/confirm`, `/transitions` | Daftar, katalog untuk pesanan manual dan pemenuhan. Dua jalur terakhir mengikuti ID pesanan |
 | Admin | `/api/orders/:id/payments`, `/api/reports/*` | Riwayat penerimaan, pengembalian, koreksi dan rekonsiliasi |
+| Admin | `/api/expenses`, `/api/expenses/:id/void` | Pencatatan, daftar dan pembatalan pengeluaran operasional |
+
+[Kebijakan respons HTTP](../web/src/server/http/response-policy.ts) berlaku untuk halaman, aset, API, pengalihan dan galat. Seluruh respons admin, respons API selain foto publik serta galat memakai `private, no-store`. Hanya halaman pemesanan pelanggan yang berhasil dimuat mengizinkan skrip dan bingkai verifikasi eksternal. Lihat [bukti pengujian](pengujian-keamanan.md).
 
 Dasbor memprioritaskan pesanan aktif yang harus disiapkan hari ini atau sudah lewat tanggalnya. `depositPending` dan `settlementDue` dapat mencakup pesanan yang sama. Yang kedua dihitung dari tanggal kebutuhan dikurangi masa pelunasan acara pada revisi yang disepakati. Kas bersih hari ini mencakup pengembalian dan koreksi bertanda. Daftar lengkap tersedia melalui API pesanan berpaginasi.
 
@@ -25,7 +28,7 @@ Dasbor memprioritaskan pesanan aktif yang harus disiapkan hari ini atau sudah le
 
 [Panduan akun dan MFA](operasi-pemilik.md) menjelaskan konfigurasi Access dan cara mencabut akses. Di lokal saja, buka `/login`. Formulir mengirim POST ke `/api/auth/login` dari origin admin. Worker membuat cookie HttpOnly, SameSite Strict, khusus host dengan masa satu jam. Tujuan setelah masuk terbatas pada halaman dasbor yang dikenal. Pada deployment, login ditangani Cloudflare Access dan Worker memeriksa JWT dari header `Cf-Access-Jwt-Assertion`. Server tidak menerima kata sandi atau peran dari browser.
 
-Hanya peran `owner` yang tersedia. [Daftar izin](../web/src/modules/identity/domain/permissions.ts) menentukan operasi sesi, ringkasan dasbor, baca dan tulis toko, pesanan, pembayaran serta baca laporan. [Pemetaan metode dan jalur](../web/src/server/http/authorize.ts) menolak jalur API admin yang belum terdaftar. Saat menambah endpoint, tambahkan aturan izin dan tesnya.
+Hanya peran `owner` yang tersedia. [Daftar izin](../web/src/modules/identity/domain/permissions.ts) menentukan operasi sesi, ringkasan dasbor, baca dan tulis toko, pesanan, pembayaran dan pengeluaran serta baca laporan. [Pemetaan metode dan jalur](../web/src/server/http/authorize.ts) menolak jalur API admin yang belum terdaftar. Saat menambah endpoint, perbarui juga [kontrak izin](../web/tests/integration/route-permissions.test.ts).
 
 1. Buka host admin. Di produksi lindungi semua jalurnya dengan Cloudflare Access dan MFA. Cocokkan penerbit, audiens dan subjek token dengan akun pemilik yang masih aktif di D1. Jangan menerima ID pelaku dari isi permintaan.
 2. Sediakan `CSRF_SECRET` per lingkungan dari setidaknya 32 byte acak yang dikodekan sebagai teks. Gunakan pengelola secret Worker. Lingkungan lokal membuat kunci sementara ketika proses dimulai.
@@ -68,6 +71,7 @@ Jalankan dari `web/`. `npm run db:local` menjalankan migrasi bernomor yang belum
 | 0009 | Batas pencabutan sesi, daftar sesi yang diakhiri dan riwayat perubahan akses |
 | 0010 | Jeda harga per produk dan penolakan varian berharga yang sedang disembunyikan saat menyimpan pesanan |
 | 0011 | Asal pesanan manual, jam permintaan dan jam kesepakatan dalam WIB. Data lama tetap dapat dibaca. |
+| 0012 | Pengeluaran operasional, pembatalan dan riwayat perubahan untuk laporan kas. |
 
 Sebelum menerapkan ke lingkungan yang sudah berisi transaksi, siapkan cadangan dan uji pemulihannya. Periksa referensi merchant yang hanya berbeda kapitalisasi atau spasi. Jika kueri berikut menghasilkan baris, selesaikan rekonsiliasi terlebih dahulu. Jangan menghapus catatan transaksi untuk melewati indeks unik.
 

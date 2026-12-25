@@ -1,8 +1,11 @@
+import { challengeOrigin, orderAction } from '../../shared/turnstile'
+
 type Widget = {
   render: (
     target: HTMLElement,
     config: {
       sitekey: string
+      action: typeof orderAction
       size: 'flexible'
       callback: (token: string) => void
       'expired-callback': () => void
@@ -50,6 +53,7 @@ export function verification(
         else
           widgetId = widget.render(slot, {
             sitekey: key,
+            action: orderAction,
             size: 'flexible',
             callback: (token) => {
               notice.textContent = ''
@@ -67,7 +71,7 @@ export function verification(
     script?.remove()
     const current = document.createElement('script')
     script = current
-    current.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    current.src = challengeOrigin + '/turnstile/v0/api.js?render=explicit'
     const timeout = window.setTimeout(() => {
       if (current === script) failed()
     }, 15000)
