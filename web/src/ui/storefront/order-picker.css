@@ -74,6 +74,17 @@
   rotate: 7deg;
   filter: drop-shadow(8px 18px 12px #572d3515);
 }
+#selected-picture .order-cup:has(img[srcset]) {
+  aspect-ratio: 4/5;
+  width: 59%;
+  max-width: 360px;
+  rotate: none;
+  translate: 0 -6%;
+  filter: none;
+}
+#selected-picture .order-cup:has(img[srcset]) :is(b, .lemon) {
+  display: none;
+}
 #selected-picture [data-exiting] {
   pointer-events: none;
 }

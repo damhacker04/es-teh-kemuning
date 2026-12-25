@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { createGarnishes } from './cup-garnish'
-import { makeDrink, makeLabel } from './cup-glass'
+import { makeGlass, makeLabel } from './cup-glass'
+import { drinkUniforms, teaLayers } from './cup-material'
+import { makeIce } from './cup-ice'
 
 export interface CupFrame {
   slug: string
@@ -13,6 +15,10 @@ export interface CupFrame {
   y: number
   z: number
   lift: number
+  wave: number
+  drift: number
+  orbit: number
+  reveal: number
 }
 
 export interface CupRenderer {
@@ -29,7 +35,8 @@ function release(scene: THREE.Scene) {
     if (object instanceof THREE.InstancedMesh) resources.add(object)
     resources.add(object.geometry)
     resources.add(object.material)
-    if (object.material.map) resources.add(object.material.map)
+    for (const prop of Object.values(object.material))
+      if (prop instanceof THREE.Texture) resources.add(prop)
   })
   for (const resource of resources) resource.dispose()
   scene.clear()
@@ -44,12 +51,14 @@ export async function model(canvas: HTMLCanvasElement): Promise<CupRenderer> {
   if (!context || context.isContextLost()) throw new Error('WebGL 2 tidak tersedia.')
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
   const scene = new THREE.Scene()
+  const uniforms = drinkUniforms()
   let disposed = false
 
   function dispose() {
     if (disposed) return
     disposed = true
     release(scene)
+    uniforms.grain.value.dispose()
     renderer.dispose()
   }
 
@@ -58,19 +67,25 @@ export async function model(canvas: HTMLCanvasElement): Promise<CupRenderer> {
       throw new Error('Perangkat tidak dapat menggambar gelas.')
     }
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.22
+    renderer.toneMappingExposure = 1
     const camera = new THREE.OrthographicCamera(-3, 3, 2.5, -2.5, 0.1, 30)
-    camera.position.set(0, 1.6, 8)
-    camera.lookAt(0, 0, 0)
-    const sun = new THREE.DirectionalLight(0xfff1d4, 4)
+    camera.position.set(0, 1.29, 8)
+    camera.lookAt(0, 0.17, 0)
+    const sun = new THREE.DirectionalLight(0xfff1d4, 2.4)
     sun.position.set(-3, 5, 6)
-    const edge = new THREE.DirectionalLight(0xf0e6ff, 3)
+    const edge = new THREE.DirectionalLight(0xf0e6ff, 2.3)
     edge.position.set(4, 2, -2)
     const cup = new THREE.Group()
-    scene.add(new THREE.HemisphereLight(0xfff8ed, 0x806272, 3), sun, edge, cup)
-    const tea = makeDrink(cup)
+    scene.add(new THREE.HemisphereLight(0xfff8ed, 0x806272, 1.55), sun, edge, cup)
+    const liquid = new THREE.Group()
+    cup.add(liquid)
+    teaLayers(liquid, uniforms)
+    makeIce(liquid, uniforms)
+    makeGlass(cup, uniforms)
     const print = makeLabel(cup)
-    const garnish = createGarnishes(cup)
+    const garnish = createGarnishes(scene, cup)
+    const vertical = new THREE.Vector3()
+    const inverse = new THREE.Quaternion()
     const from = new THREE.Color()
     const to = new THREE.Color()
     let startColor = ''
@@ -87,7 +102,7 @@ export async function model(canvas: HTMLCanvasElement): Promise<CupRenderer> {
       if (disposed || width <= 0 || height <= 0) return
       const w = Math.min(width, 860) // Lebar maksimum #model di hero.css
       const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1_200_000 / (w * height)))
-      camera.top = Math.max(2.82, (1.99 * height) / w)
+      camera.top = Math.max(2.63, (2.08 * height) / w)
       camera.bottom = -camera.top
       camera.right = (camera.top * w) / height
       camera.left = -camera.right
@@ -109,12 +124,19 @@ export async function model(canvas: HTMLCanvasElement): Promise<CupRenderer> {
         from.set(startColor)
         to.set(endColor)
       }
-      tea.lerpColors(from, to, frame.mix)
+      uniforms.brew.value.lerpColors(from, to, frame.mix).convertLinearToSRGB()
       print(frame.name, frame.shop)
-      garnish(frame.slug)
+      garnish(frame.slug, frame.reveal, frame.lift, frame.orbit)
       // Putar model pada sumbu lokal gelas, lalu beri kemiringan seluruh gelas.
       cup.rotation.set(frame.x, frame.y, frame.z, 'ZXY')
       cup.position.y = frame.lift
+      // Konversi arah gravitasi dunia ke koordinat cairan agar permukaan
+      // tetap mendatar ketika gelas miring. Tambahkan gelombang inersia.
+      liquid.rotation.y = frame.drift
+      inverse.copy(cup.quaternion).multiply(liquid.quaternion).invert()
+      vertical.set(-frame.wave, 1, 0).applyQuaternion(inverse)
+      uniforms.slope.value.set(-vertical.x / vertical.y, -vertical.z / vertical.y)
+      uniforms.ripple.value = frame.wave * 0.4
       renderer.render(scene, camera)
       if (canvas.hidden) canvas.hidden = false
     }

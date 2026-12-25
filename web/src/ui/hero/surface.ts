@@ -2,7 +2,12 @@ import type { CupFrame, CupRenderer } from './model'
 
 // Seluruh sumber daya GPU tinggal di sini. Foto, pemilih rasa dan tautan
 // pesanan tetap tersedia jika modul, shader atau konteks WebGL gagal.
-export function cupSurface(canvas: HTMLCanvasElement, art: HTMLElement, ready: () => void) {
+export function cupSurface(
+  canvas: HTMLCanvasElement,
+  art: HTMLElement,
+  ready: () => void,
+  unavailable: () => void,
+) {
   let renderer: CupRenderer | undefined
   let pending = false
   let supported = !!window.WebGL2RenderingContext
@@ -18,6 +23,7 @@ export function cupSurface(canvas: HTMLCanvasElement, art: HTMLElement, ready: (
   function fallback() {
     supported = false
     release()
+    unavailable()
   }
   function resize() {
     try {

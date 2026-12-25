@@ -5,16 +5,16 @@ interface Palette {
   background: string
   tea: string
 }
-const original = { background: '#f5e8ee', tea: '#a9631f' }
+const original = { background: '#f5e8ee', tea: '#ac4718' }
 const palette: Record<string, Palette> = {
   original,
-  hijau: { background: '#eee4f1', tea: '#6f853e' },
-  'original-kampul': { background: '#f4e8e0', tea: '#be792b' },
-  'hijau-kampul': { background: '#eee6ec', tea: '#7b8c41' },
-  leci: { background: '#f5e5eb', tea: '#b96a39' },
-  apel: { background: '#f1e6e0', tea: '#b67d2d' },
-  jasmine: { background: '#f3eaf0', tea: '#c39244' },
-  blackcurrant: { background: '#eae1ef', tea: '#784136' },
+  hijau: { background: '#eee4f1', tea: '#383817' },
+  'original-kampul': { background: '#f4e8e0', tea: '#c34f1b' },
+  'hijau-kampul': { background: '#eee6ec', tea: '#42471e' },
+  leci: { background: '#f5e5eb', tea: '#b34725' },
+  apel: { background: '#f1e6e0', tea: '#b74c19' },
+  jasmine: { background: '#f3eaf0', tea: '#bc571d' },
+  blackcurrant: { background: '#eae1ef', tea: '#97351f' },
 }
 export const colors = (slug: string) => (Object.hasOwn(palette, slug) ? palette[slug]! : original)
 

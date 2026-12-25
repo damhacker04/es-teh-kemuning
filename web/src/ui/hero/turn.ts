@@ -25,8 +25,13 @@ export function turnAt(elapsed: number, direction: number) {
     background: turn,
     mix: smoother((phase - 0.08) / 0.84),
     spin: direction * 2 * Math.PI * turn,
-    lean: direction * 0.1 * arc,
+    lean: direction * 0.065 * arc,
     lift: 0.1 * arc,
+    // Es mengikuti percepatan putaran dengan sedikit jeda. Gelombang
+    // mereda sebelum gelas mendarat dan komposisi baru tampil utuh.
+    drift: -direction * 0.32 * Math.sin(phase * 2 * Math.PI) * arc,
+    wave: direction * 0.043 * Math.sin(phase * 4 * Math.PI) * arc,
+    reveal: swapped ? smooth((phase - 0.5) / 0.4) : 1 - smooth((phase - 0.12) / 0.36),
     opacity: swapped ? fade : 1 - fade,
     offset: swapped ? 12 * (1 - fade) : -12 * fade,
   }
@@ -34,6 +39,18 @@ export function turnAt(elapsed: number, direction: number) {
 
 export function directionTo(from: number, to: number, count: number) {
   return (to - from + count) % count <= count / 2 ? 1 : -1
+}
+
+// Bahan pendamping mengikuti meja putar, tetap tegak dan berganti ketika
+// tersembunyi di belakang gelas. Sudut depan menghadap ke kamera.
+export function fruitPose(orbit: number) {
+  const front = Math.atan2(0.94, 1.13)
+  const angle = orbit + front * (0.5 + 0.5 * Math.cos(orbit))
+  return {
+    x: 1.47 * Math.sin(angle),
+    z: 1.47 * Math.cos(angle),
+    yaw: angle - front * Math.max(0, Math.cos(angle - front)) ** 6,
+  }
 }
 
 // Titik putar berada di bawah layar. Ubah koordinat piksel ke viewBox SVG
@@ -52,9 +69,13 @@ export function pose(
 ) {
   const t = moving ? seconds : 0
   return {
-    x: Math.sin(t * 0.48) * 0.025,
+    x: Math.sin(t * 0.48) * 0.012,
     y: Math.sin(t * 0.5) * 0.12 + (moving ? pointer : 0) + (turn?.spin ?? 0),
-    z: -0.13 + Math.sin(t * 0.7) * 0.035 + (turn?.lean ?? 0),
-    lift: Math.sin(t * 1.1) * 0.055 + (turn?.lift ?? 0),
+    z: Math.sin(t * 0.7) * 0.009 + (turn?.lean ?? 0),
+    lift: (1 - Math.cos(t * 1.1)) * 0.008 + (turn?.lift ?? 0),
+    drift: turn?.drift ?? 0,
+    orbit: turn?.spin ?? 0,
+    wave: Math.sin(t * 1.65) * 0.006 + (turn?.wave ?? 0),
+    reveal: turn?.reveal ?? 1,
   }
 }

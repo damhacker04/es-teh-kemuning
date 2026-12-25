@@ -1,5 +1,5 @@
 import { element } from '../shared/display'
-import { illustration, photoURL } from '../storefront/catalog'
+import { setDrinkIllustration, photoURL } from '../storefront/catalog'
 import { colors, scenery } from './scenery'
 import { cupSurface } from './surface'
 import { pose, turnAt } from './turn'
@@ -15,11 +15,13 @@ export function createStage(shop: string, art: HTMLElement, saveData: boolean) {
   const note = element('art-note')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const garden = scenery(art)
-  const surface = cupSurface(element<HTMLCanvasElement>('model'), art, paint)
+  const canvas = element<HTMLCanvasElement>('model')
+  const surface = cupSurface(canvas, art, paint, showIllustration)
   let shown = false
   let paused = false
   let leaving = false
   let flavor: Flavor | undefined
+  let illustrationSlug: string | undefined
   let turn: Turn | undefined
   let request = 0
   let last = 0
@@ -30,6 +32,14 @@ export function createStage(shop: string, art: HTMLElement, saveData: boolean) {
   let attempt = 0
   const visible = () => shown && !document.hidden && !leaving
   const moving = () => visible() && !paused && !reduce.matches
+
+  // Jangan unduh gambar setiap rasa jika model 3D sudah siap. Saat GPU
+  // terputus, ambil ilustrasi yang sesuai dengan pilihan terakhir.
+  function showIllustration() {
+    if (!flavor || illustrationSlug === flavor.slug) return
+    illustrationSlug = flavor.slug
+    setDrinkIllustration(tea, flavor.slug)
+  }
 
   function settle() {
     turn = undefined
@@ -91,7 +101,10 @@ export function createStage(shop: string, art: HTMLElement, saveData: boolean) {
       settle()
       for (const effect of photo.getAnimations?.() ?? []) effect.cancel()
     }
-    if (reduce.matches) surface.release()
+    if (reduce.matches) {
+      surface.release()
+      showIllustration()
+    }
     paint()
   }
 
@@ -103,7 +116,7 @@ export function createStage(shop: string, art: HTMLElement, saveData: boolean) {
     if (animate) turn = { from, start: performance.now(), direction }
     garden.change(next.slug, animate)
     art.dataset.flavor = next.slug
-    tea.src = illustration(next.slug)
+    if (canvas.hidden || next.photoId) showIllustration()
     const id = ++attempt
     for (const effect of photo.getAnimations?.() ?? []) effect.cancel()
     photo.hidden = true

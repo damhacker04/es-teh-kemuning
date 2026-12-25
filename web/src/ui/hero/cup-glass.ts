@@ -1,137 +1,141 @@
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { optical, wallVertex, type DrinkUniforms } from './cup-material'
 
-const radiusAt = (y: number) => 0.89 + ((y + 1.92) / 3.84) * 0.37
+const radiusAt = (y: number) => 1.115 + 0.093 * y
 
-function iceCubes(cup: THREE.Group) {
-  const ice = new RoundedBoxGeometry(0.61, 0.56, 0.48, 2, 0.07)
-  const frost = new THREE.MeshPhysicalMaterial({
-    color: 0xe8e5db,
+function shellProfile() {
+  const points: THREE.Vector2[] = []
+  const point = (y: number, extra = 0) => points.push(new THREE.Vector2(radiusAt(y) + extra, y))
+  point(-1.925, -0.036)
+  point(-1.92, -0.013)
+  point(-1.9)
+  point(-1.86, 0.008)
+  point(-1.825)
+  point(-1.79, -0.004)
+  point(-1.755)
+  for (const y of [1.12, 1.19, 1.56, 1.63]) {
+    point(y - 0.025)
+    point(y - 0.016, 0.002)
+    point(y, 0.009)
+    point(y + 0.014, 0.006)
+    point(y + 0.024)
+  }
+  point(1.86)
+  point(1.9, 0.015)
+  point(1.92, 0.034)
+  return new THREE.LatheGeometry(points, 112)
+}
+
+export function makeGlass(cup: THREE.Group, uniforms: DrinkUniforms) {
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: wallVertex,
     transparent: true,
-    opacity: 0.79,
-    roughness: 0.21,
-    clearcoat: 1,
+    depthWrite: false,
+    fragmentShader:
+      optical +
+      `
+      // Titik embun melekat pada sisi gelas dan ikut berputar.
+      vec2 beads(vec2 coord,float density) {
+        vec2 tile=floor(coord);
+        vec4 rnd=texture2D(grain,(tile+.5)/128.);
+        vec2 pos=fract(coord)-.5-(rnd.xy-.5)*.64;
+        pos.y*=.86;
+        float r=.04+.14*rnd.b*rnd.b;
+        float d=length(pos)/r;
+        float mask=step(rnd.a,density)*(1.-smoothstep(.81,1.12,d));
+        vec2 dir=pos/r;
+        float light=band(length(dir-vec2(-.35,.36)),0.,.22);
+        light+=.49*band(length(dir-vec2(.15,-.57)),.0,.31);
+        return vec2(mask,mask*light);
+      }
+      void main(){
+        vec3 N=normalize(n);
+        vec2 coord=vec2(st.x*7.,p.y);
+        float micro=noiseAt(coord*179.);
+        float stripe=noiseAt(coord*vec2(35.,2.));
+        float wrinkle=noiseAt(coord*vec2(8.,38.));
+        float fog=noiseAt(coord*3.)+.33*wrinkle;
+        vec2 fine=beads(coord*17.,.25);
+        vec2 drops=beads(coord*6.5,.32);
+        float x=N.x+.006*stripe+.002*wrinkle;
+        float edge=1.-max(0.,N.z);
+        float y=N.y+.025*stripe+.012*wrinkle;
+        float fresnel=pow(edge,3.);
+        float softbox=band(x,-.64,.098)*(.56+.23*sin(1.3*p.y));
+        softbox+=band(x,-.72,.018)*.25+band(x,.77,.042)*.25;
+        softbox+=band(x,.68,.015)*.055+band(x,.08,.27)*.04;
+        float shadow=band(x,-.80,.05)+band(x,.88,.033)+.47*band(x,-.43,.11);
+        float seam=band(p.y,1.12,.025)+band(p.y,1.58,.034);
+        float base=1.-smoothstep(-1.86,-1.78,p.y);
+        float ridge=abs(y+.10);
+        float specular=band(y,.062,.039)*.22+band(y,-.295,.05)*.08;
+        float bead=drops.x+.49*fine.x;
+        float sun=drops.y+.77*fine.y;
+        float reflection=.405*softbox+.016+fog*.019+.040*micro+.018*stripe+.012*wrinkle;
+        reflection+=specular+fresnel*.57+sun*.94;
+        reflection+=base*.28+.035*seam;
+        float dark=.19*shadow+seam*.19+ridge*.40+.46*base+.32*bead;
+        float opacity=min(.96,reflection+dark);
+        vec3 tint=vec3(.97,.95,.89)*reflection+vec3(.077,.040,.02)*dark;
+        gl_FragColor=vec4(tint/max(.01,opacity),opacity);
+      }
+    `,
   })
-  const surface = new THREE.InstancedMesh(ice, frost, 4)
-  const piece = new THREE.Object3D()
-  const positions = [
-    [-0.56, 1.65, 0.19],
-    [0.21, 1.7, 0.5],
-    [0.57, 1.56, -0.27],
-    [-0.14, 1.67, -0.48],
-  ] as const
-  positions.forEach(([x, y, z], i) => {
-    piece.position.set(x, y, z)
-    piece.rotation.set(i * 0.35, 0.3 + i * 0.65, i * 0.6)
-    piece.updateMatrix()
-    surface.setMatrixAt(i, piece.matrix)
+  const wall = new THREE.Mesh(shellProfile(), material)
+  wall.renderOrder = 5
+  cup.add(wall)
+  // Bibir dan alas gelas memantulkan cahaya studio.
+  const edge = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: wallVertex,
+    transparent: true,
+    depthWrite: false,
+    fragmentShader:
+      optical +
+      `
+      void main(){
+        vec3 N=normalize(n);
+        vec3 r=reflect(vec3(0.,0.,-1.),N);
+        float a=noiseAt(st*vec2(280.,3.));
+        float stripe=.5+.5*sin(11.*N.y+.09*a);
+        vec3 c=mix(brew*.39,vec3(.86,.82,.76),.29+.48*stripe);
+        c+=.52*lightBox(r)+.33*band(N.y,.33,.1)+.1*a;
+        gl_FragColor=vec4(c,.86);
+      }
+    `,
   })
-  cup.add(surface)
-  // Dua es tepat di balik dinding gelas. Batasi sudutnya ke profil tirus
-  // agar tidak menonjol keluar saat dilihat dari samping.
-  for (const direction of [-1, 1]) {
-    const side = ice.clone()
-    side.rotateZ(direction * 0.32)
-    side.translate(0, direction === -1 ? 0.97 : 0.69, 0.95)
-    const points = side.getAttribute('position')
-    for (let i = 0; i < points.count; i++) {
-      const r = radiusAt(points.getY(i)) - 0.012
-      const limit = Math.sqrt(r * r - points.getX(i) ** 2)
-      if (points.getZ(i) > limit) points.setZ(i, limit)
-    }
-    side.rotateY(direction * 0.48)
-    cup.add(new THREE.Mesh(side, frost))
+  for (const [y, radius, width] of [
+    [1.93, 1.327, 0.037],
+    [-1.898, 0.918, 0.026],
+  ] as const) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, width, 16, 112), edge)
+    ring.position.y = y
+    ring.rotation.x = Math.PI / 2
+    ring.renderOrder = 6
+    cup.add(ring)
   }
-}
-
-function droplets() {
-  const drops = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(1, 8, 6),
-    new THREE.MeshStandardMaterial({
-      color: 0xfff9ed,
-      transparent: true,
-      opacity: 0.3,
-      roughness: 0.05,
-      depthWrite: false,
-    }),
-    44,
-  )
-  const point = new THREE.Object3D()
-  for (let i = 0; i < drops.count; i++) {
-    const y = -1.62 + (((i * 37) % 100) / 100) * 3.12
-    const angle = i * 2.39996
-    const size = 0.019 + (i % 3) * 0.007
-    const radius = radiusAt(y)
-    point.position.set(Math.sin(angle) * radius, y, Math.cos(angle) * radius)
-    point.scale.set(size, size * 1.45, size)
-    point.updateMatrix()
-    drops.setMatrixAt(i, point.matrix)
-  }
-  drops.renderOrder = 2
-  return drops
-}
-
-export function makeDrink(cup: THREE.Group) {
-  const tea = new THREE.MeshPhysicalMaterial({
-    roughness: 0.18,
-    clearcoat: 1,
-    clearcoatRoughness: 0.1,
-  })
-  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(1.158, 0.876, 3.42, 64), tea)
-  liquid.position.y = -0.09
-  const glass = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.26, 0.89, 3.84, 64, 1, true),
-    new THREE.MeshStandardMaterial({
-      color: 0xfff7e5,
-      transparent: true,
-      opacity: 0.16,
-      roughness: 0.09,
-      metalness: 0.08,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  )
-  glass.renderOrder = 1
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(1.26, 0.03, 10, 80),
-    new THREE.MeshStandardMaterial({
-      color: 0xf8ead2,
-      roughness: 0.15,
-      transparent: true,
-      opacity: 0.75,
-    }),
-  )
-  rim.position.y = 1.92
-  rim.rotation.x = Math.PI / 2
-  const base = new THREE.Mesh(
-    new THREE.TorusGeometry(0.89, 0.026, 8, 64),
-    new THREE.MeshStandardMaterial({ color: 0xd8b68d, roughness: 0.2 }),
-  )
-  base.position.y = -1.92
-  base.rotation.x = Math.PI / 2
-  cup.add(liquid, glass, rim, base, droplets())
-  iceCubes(cup)
-  return tea.color
 }
 
 export function makeLabel(cup: THREE.Group) {
   const image = document.createElement('canvas')
-  image.width = image.height = 512
-  const context = image.getContext('2d')
-  if (!context) throw new Error('Label gelas tidak tersedia.')
+  image.width = 512
+  image.height = 768
+  const ctx = image.getContext('2d')
+  if (!ctx) throw new Error('Label gelas tidak tersedia.')
   const texture = new THREE.CanvasTexture(image)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 4
   const band = new THREE.Mesh(
     new THREE.CylinderGeometry(
-      radiusAt(0.32) + 0.008,
-      radiusAt(-1.4) + 0.008,
-      1.72,
-      64,
+      radiusAt(0.835) + 0.005,
+      radiusAt(-1.54) + 0.005,
+      2.375,
+      72,
       1,
       true,
-      -0.86,
-      1.72,
+      -0.745,
+      1.49,
     ),
     new THREE.MeshBasicMaterial({
       map: texture,
@@ -140,28 +144,34 @@ export function makeLabel(cup: THREE.Group) {
       toneMapped: false,
     }),
   )
-  band.position.y = -0.54
-  band.renderOrder = 3
+  band.position.y = -0.3525
+  band.renderOrder = 4
   cup.add(band)
-  // Satu tekstur digunakan kembali untuk seluruh katalog.
   let previousName = ''
   let previousShop = ''
   return (name: string, shop: string) => {
     if (name === previousName && shop === previousShop) return
     previousName = name
     previousShop = shop
-    context.clearRect(0, 0, image.width, image.height)
-    context.fillStyle = '#fff8ee'
-    context.textAlign = 'center'
-    context.shadowColor = 'rgba(81,33,19,0.72)'
-    context.shadowBlur = 4
-    context.shadowOffsetY = 2
-    context.font = '900 105px Fraunces, Georgia, serif'
-    context.fillText('es teh', 256, 202, 460)
-    context.font = '700 32px Inter, Arial, sans-serif'
-    context.fillText(shop.toLocaleUpperCase('id'), 256, 293, 452)
-    context.font = '600 38px Inter, Arial, sans-serif'
-    context.fillText(name.replace(/^Es Teh /i, ''), 256, 367, 460)
+    ctx.clearRect(0, 0, 512, 768)
+    // Daun hijau dan huruf serif mengikuti cetakan pada kemasan menu.
+    ctx.fillStyle = '#337239'
+    const leaf = new Path2D(
+      'M100 154 C149 74 231 29 312 97 C270 89 205 138 162 149 C148 142 125 141 100 154 Z M107 167 C218 174 246 74 386 109 C388 192 330 254 240 253 Q156 248 118 196 C160 195 182 178 210 154 C174 165 137 178 107 167 Z',
+    )
+    ctx.fill(leaf)
+    ctx.fillStyle = '#fff9ed'
+    ctx.textAlign = 'center'
+    ctx.font = 'normal 106px Georgia, "Times New Roman", serif'
+    ctx.fillText('Es Teh', 256, 368, 423)
+    ctx.font = 'normal 78px Georgia, "Times New Roman", serif'
+    ctx.fillText('Kemuning', 256, 442, 430)
+    ctx.font = '600 23px Inter,Arial,sans-serif'
+    ctx.letterSpacing = '2px'
+    ctx.fillText(shop.toLocaleUpperCase('id'), 256, 643, 373)
+    ctx.letterSpacing = '0px'
+    ctx.font = '500 22px Inter,Arial,sans-serif'
+    ctx.fillText(name.replace(/^Es Teh /i, ''), 256, 675, 353)
     texture.needsUpdate = true
   }
 }

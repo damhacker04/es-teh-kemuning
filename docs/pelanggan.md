@@ -17,7 +17,7 @@ Gunakan data fiktif selama pengujian. [Jalankan aplikasi lokal](../README.md#men
 
 Tekan **Jeda animasi** di dekat gelas untuk menghentikan putaran dan gerakan dekorasi di Beranda. Panah dan geser tetap berfungsi. Pilih **Lanjutkan animasi** untuk mengaktifkannya kembali. Preferensi **Kurangi gerakan** pada perangkat berlaku juga di formulir dan Ketentuan. Saat aktif, tombol jeda disembunyikan.
 
-Jika Om Agus menerbitkan foto produk, Beranda dan formulir mengutamakan foto itu. Gelas 3D di Beranda adalah ilustrasi kemasan. [Panduan animasi dan 3D](animasi.md) menjelaskan pemuatan, pengujian dan penambahan rasa.
+Jika Om Agus menerbitkan foto produk, Beranda dan formulir mengutamakan foto itu. Gelas 3D di Beranda adalah ilustrasi kemasan Es Teh Kemuning. Formulir, keranjang dan mode kurangi gerakan memakai gambar diam dari model tiap rasa. [Panduan animasi dan 3D](animasi.md) menjelaskan pemuatan, pengujian dan penambahan rasa.
 
 ## Jika proses terhenti
 

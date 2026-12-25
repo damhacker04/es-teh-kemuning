@@ -77,8 +77,29 @@ export function groupFlavors(variants: Variant[]) {
   return groups
 }
 
-export function illustration(slug: string) {
-  return slug.startsWith('hijau') ? '/brand/hijau.svg' : '/brand/original.svg'
+const renderedFlavors = new Set([
+  'original',
+  'hijau',
+  'original-kampul',
+  'hijau-kampul',
+  'leci',
+  'apel',
+  'jasmine',
+  'blackcurrant',
+])
+
+// Hanya minta ilustrasi untuk rasa aktif. Jika WebP gagal, peramban
+// kembali ke SVG di src dan CSS menampilkan kembali label kemasan.
+export function setDrinkIllustration(image: HTMLImageElement, slug: string) {
+  image.onerror = null
+  if (renderedFlavors.has(slug) && 'srcset' in image) {
+    image.onerror = () => {
+      image.onerror = null
+      image.removeAttribute('srcset')
+    }
+    image.srcset = '/brand/tea-' + slug + '.webp'
+  } else image.removeAttribute('srcset')
+  image.src = slug.startsWith('hijau') ? '/brand/hijau.svg' : '/brand/original.svg'
 }
 
 export function sizeName(variant: Variant) {
