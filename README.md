@@ -1,8 +1,12 @@
 # Dapoer Ibu17 · Es Teh Kemuning
 
-Aplikasi untuk pelanggan dan Om Agus berada di [web/](web/). Satu Worker melayani dua alamat, satu API dengan rute terpisah per peran, dan satu database D1. Kode di repositori ini adalah fondasi pengembangan ketiga bagian dalam satu rilis.
+[![Pemeriksaan aplikasi](https://github.com/damhacker04/es-teh-kemuning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damhacker04/es-teh-kemuning/actions/workflows/ci.yml)
 
-[Arsitektur dan Figma](docs/arsitektur.md) · [Aturan transaksi](docs/transaksi.md) · [Operasi dan biaya](docs/pemeliharaan.md) · [Migrasi D1](web/migrations/)
+Pelanggan menyusun pesanan, menyimpan permintaan dan menerima kode untuk konfirmasi lewat WhatsApp. Pengelola mencari kode yang sama di dasbor. Aplikasi masih dalam pengembangan dan bisa dicoba dengan data lokal.
+
+[Kode aplikasi](web/) · [Arsitektur](docs/arsitektur.md) · [Aturan transaksi](docs/transaksi.md) · [Operasi](docs/pemeliharaan.md) · [Keamanan](.github/SECURITY.md)
+
+Satu Cloudflare Worker melayani dua host dengan rute terpisah per peran. Astro dan TypeScript menangani antarmuka. Hono dan Zod memvalidasi permintaan, lalu D1 mencatat pesanan beserta riwayatnya. Lihat [migrasi database](web/migrations/) untuk skema lengkap.
 
 ## Menjalankan aplikasi di komputer sendiri
 
@@ -59,7 +63,7 @@ Jalankan dari `web/`. Kosongkan port 8787 untuk Playwright. Tes peramban menyala
 
 ```shell
 npm audit --audit-level=high
-node --test ../tests/model-data.test.mjs
+node --test ../tests/model-data.test.mjs ../tests/public-files.test.mjs
 npm run verify
 npx playwright install chromium
 npm run test:e2e
@@ -69,7 +73,9 @@ Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:
 
 - `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
 - `npm run format` merapikan kode. `npm run lighthouse` memeriksa Beranda saat server lokal aktif.
-- [GitHub Actions](.github/workflows/ci.yml) menjalankan pemeriksaan pada pull request dan push ke main. Workflow hanya memiliki izin membaca isi repositori.
+- [GitHub Actions](.github/workflows/ci.yml) menjalankan pemeriksaan pada pull request dan push ke `main`. Workflow hanya memiliki izin membaca isi repositori. CI memakai Chrome pada runner Linux.
+
+Kerjakan perubahan pada cabang terpisah, perbarui cabang terhadap `main` dan buka pull request. Selesaikan percakapan review dan tunggu pemeriksaan `verify` lulus sebelum memilih squash atau rebase. Jangan sertakan data asli dalam contoh, log, tangkapan layar, maupun laporan masalah.
 
 ## Batas lingkungan dan persiapan rilis
 
@@ -80,3 +86,7 @@ Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:
 5. Sebelum mengaktifkan penulisan admin, tambahkan pemeriksaan asal permintaan, perlindungan CSRF, validasi versi dan jejak audit. Uji akun yang dicabut, permintaan berulang, pemulihan cadangan, kontak usaha, ketentuan dan informasi privasi bersama Om Agus.
 
 Arsip desain, prototipe lama, keluaran build, database lokal dan konfigurasi privat dikecualikan dari Git. Aplikasi dapat dibangun tanpa direktori prototipe.
+
+## Penggunaan materi
+
+Repositori ini dipublikasikan sebagai portofolio. Pemilik proyek belum menetapkan lisensi terbuka untuk kode aplikasi, merek, logo atau materi desain. Untuk penggunaan ulang, hubungi pemegang hak terkait. Lisensi font dan ikon pihak ketiga tercantum di [kredit aset](web/public/brand/CREDITS.txt).

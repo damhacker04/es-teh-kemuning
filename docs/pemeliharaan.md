@@ -1,8 +1,8 @@
-# Dapoer Ibu17 · Stack, biaya, keamanan dan operasi
+# Dapoer Ibu17 · Teknologi, keamanan dan operasi
 
-Harga diperiksa 25 Desember 2026 WIB. [Arsitektur](arsitektur.md) · [Alur dan model transaksi](transaksi.md)
+[Arsitektur](arsitektur.md) · [Alur dan model transaksi](transaksi.md)
 
-**Anggaran awal yang disarankan Rp26.400 per tahun** untuk satu domain `.my.id`. Asumsi satu usaha, satu pemilik, aset produk ringan, paket gratis mencukupi, cadangan pada media terpisah yang sudah dimiliki dan pemeliharaan mandiri. Ini estimasi operasional, bukan tagihan tetap atau janji biaya nol untuk semua skala.
+Batas layanan dan harga acuan diperiksa pada 25 Desember 2026 WIB. Periksa tarif penyedia saat menyiapkan lingkungan baru.
 
 ## 1. Teknologi dan batas paket
 
@@ -23,43 +23,9 @@ Harga diperiksa 25 Desember 2026 WIB. [Arsitektur](arsitektur.md) · [Alur dan m
 
 **Tahap pengembangan.** Satu proyek Workers melayani aset Astro dan API, sesuai [panduan Cloudflare untuk aplikasi baru](https://developers.cloudflare.com/pages/). Paket, simulasi layanan dan konfigurasi awal sudah tersedia untuk [pengembangan lokal](../README.md). Setelan `run_worker_first` saat ini meneruskan setiap permintaan aset melalui Worker untuk menjaga pemisahan host. Perhitungkan permintaan ini dalam kuota Workers. Akun, domain dan layanan produksi belum diaktifkan.
 
-## 2. Anggaran
+## 2. Infrastruktur dan pengendalian biaya
 
-### Nama domain
-
-Gunakan satu domain aktif di Cloudflare dengan host utama dan subdomain `admin`. [Cloudflare Access untuk host publik](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) membutuhkan domain dalam zona aktif untuk konfigurasi ini. [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) dapat dipakai untuk percobaan terpisah dengan data fiktif. Gunakan domain usaha untuk produksi.
-
-Contoh harga [HostNesia Indonesia](https://client.hostnesia.id/index.php?rp=/domain/pricing), dengan asumsi tarif tetap. Biaya subdomain admin tidak dihitung sebagai pembelian domain kedua.
-
-| Alamat | Tahun pertama | Perpanjangan per tahun | Cadangan per bulan | Total 3 tahun jika tarif tetap |
-|---|---:|---:|---:|---:|
-| `.my.id` | Rp26.400 | Rp26.400 | Rp2.200 | Rp79.200 |
-| `.com` | Rp195.000 | Rp246.000 | Rp20.500 | Rp687.000 |
-| `.id` | Rp252.000 | Rp258.000 | Rp21.500 | Rp768.000 |
-
-Periksa ketersediaan nama, syarat pendaftaran, pajak, biaya transaksi dan harga akhir saat membeli. Estimasi bulanan untuk domain adalah cadangan perpanjangan tahunan dibagi 12. Belum ada domain yang didaftarkan.
-
-### Skenario pemeliharaan dengan domain .my.id
-
-| Skenario | Rata-rata bulanan | Total tahunan |
-|---|---:|---:|
-| Pengembangan lokal dengan data uji dan alat yang sudah dimiliki | Rp0 | Rp0 |
-| Produksi Free dengan perawatan mandiri | **Rp2.200** | **Rp26.400** |
-| Produksi Free dan 2–4 jam jasa per bulan | Rp202.200–Rp402.200 | Rp2.426.400–Rp4.826.400 |
-| Workers Paid minimum, perawatan mandiri | Rp87.200 | Rp1.046.400 |
-| Workers Paid minimum dan 2–4 jam jasa per bulan | Rp287.200–Rp487.200 | Rp3.446.400–Rp5.846.400 |
-
-- **Asumsi tenaga** · Rp100.000 per jam sebagai contoh, 2–4 jam per bulan untuk pembaruan paket, uji pemesanan, pemeriksaan akun, cadangan dan rekonsiliasi. Ini tambahan waktu untuk sistem admin dan transaksi. Biaya pembuatan yang disepakati Rp0 terpisah dari perawatan. Belum ada kontrak jasa baru.
-- **Asumsi kurs** · Rp17.000/US$ untuk simulasi, bukan kurs transaksi. [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/) minimum US$5 per akun per bulan berarti Rp85.000 per bulan sebelum pajak, selisih kurs dan kelebihan kuota. Tambahkan domain tahunan sekali. Harga dan pemakaian R2 ditagih terpisah jika melebihi kuota.
-- **Di luar tabel** · Internet, perangkat, waktu operator pesanan, aset berbayar, perbaikan insiden besar, fitur baru, cadangan berbayar, pajak dan biaya QRIS. Jika sudah punya domain yang sesuai, kurangi biaya pendaftaran baru dan tetap anggarkan perpanjangan domain yang ada.
-
-### Biaya transaksi QRIS
-
-Periksa kategori merchant yang tercatat pada penyedia QRIS. Berdasarkan [Bank Indonesia](https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx), merchant reguler Usaha Mikro dikenai MDR 0% untuk transaksi sampai Rp500.000 dan 0,3% untuk transaksi di atas Rp500.000. Untuk usaha kecil, menengah dan besar reguler tarifnya 0,7%. Tarif diterapkan per transaksi yang diproses.
-
-Contoh satu pembayaran Rp600.000 menimbulkan MDR Rp1.800 pada kategori mikro reguler atau Rp4.200 pada kategori kecil reguler. Kategori Dapoer Ibu17 belum diverifikasi. Laporan contoh mencatat nominal pelanggan. Cocokkan potongan dengan laporan settlement penyedia ketika menghitung hasil bersih.
-
-### Mengendalikan biaya
+Gunakan satu domain dengan host publik dan subdomain admin yang dilindungi [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/). Pisahkan konfigurasi pengembangan, staging dan produksi. Simpan anggaran pemilik, tarif jasa dan dokumen merchant di luar repositori publik.
 
 - Pantau CPU per rute dan jumlah request, baris D1 yang dipindai dan ditulis, ukuran DB, operasi R2 dan menit build. Buat peringatan internal saat penggunaan mendekati 70–80% sebagai ambang evaluasi awal. Kuota dapat dibagi dengan proyek lain pada akun yang sama.
 - Contoh perencanaan, 50 pesanan per hari × 30 hari × 6 KiB per pesanan sekitar 8,8 MiB per bulan. Asumsi 6 KiB mencakup baris terkait, indeks dan riwayat. Ukur ulang dari ukuran database nyata. Foto berada di R2. Kuota baris berbeda dari jumlah pesanan.
