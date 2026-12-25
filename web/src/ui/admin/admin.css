@@ -1,9 +1,61 @@
+#session-gate {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 5%;
+}
+#session-gate .panel {
+  width: min(100%, 440px);
+  text-align: center;
+}
+#session-gate img {
+  margin-inline: auto;
+  border-radius: 50%;
+}
+#session-title {
+  font-size: 2rem;
+}
+.owner-session {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid #ffffff42;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.owner-info {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.owner-info small,
+.owner-info time {
+  color: #f8deda;
+  font-size: 0.78rem;
+}
+#logout {
+  border-color: #ffffff80;
+  background: transparent;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+#logout:hover {
+  color: var(--wine);
+  background: var(--cream);
+}
 .admin {
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
   min-height: 100vh;
 }
 .admin aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
   background: var(--wine);
   color: var(--paper);
   padding: 28px 16px;
@@ -137,7 +189,33 @@
     display: block;
   }
   .admin aside {
-    padding: 16px 4%;
+    position: static;
+    height: auto;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 4%;
+  }
+  .owner-session {
+    display: contents;
+  }
+  .owner-info {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 12px;
+    font-size: 0.84rem;
+  }
+  #logout {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline: 14px;
+  }
+  .admin .brand {
+    font-size: clamp(1rem, 5.6vw, 1.4rem);
   }
   .admin aside nav {
     display: none;

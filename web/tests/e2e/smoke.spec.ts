@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const admin = 'http://127.0.0.1:8788'
+import { admin, loginApi, loginPage } from './admin'
 test('katalog, keranjang, penyimpanan dan antrean admin', async ({ page }, info) => {
   const failures: string[] = []
   page.on('pageerror', (e) => failures.push(e.message))
@@ -25,7 +25,7 @@ test('katalog, keranjang, penyimpanan dan antrean admin', async ({ page }, info)
   const code = page.locator('#reference')
   await expect(code).toHaveText(/^D17-[A-Z0-9]{6}$/)
   const ref = await code.innerText()
-  await page.goto(admin + '/')
+  await loginPage(page)
   await expect(page.locator('#orders')).toContainText(ref)
   await page.screenshot({ path: info.outputPath('admin.png') })
   const navigation = page.getByRole('navigation', { name: 'Pengelolaan toko' })
@@ -44,6 +44,7 @@ test('katalog, keranjang, penyimpanan dan antrean admin', async ({ page }, info)
 })
 
 test('halaman pelanggan dan admin tidak meluber', async ({ page }) => {
+  await loginApi(page.request)
   for (const path of [
     '/',
     '/pesan',
@@ -55,6 +56,7 @@ test('halaman pelanggan dan admin tidak meluber', async ({ page }) => {
   ]) {
     const response = await page.goto(path)
     expect(response?.status(), path).toBe(200)
+    if (path.startsWith(admin)) await expect(page.locator('#owner-name')).toBeVisible()
     await page.evaluate(async () => {
       await document.fonts.ready
     })
@@ -75,6 +77,8 @@ test('rute privat tidak bocor melalui Static Assets', async ({ request }) => {
   ]) {
     expect((await request.get(path)).status(), path).toBe(404)
   }
+  expect((await request.get(admin + '/api/session')).status()).toBe(401)
+  await loginApi(request)
   expect((await request.get(admin + '/api/storefront')).status()).toBe(404)
   const owner = await request.get(admin + '/api/session')
   expect(owner.status()).toBe(200)

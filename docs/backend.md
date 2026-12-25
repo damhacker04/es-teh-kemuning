@@ -11,7 +11,8 @@ Browser pelanggan dan pemilik memakai host terpisah. Worker memeriksa origin, au
 | Publik | `GET /api/storefront` | Produk, foto, harga, jadwal, aturan, FAQ, promo aktif dan dua revisi |
 | Publik | `GET /api/media/:id` | Foto yang masih terhubung ke produk terbit atau promo aktif |
 | Publik | `POST /api/orders?summary=1` | Permintaan baru, kode dan ringkasan dari data tersimpan |
-| Admin | `GET /api/session` | Pemilik, izin, token CSRF dan waktu kedaluwarsa token |
+| Admin | `GET /api/session` | Pemilik, izin, penanda lokal, waktu server, token CSRF dan waktu kedaluwarsa |
+| Admin | `POST /api/auth/logout` | Mencabut sesi di D1 lalu mengembalikan tujuan keluar yang tetap |
 | Admin | `GET /api/dashboard` | Antrean aktif, jumlah permintaan, pesanan hari ini, kas bersih, DP tertunda dan pelunasan jatuh tempo |
 | Admin | `/api/products`, `/api/promotions`, `/api/settings`, `/api/policies` | Pengelolaan toko dan revisi publik |
 | Admin | `/api/media`, `/api/media/:id` | Perpustakaan foto privat |
@@ -22,12 +23,17 @@ Dasbor memprioritaskan pesanan aktif yang harus disiapkan hari ini atau sudah le
 
 ## Sesi dan operasi tulis
 
+[Panduan akun dan MFA](operasi-pemilik.md) menjelaskan konfigurasi Access dan cara mencabut akses. Di lokal saja, buka `/login`. Formulir mengirim POST ke `/api/auth/login` dari origin admin. Worker membuat cookie HttpOnly, SameSite Strict, khusus host dengan masa satu jam. Tujuan setelah masuk terbatas pada halaman dasbor yang dikenal. Pada deployment, login ditangani Cloudflare Access dan Worker memeriksa JWT dari header `Cf-Access-Jwt-Assertion`. Server tidak menerima kata sandi atau peran dari browser.
+
+Hanya peran `owner` yang tersedia. [Daftar izin](../web/src/modules/identity/domain/permissions.ts) menentukan operasi sesi, ringkasan dasbor, baca dan tulis toko, pesanan, pembayaran serta baca laporan. [Pemetaan metode dan jalur](../web/src/server/http/authorize.ts) menolak jalur API admin yang belum terdaftar. Saat menambah endpoint, tambahkan aturan izin dan tesnya.
+
 1. Buka host admin. Di produksi lindungi semua jalurnya dengan Cloudflare Access dan MFA. Cocokkan penerbit, audiens dan subjek token dengan akun pemilik yang masih aktif di D1. Jangan menerima ID pelaku dari isi permintaan.
 2. Sediakan `CSRF_SECRET` per lingkungan dari setidaknya 32 byte acak yang dikodekan sebagai teks. Gunakan pengelola secret Worker. Lingkungan lokal membuat kunci sementara ketika proses dimulai.
-3. Ambil `csrfToken` dari `GET /api/session`. Simpan di memori halaman. Kirim melalui header `X-CSRF-Token` dari origin admin yang sama untuk setiap POST, PATCH dan DELETE. Token berlaku 30 menit, terikat pada pemilik, host dan token Access. Muat sesi baru saat token berubah atau kedaluwarsa. Jangan memasukkan token ke URL atau log. Lihat [panduan CSRF OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+3. Ambil `csrfToken` dari `GET /api/session`. Simpan di memori halaman. Kirim melalui header `X-CSRF-Token` dari origin admin yang sama untuk setiap POST, PATCH dan DELETE setelah masuk. Token berlaku maksimal 30 menit dan terikat pada pemilik, host dan sesi. `expiresAt` membatasi CSRF, `sessionExpiresAt` membatasi sesi, dan `serverTime` menjadi acuan jam. Ketiganya dalam detik Unix. Muat sesi baru saat token berubah atau kedaluwarsa. Jangan memasukkan token ke URL atau log. Lihat [panduan CSRF OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 4. Perubahan nomor dan koreksi pembayaran memerlukan bukti login dalam 10 menit terakhir. Worker hanya memakai waktu autentikasi numerik bertanda tangan dalam `auth_time` atau `custom.auth_time`. Waktu penerbitan JWT sendiri tidak cukup. [Cloudflare menjelaskan cara meneruskan klaim khusus](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/application-token/). Uji dengan penyedia identitas yang dipilih sebelum rilis. Jika klaim tidak ada, operasi sensitif ditolak dengan 403. Di loopback, identitas dan waktu login disimulasikan.
 5. Gunakan JSON hingga 64 KiB untuk permintaan admin selain unggah foto. Batas permintaan pelanggan 16 KiB dan 100 baris sebelum penggabungan. Pesanan dan pencatatan uang membutuhkan UUID v4 stabil di header `Idempotency-Key`. Jangan menerbitkan kunci baru saat hasil simpan belum jelas.
 6. Untuk mengubah data, kirim versi yang dibaca. D1 menerapkan perubahan, pemeriksaan jumlah baris, audit dan riwayat dalam [satu batch](https://developers.cloudflare.com/d1/worker-api/d1-database/). Saat terjadi konflik versi, ambil detail terbaru dan minta pemilik meninjau ulang.
+7. Untuk keluar, kirim `POST /api/auth/logout` dengan JSON `{}` dan token CSRF. Server menyimpan sidik sesi di D1 sampai kedaluwarsa dan pembersihan harian. Browser menutup tampilan privat dan berpindah ke `/login` di lokal atau `/cdn-cgi/access/logout` di host admin. [Logout Access](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/) dapat mengakhiri sesi aplikasi Access lain. Pastikan logout penyedia identitas juga sesuai kebutuhan perangkat bersama.
 
 | Status HTTP | Tindakan klien |
 |---|---|
@@ -59,6 +65,7 @@ Jalankan dari `web/`. `npm run db:local` menjalankan migrasi bernomor yang belum
 | 0006 | Kunci operasi dan versi pembayaran, referensi merchant unik dan saldo per penerimaan |
 | 0007 | Batas presisi laporan bulanan dan indeks antrean |
 | 0008 | Integritas riwayat peristiwa, rincian awal dan waktu penyelesaian |
+| 0009 | Batas pencabutan sesi, daftar sesi yang diakhiri dan riwayat perubahan akses |
 
 Sebelum menerapkan ke lingkungan yang sudah berisi transaksi, siapkan cadangan dan uji pemulihannya. Periksa referensi merchant yang hanya berbeda kapitalisasi atau spasi. Jika kueri berikut menghasilkan baris, selesaikan rekonsiliasi terlebih dahulu. Jangan menghapus catatan transaksi untuk melewati indeks unik.
 

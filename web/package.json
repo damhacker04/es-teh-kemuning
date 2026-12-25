@@ -24,12 +24,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "owner": "node scripts/owner.mjs",
+    "test:owner": "node --test tests/owner.test.mjs",
     "test:workers": "vitest run --config vitest.workers.ts",
     "test:e2e": "playwright test",
     "db:migrate": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc",
     "db:local": "npm run db:migrate && wrangler d1 execute DB --local --config wrangler.local.jsonc --file dev/owner.sql",
     "worker:check": "wrangler deploy --dry-run --config wrangler.jsonc --outdir .wrangler/check",
-    "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run test:workers && npm run build && npm run worker:check",
+    "verify": "npm run check && npm run lint && npm run format:check && npm test && npm run test:owner && npm run test:workers && npm run build && npm run worker:check",
     "lighthouse": "lighthouse http://localhost:8787/ --output html --output-path ./lighthouse-report.html --chrome-flags=--headless"
   },
   "dependencies": {

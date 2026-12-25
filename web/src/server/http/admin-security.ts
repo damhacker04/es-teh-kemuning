@@ -1,3 +1,4 @@
+import { permissionsFor } from '../../modules/identity/domain/permissions'
 import { jwtVerify, SignJWT } from 'jose'
 import type { Context, MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
@@ -21,13 +22,18 @@ function signingKey(c: AdminContext) {
   return new TextEncoder().encode(key)
 }
 
-async function sessionId(c: AdminContext) {
-  return c.var.services.fingerprint(c.req.header('Cf-Access-Jwt-Assertion') ?? '')
+export async function logout(c: AdminContext) {
+  const { local, owners } = c.var.services
+  await owners.revoke(c.var.owner.id, c.var.session)
+  if (local) c.header('Set-Cookie', local.clearCookie)
+  return c.json({ redirect: local ? '/login' : '/cdn-cgi/access/logout' })
 }
 
 export async function session(c: AdminContext) {
-  const expiresAt = Math.floor(Date.now() / 1000) + 1800
-  const csrfToken = await new SignJWT({ session: await sessionId(c) })
+  const sessionExpiresAt = c.var.session.expiresAt
+  const serverTime = Math.floor(Date.now() / 1000)
+  const expiresAt = Math.min(sessionExpiresAt, serverTime + 1800)
+  const csrfToken = await new SignJWT({ session: c.var.session.fingerprint })
     .setProtectedHeader({ alg: 'HS256', typ: 'csrf+jwt' })
     .setSubject(c.var.owner.id)
     .setAudience(c.env.ADMIN_ORIGIN)
@@ -37,7 +43,10 @@ export async function session(c: AdminContext) {
     .sign(signingKey(c))
   return c.json({
     owner: c.var.owner,
-    permissions: ['store:write', 'orders:write', 'payments:write', 'reports:read'],
+    permissions: permissionsFor(c.var.owner.role),
+    local: !!c.var.services.local,
+    sessionExpiresAt,
+    serverTime,
     csrfToken,
     expiresAt,
   })
@@ -56,7 +65,7 @@ async function checkToken(c: AdminContext) {
       requiredClaims: ['iat', 'exp', 'jti', 'session'],
       maxTokenAge: 1800,
     })
-    return payload.session === (await sessionId(c))
+    return payload.session === c.var.session.fingerprint
   } catch {
     return false
   }
@@ -90,7 +99,7 @@ export const guardWrite: MiddlewareHandler<HttpEnv> = async (c, next) => {
       typeof data === 'object' &&
       ('confirmWhatsappNumber' in data || ('type' in data && data.type === 'adjustment'))
     ) {
-      const issued = c.var.services.identity.authenticatedAt?.()
+      const issued = c.var.session.authenticatedAt
       const now = Date.now() / 1000
       if (!issued || now - issued > 600 || issued > now + 30) {
         throw new MutationError(

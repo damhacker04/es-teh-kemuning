@@ -26,8 +26,13 @@ export async function adminClient() {
   }
   const app = createApp(() => ({
     identity: {
-      subject: async () => ownerId,
-      authenticatedAt: () => Math.floor(Date.now() / 1000),
+      verify: async (req) => ({
+        subject: ownerId,
+        issuedAt: Math.floor(Date.now() / 1000) - 1,
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        sessionKey: req.headers.get('Cf-Access-Jwt-Assertion') ?? 'mock-session',
+        authenticatedAt: Math.floor(Date.now() / 1000),
+      }),
     },
     challenge: async () => true,
   }))
