@@ -1,6 +1,7 @@
 import { element, money, textNode } from '../shared/display'
 import { sizeName } from '../storefront/catalog'
 import type { Variant } from '../../modules/orders/domain/types'
+import { requireAccess, startSession } from './session'
 
 interface Queue {
   orders: { reference: string; neededOn: string; status: string }[]
@@ -29,13 +30,14 @@ const section = element('main').dataset.section
 class AdminError extends Error {}
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch('/api/' + path, { cache: 'no-store', signal })
-  if ([401, 403].includes(response.status)) {
-    throw new AdminError('Akses ditolak. Masuk dengan akun pengelola yang terdaftar.')
-  }
+  const response = await fetch('/api/' + path, { cache: 'no-store', redirect: 'manual', signal })
+  signal.throwIfAborted()
+  requireAccess(response)
   if (response.status === 422) throw new AdminError('Periksa kembali kode permintaan.')
   if (!response.ok) throw new AdminError('Data belum tersedia. Muat ulang untuk mencoba lagi.')
-  return response.json()
+  const data: T = await response.json()
+  signal.throwIfAborted()
+  return data
 }
 
 async function queue(signal: AbortSignal, reference: string, page: number) {
@@ -199,4 +201,9 @@ if (search) {
     control.disabled = false
   }
 }
-if (document.getElementById('status')) void load()
+startSession(
+  () => {
+    if (document.getElementById('status')) void load()
+  },
+  () => request?.abort(),
+)

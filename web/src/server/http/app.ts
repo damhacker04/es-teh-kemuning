@@ -6,7 +6,7 @@ import { authenticateOwner } from '../../modules/identity/application/owner'
 import { bootstrap, type Security } from '../bootstrap'
 import type { Bindings } from '../infrastructure/bindings'
 import { adminApi } from './admin'
-import { asset } from './assets'
+import { adminPages, asset } from './assets'
 import type { HttpEnv } from './context'
 import { publicApi } from './public'
 
@@ -58,7 +58,11 @@ function router(admin: boolean, security: SecurityFactory) {
     await next()
     c.header('Content-Security-Policy', csp)
     c.header('X-Content-Type-Options', 'nosniff')
-    c.header('Referrer-Policy', 'no-referrer')
+    c.header('Referrer-Policy', admin && url.pathname === '/login' ? 'same-origin' : 'no-referrer')
+    if (admin) {
+      c.header('Cross-Origin-Resource-Policy', 'same-origin')
+      c.header('X-Robots-Tag', 'noindex, nofollow')
+    }
     c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
     if (
       admin ||
@@ -80,11 +84,38 @@ function router(admin: boolean, security: SecurityFactory) {
     const services = bootstrap(c.env, protection)
     c.set('services', services)
     if (admin) {
-      const access = await authenticateOwner(c.req.raw, services.identity, services.owners)
-      if (access.kind === 'unauthenticated')
-        return c.json({ error: 'Masuk melalui Cloudflare Access.' }, 401)
-      if (access.kind === 'forbidden') return c.json({ error: 'Akses ditolak.' }, 403)
+      const local = services.local
+      const login = await local?.handle(c.req.raw)
+      if (login) return login
+      const access = await authenticateOwner(
+        c.req.raw,
+        services.identity,
+        services.owners,
+        services.fingerprint,
+      )
+      if (access.kind !== 'authorized') {
+        const status = access.kind === 'forbidden' ? 403 : 401
+        const path = url.pathname.replace(/\/$/, '') || '/'
+        if (c.req.method === 'GET' && adminPages.has(path)) {
+          if (local && status === 401)
+            return c.redirect('/login?next=' + encodeURIComponent(path), 302)
+          if (c.req.header('Accept')?.includes('text/html')) {
+            const message =
+              status === 403 ? 'Akun ini tidak memiliki akses ke toko.' : 'Sesi pengelola berakhir.'
+            const logout = local ? '/login' : '/cdn-cgi/access/logout'
+            return c.html(
+              `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akses pengelola · Dapoer Ibu17</title><main><h1>${message}</h1><p>Gunakan akun pemilik yang terdaftar.</p><a href="${logout}">Ganti akun</a></main></html>`,
+              status,
+            )
+          }
+        }
+        return c.json(
+          { error: status === 401 ? 'Silakan masuk kembali.' : 'Akses ditolak.' },
+          status,
+        )
+      }
       c.set('owner', access.owner)
+      c.set('session', access.session)
       if (!url.pathname.startsWith('/api/') && c.req.method !== 'GET' && c.req.method !== 'HEAD')
         return c.json({ error: 'Metode tidak tersedia.' }, 405)
     }

@@ -22,7 +22,26 @@ const moreActive = more.some(({ slug }) => slug === active)
 ---
 
 <Page admin title={current?.title ?? 'Dasbor'}>
-  <div class="admin">
+  <section id="session-gate" aria-labelledby="session-title">
+    <div class="panel stack">
+      <img alt="" src="/brand/logo.jpg" width="56" height="56" />
+      <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
+      <h1 id="session-title" tabindex="-1">
+        Memeriksa sesi…
+      </h1>
+      <p id="session-message" role="status">
+        Mohon tunggu sebentar.
+      </p>
+      <a class="button" id="sign-in" href="/" hidden>
+        Masuk kembali
+      </a>
+      <button type="button" id="retry-session" hidden>
+        Periksa sesi lagi
+      </button>
+      <noscript>Aktifkan JavaScript untuk memeriksa akun dan membuka dasbor.</noscript>
+    </div>
+  </section>
+  <div class="admin" id="admin-shell" hidden>
     <aside>
       <a class="brand" href="/">
         <img alt="" src="/brand/logo.jpg" width="38" height="38" />
@@ -41,11 +60,21 @@ const moreActive = more.some(({ slug }) => slug === active)
           </>
         ))}
       </nav>
+      <div class="owner-session">
+        <div class="owner-info">
+          <strong id="owner-name"></strong>
+          <small id="session-label"></small>
+          <time id="session-end"></time>
+        </div>
+        <button id="logout" type="button">
+          Keluar
+        </button>
+      </div>
     </aside>
     <main class="stack" id="main" data-section={active}>
       <header class="stack">
         <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
-        <h1>{current?.title ?? 'Halo, Om Agus!'}</h1>
+        <h1>{current?.title ?? 'Ringkasan toko'}</h1>
         <p>{current?.description ?? 'Pantau permintaan pelanggan dan aktivitas toko hari ini.'}</p>
       </header>
       {live ? (
@@ -105,7 +134,6 @@ const moreActive = more.some(({ slug }) => slug === active)
             )}
             {!active && <a href="/pesanan">Lihat pesanan →</a>}
           </section>
-          <noscript>Aktifkan JavaScript untuk membaca data toko.</noscript>
         </>
       ) : (
         <section class="panel stack">

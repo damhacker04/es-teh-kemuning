@@ -1,7 +1,7 @@
 import type { Bindings } from '../infrastructure/bindings'
 
 const publicPages = new Set(['/', '/pesan', '/ketentuan'])
-const adminPages = new Set([
+export const adminPages = new Set([
   '/',
   '/produk',
   '/media',

@@ -20,7 +20,14 @@ const makeBindings = (): Bindings => ({
   ORDER_LIMITER: { limit: async () => ({ success: true }) },
 })
 const app = createApp(() => ({
-  identity: { subject: async () => 'example-owner' },
+  identity: {
+    verify: async (req) => ({
+      subject: 'example-owner',
+      issuedAt: Math.floor(Date.now() / 1000) - 1,
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      sessionKey: req.headers.get('Cf-Access-Jwt-Assertion') ?? 'mock-session',
+    }),
+  },
   challenge: async (token) => token === 'checked',
 }))
 const order = {

@@ -62,5 +62,16 @@ function visit(node, trail = []) {
   for (const dep of graph.get(node)) visit(dep, [...trail, node])
 }
 for (const node of files) visit(node)
+
+// Entrypoint produksi tidak boleh menarik simulasi login, termasuk lewat impor transitif.
+const reachable = new Set()
+function checkDeployment(file) {
+  if (reachable.has(file)) return
+  reachable.add(file)
+  if (file === 'server/local.ts' || file === 'server/http/local-login.ts')
+    errors.push('Modul lokal di Worker produksi: ' + file)
+  for (const dep of graph.get(file)) checkDeployment(dep)
+}
+checkDeployment('server/worker.ts')
 if (errors.length) throw Error('Pelanggaran batas modul atau siklus impor\n' + errors.join('\n'))
 console.log('Batas impor dan siklus terverifikasi untuk ' + files.size + ' berkas.')

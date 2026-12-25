@@ -23,7 +23,9 @@ Perintah terakhir menerapkan migrasi lokal yang belum dijalankan, menambahkan pe
 | Pengguna | Alamat | Yang bisa dicoba |
 |---|---|---|
 | Pelanggan | [localhost:8787](http://localhost:8787/) | Pilih rasa, buka formulir, ubah keranjang, tinjau dan simpan permintaan. |
-| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Buka antrean, cari kode pesanan, lihat produk, ringkasan pembayaran dan laporan. |
+| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Pilih **Masuk sebagai pemilik lokal**, buka antrean, cari kode, lihat produk, pembayaran dan laporan. Pilih **Keluar** untuk menutup sesi. |
+
+Sesi simulasi berlaku satu jam dan dapat berakhir lebih awal jika Worker lokal dimulai ulang. Sesi ini hanya untuk data fiktif pada komputer pengembang. [Panduan akses pemilik](docs/operasi-pemilik.md) memuat pengaturan Google dan MFA di Cloudflare Access, pendaftaran pemilik serta pencabutan sesi di lingkungan terpisah.
 
 Untuk menguji kedua sisi, pilih **Es Teh Hijau**, ukuran Medium, 50 cup untuk acara dan tanggal besok. Periksa subtotal Rp250.000, simpan sekali, lalu salin kode ke menu **Pesanan** milik Om Agus. Permintaan baru menunggu konfirmasi dan belum masuk penjualan.
 
@@ -73,7 +75,7 @@ npm run test:e2e
 
 Jika Chrome sudah tersedia di Windows, lewati instalasi Chromium dan atur `$env:PW_CHANNEL = 'chrome'` di PowerShell sebelum menjalankan tes peramban.
 
-- `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
+- `npm run verify` memeriksa Astro, TypeScript, ESLint, batas modul, format, Vitest, operasi pemilik di SQLite dalam memori, [integrasi Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/), build statis dan simulasi bundel Worker. Proses ini tidak menerbitkan aplikasi.
 - `npm run format` merapikan kode. `npm run lighthouse` memeriksa Beranda saat server lokal aktif.
 - [GitHub Actions](.github/workflows/ci.yml) menjalankan pemeriksaan pada pull request dan push ke `main`. Workflow hanya memiliki izin membaca isi repositori. CI memakai Chrome pada runner Linux.
 

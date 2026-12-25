@@ -1,6 +1,7 @@
 import { cloudflareAccess } from '../modules/identity/adapters/cloudflare-access'
 import { createApp } from './http/app'
 import { turnstile } from './infrastructure/turnstile'
+import { D1Owners } from '../modules/identity/adapters/d1-owners'
 import { D1Library } from '../modules/catalog/adapters/d1-library'
 import type { Bindings } from './infrastructure/bindings'
 
@@ -15,6 +16,6 @@ const app = createApp((env, url) => {
 export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledController, env: Bindings) {
-    await new D1Library(env.DB, env.MEDIA).clean()
+    await Promise.all([new D1Library(env.DB, env.MEDIA).clean(), new D1Owners(env.DB).clean()])
   },
 }

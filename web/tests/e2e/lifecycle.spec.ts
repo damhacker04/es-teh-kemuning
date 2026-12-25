@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
-const admin = 'http://127.0.0.1:8788'
+import { admin, loginApi } from './admin'
 
 test('respons simpan hilang sesudah commit tetap menghasilkan satu permintaan', async ({
   page,
@@ -32,6 +32,7 @@ test('respons simpan hilang sesudah commit tetap menghasilkan satu permintaan', 
   await page.locator('#save').click()
   expect(saved).toMatch(/^D17-/)
   await expect(page.locator('#reference')).toHaveText(saved)
+  await loginApi(request)
   const lookup = await request.get(admin + '/api/orders?reference=' + saved)
   expect((await lookup.json()).total).toBe(1)
 })
@@ -50,6 +51,7 @@ test('satu permintaan dari keranjang sampai pelunasan dan laporan WIB', async ({
   await page.locator('#save').click()
   await expect(page.locator('#saved-total')).toContainText('250.000')
   const reference = await page.locator('#reference').innerText()
+  await loginApi(request)
   const { csrfToken } = await (await request.get(admin + '/api/session')).json()
   expect(csrfToken).toBeTruthy()
   const headers = { 'X-CSRF-Token': csrfToken, Origin: admin }

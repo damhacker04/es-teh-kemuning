@@ -15,7 +15,14 @@ import type { Bindings } from './infrastructure/bindings'
 import type { BotCheck } from './infrastructure/turnstile'
 import type { IdentityProvider } from '../modules/identity/application/owner'
 
+// Hanya entrypoint loopback yang menyediakan alur masuk simulasi.
+export interface LocalLogin {
+  handle(request: Request): Promise<Response | null>
+  clearCookie: string
+}
+
 export interface Security {
+  local?: LocalLogin
   csrfSecret?: string
   identity: IdentityProvider
   challenge: BotCheck
