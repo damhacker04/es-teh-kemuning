@@ -2,6 +2,7 @@ import type { Variant } from '../../modules/orders/domain/types'
 import { element, money, textNode } from '../shared/display'
 import { groupFlavors, illustration, photoURL, sizeName } from './catalog'
 import { flavorDescription } from './flavor-description'
+import { replacePicture, selectionFeedback } from './order-motion'
 
 const button = (id: string) => element<HTMLButtonElement>(id)
 
@@ -33,7 +34,20 @@ export function cup(slug: string, name: string, photoId?: string, preview = fals
       picture.append(lemon)
     }
   }
-  if (photoId) {
+  if (photoId && preview) {
+    // Tetap tampilkan ilustrasi saat foto asli lambat atau gagal dimuat.
+    fallback()
+    const photo = new Image(270, 351)
+    photo.alt = name
+    photo.fetchPriority = 'high'
+    photo.onload = () => {
+      if (!picture.isConnected || picture.hasAttribute('data-exiting')) return
+      photo.id = 'cup'
+      picture.classList.add('photo')
+      picture.replaceChildren(photo)
+    }
+    photo.src = photoURL(photoId)
+  } else if (photoId) {
     picture.classList.add('photo')
     image.alt = preview ? name : ''
     image.onerror = fallback
@@ -114,7 +128,7 @@ export function drinkPicker(add: (variant: Variant, qty: number) => string) {
   }
   variant.onchange = showSize
 
-  function showFlavor(previous?: string) {
+  function showFlavor(previous?: string, moving = false) {
     const product = groups.get(flavor.value)
     const choices = product?.variants ?? []
     const selected =
@@ -128,11 +142,7 @@ export function drinkPicker(add: (variant: Variant, qty: number) => string) {
     element('product-title').textContent = product?.productName ?? 'Pilih rasa lain'
     element('product-description').textContent = flavorDescription(flavor.value)
     element('preview').dataset.slug = flavor.value
-    const picture = element('selected-picture')
-    picture.replaceChildren()
-    if (product) {
-      picture.append(cup(product.slug, product.productName, product.photoId, true))
-    }
+    replacePicture(product && cup(product.slug, product.productName, product.photoId, true), moving)
     variant.replaceChildren()
     sizes.replaceChildren()
     variant.disabled = !selected || selected.size === 'pending'
@@ -150,8 +160,10 @@ export function drinkPicker(add: (variant: Variant, qty: number) => string) {
         continue
       }
       const size = option('', () => {
+        if (variant.value === item.id) return
         variant.value = item.id
         showSize()
+        selectionFeedback(size)
       })
       size.dataset.size = item.size
       size.append(
@@ -167,7 +179,7 @@ export function drinkPicker(add: (variant: Variant, qty: number) => string) {
       feedback.textContent = 'Rasa yang dipilih sudah tidak tersedia. Silakan pilih rasa lain.'
   }
   function choose() {
-    showFlavor()
+    showFlavor(undefined, true)
     const url = new URL(location.href)
     url.searchParams.set('rasa', flavor.value)
     url.hash = ''
@@ -194,6 +206,7 @@ export function drinkPicker(add: (variant: Variant, qty: number) => string) {
         if (item.slug === flavor.value) return
         flavor.value = item.slug
         choose()
+        selectionFeedback(choice)
       })
       choice.dataset.slug = item.slug
       options.append(choice)

@@ -5,6 +5,7 @@ import { element, money, textNode, todayWib } from '../shared/display'
 import { sizeName, type Storefront } from './catalog'
 import { clearCart, readCart, rememberCart } from './cart-storage'
 import { cup, describe, stepper } from './order-drink'
+import { addedFeedback } from './order-motion'
 
 function action(label: string, name: string, symbol: string) {
   const button = document.createElement('button')
@@ -176,7 +177,7 @@ export function orderCart(initial: Storefront, recovering: boolean) {
     }
   }
 
-  function render(persist = true) {
+  function render(persist = true, addedId?: string) {
     holder.replaceChildren()
     if (!cart.size)
       holder.append(
@@ -198,6 +199,7 @@ export function orderCart(initial: Storefront, recovering: boolean) {
           element('feedback').textContent = ''
         },
       )
+      if (id === addedId) row.classList.add('cart-updated')
       holder.append(row)
     }
     refresh(persist)
@@ -221,7 +223,8 @@ export function orderCart(initial: Storefront, recovering: boolean) {
     if (!cart.has(item.id) && cart.size >= 100)
       return 'Maksimal 100 kombinasi rasa dan ukuran dalam satu permintaan.'
     cart.set(item.id, next)
-    render()
+    render(true, item.id)
+    addedFeedback()
     return qty + ' cup ' + item.productName + ' ditambahkan ke pesanan.'
   }
 

@@ -185,10 +185,12 @@ const scenes: Record<string, Motif[]> = {
     {Object.entries(scenes).map(([slug, motifs]) => (
       <g id={'scene-' + slug}>
         {motifs.map(([id, x, y, scale, angle = 0]) => (
-          <use
-            href={'#' + id}
-            transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
-          />
+          <g class="motif">
+            <use
+              href={'#' + id}
+              transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
+            />
+          </g>
         ))}
         <g fill="none" stroke="#782d38" stroke-width="3">
           <circle cx="360" cy="310" r="10" />

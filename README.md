@@ -33,7 +33,7 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 
 ## Cakupan aplikasi dan API
 
-[Website pelanggan](docs/pelanggan.md) · [Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
+[Website pelanggan](docs/pelanggan.md) · [Animasi dan gelas 3D](docs/animasi.md) · [Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
 - **Pelanggan** — Beranda, keranjang per tab, tinjauan, penyimpanan, salin kode dan ringkasan, FAQ serta halaman bantuan. Astro, TypeScript strict dan CSS. Three.js dan GSAP hanya dimuat saat dibutuhkan di Beranda. Enam rasa dalam data awal masih menunggu harga. Setelah nomor toko dikonfigurasi, pelanggan bisa menghubungi toko dan mengirim kode sesudah permintaan tersimpan.
 - **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor menampilkan antrean dan kas bersih hari ini. Formulir profil, FAQ dan aturan toko masih perlu dihubungkan.

@@ -1,0 +1,23 @@
+/* Halaman tujuan muncul tanpa menangkap layar atau menunda navigasi. */
+@media (prefers-reduced-motion: no-preference) {
+  .store .site-header,
+  .store .chooser,
+  .store main:not(.home) {
+    animation: page-in 180ms ease-out;
+  }
+  .faq-groups details[open] > p,
+  .order-terms[open] > p {
+    animation: answer-in 220ms ease-out;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.82;
+  }
+}
+@keyframes answer-in {
+  from {
+    opacity: 0.55;
+    translate: 0 -4px;
+  }
+}
