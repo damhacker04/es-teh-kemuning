@@ -9,6 +9,8 @@ const ownerPermissions = [
   'payments:read',
   'payments:write',
   'reports:read',
+  'expenses:read',
+  'expenses:write',
 ] as const
 
 export type Permission = (typeof ownerPermissions)[number]

@@ -32,6 +32,8 @@ Membatalkan pesanan menghentikan penagihan. Dana yang masih dipegang tetap terca
 
 ## Catatan pengembang
 
+Menu [Laporan](laporan.md) memadukan kas QRIS dengan pengeluaran operasional. Catat pengembalian hanya di Pembayaran agar tidak dihitung dua kali.
+
 Antarmuka di `web/src/ui/admin/payments/` menggunakan [API keuangan](api-finance.md). Pratinjau dan pencatatan memakai aturan saldo dan validasi di `web/src/modules/payments/domain/`. Server memeriksa sesi, izin, token CSRF, versi pesanan dan transaksi terkait. D1 menyimpan mutasi, peristiwa dan audit secara atomik. Tidak ada migrasi baru untuk antarmuka ini.
 
 Sebelum rilis, uji klaim waktu login bertanda tangan `auth_time` atau `custom.auth_time` pada Cloudflare Access sesuai [panduan sesi](backend.md). Pengujian lokal menggunakan identitas simulasi. Lihat [petunjuk pemeriksaan proyek](../README.md) untuk menjalankan tes.

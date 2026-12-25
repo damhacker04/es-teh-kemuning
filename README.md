@@ -23,7 +23,7 @@ Perintah terakhir menerapkan migrasi lokal yang belum dijalankan, menambahkan pe
 | Pengguna | Alamat | Yang bisa dicoba |
 |---|---|---|
 | Pelanggan | [localhost:8787](http://localhost:8787/) | Pilih rasa, buka formulir, ubah keranjang, tinjau dan simpan permintaan. |
-| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Pilih **Masuk sebagai pemilik lokal**. Kelola produk, harga, foto, promo dan [pesanan](docs/pesanan.md). [Catat pembayaran QRIS](docs/pembayaran.md) dan periksa laporan. Pilih **Keluar** untuk menutup sesi. |
+| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Pilih **Masuk sebagai pemilik lokal**. Kelola produk, harga, foto, promo dan [pesanan](docs/pesanan.md). [Catat pembayaran QRIS](docs/pembayaran.md), [masukkan biaya dan periksa laporan](docs/laporan.md). Pilih **Keluar** untuk menutup sesi. |
 
 Sesi simulasi berlaku satu jam dan dapat berakhir lebih awal jika Worker lokal dimulai ulang. Sesi ini hanya untuk data fiktif pada komputer pengembang. [Panduan akses pemilik](docs/operasi-pemilik.md) memuat pengaturan Google dan MFA di Cloudflare Access, pendaftaran pemilik serta pencabutan sesi di lingkungan terpisah.
 
@@ -36,7 +36,8 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 [Website pelanggan](docs/pelanggan.md) · [Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
 - **Pelanggan** — Beranda, keranjang per tab, tinjauan, penyimpanan, salin kode dan ringkasan, FAQ serta halaman bantuan. Astro, TypeScript strict dan CSS. Three.js dan GSAP hanya dimuat saat dibutuhkan di Beranda. Enam rasa dalam data awal masih menunggu harga. Setelah nomor toko dikonfigurasi, pelanggan bisa menghubungi toko dan mengirim kode sesudah permintaan tersimpan.
-- **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor juga menampilkan antrean dan laporan. Formulir profil, FAQ, aturan toko dan pengelolaan transaksi masih perlu dihubungkan.
+- **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor menampilkan antrean dan kas bersih hari ini. Formulir profil, FAQ dan aturan toko masih perlu dihubungkan.
+- **Laporan** — [Laporan penjualan](http://127.0.0.1:8787/laporan) memisahkan omzet, kas masuk, pengembalian, koreksi, biaya operasional dan estimasi laba. Grafik dan CSV mengikuti pilihan hari, bulan atau tahun WIB. Terapkan migrasi `0012_operating_expenses.sql` sebelum memperbarui Worker.
 - **Pesanan** — server menghitung ulang harga, memeriksa revisi dan menyimpan rincian permintaan sekali per kunci operasi. API pemilik mencakup pesanan manual, konfirmasi, riwayat, pembatalan, pembayaran, koreksi dan pengembalian. Laporan memisahkan penjualan selesai, kas bersih dan tagihan.
 
 ## Menambahkan fitur

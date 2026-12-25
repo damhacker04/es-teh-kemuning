@@ -10,6 +10,7 @@ import { D1Orders } from '../modules/orders/adapters/d1-orders'
 import { D1Queue } from '../modules/orders/adapters/d1-queue'
 import { D1Payments } from '../modules/payments/adapters/d1-payments'
 import { D1Reports } from '../modules/reports/adapters/d1-reports'
+import { D1Expenses } from '../modules/expenses/adapters/d1-expenses'
 import { wibDay } from '../shared/wib'
 import type { Bindings } from './infrastructure/bindings'
 import type { BotCheck } from './infrastructure/turnstile'
@@ -49,6 +50,7 @@ export function bootstrap(env: Bindings, security: Security, now = new Date()) {
     queue: new D1Queue(env.DB),
     payments: new D1Payments(env.DB),
     reports: new D1Reports(env.DB),
+    expenses: new D1Expenses(env.DB),
   }
 }
 export type Services = ReturnType<typeof bootstrap>

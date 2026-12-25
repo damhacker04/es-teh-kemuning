@@ -1,5 +1,6 @@
 import type { OrderQueue } from '../../../contracts/order-view'
-import { element, money, textNode } from '../../shared/display'
+import { element, textNode } from '../../shared/display'
+import { signed } from '../payments/display'
 import { adminRequest } from '../api'
 import { serverNow } from '../session'
 import { detailHash, link, method, node, renderRows } from './presentation'
@@ -23,7 +24,8 @@ export async function home(signal: AbortSignal) {
     }) + ' · WIB'
   element('today').textContent = String(data.today)
   element('completedToday').textContent = String(data.completedToday)
-  element('cashIdr').textContent = money(data.cashIdr)
+  element('cashIdr').textContent = signed(data.cashIdr)
+  element<HTMLAnchorElement>('cash-report').href = '/laporan?period=' + data.date
   const pending = element('pending')
   pending.hidden = !data.pending
   const count = pending.querySelector('span')

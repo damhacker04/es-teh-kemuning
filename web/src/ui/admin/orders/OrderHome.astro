@@ -28,6 +28,11 @@ import OrderRows from './OrderRows.astro'
         <img alt="" width="21" height="21" src={'/brand/' + icon + '.svg'} />
       </div>
       <strong id={id}>—</strong>
+      {id === 'cashIdr' && (
+        <a id="cash-report" href="/laporan">
+          Laporan hari ini →
+        </a>
+      )}
     </div>
   ))}
 </div>
