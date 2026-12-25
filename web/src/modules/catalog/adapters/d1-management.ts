@@ -3,9 +3,10 @@ import { MutationError } from '../../../shared/errors'
 import { commitChange } from './management-batch'
 import type { CatalogEditor } from '../application/manage'
 
-type ProductRow = Omit<Product, 'variants' | 'published'> & {
+type ProductRow = Omit<Product, 'variants' | 'published' | 'pricesPaused'> & {
   variantsJson: string
   published: number
+  pricesPaused: number
 }
 
 export class D1Management implements CatalogEditor {
@@ -16,21 +17,23 @@ export class D1Management implements CatalogEditor {
       .prepare(
         `
       SELECT p.id,p.version,p.name,p.slug,p.display_order AS displayOrder,p.photo_id AS photoId,
-             p.published_at IS NOT NULL AS published,
+             p.published_at IS NOT NULL AS published,p.prices_paused AS pricesPaused,
              (SELECT json_group_array(json_object('size',v.size,'volumeMl',v.volume_ml,'unitPriceIdr',v.unit_price_idr))
-              FROM product_variants v WHERE v.product_id=p.id AND v.archived_at IS NULL) AS variantsJson
+              FROM product_variants v WHERE v.product_id=p.id AND v.archived_at IS NULL
+                AND (p.prices_paused=0 OR v.size<>'pending')) AS variantsJson
       FROM products p WHERE p.archived_at IS NULL AND (?1 IS NULL OR p.id=?1)
       ORDER BY p.display_order,p.id
     `,
       )
       .bind(id ?? null)
       .all<ProductRow>()
-    return results.map(({ id, version, published, variantsJson, ...fields }) => ({
+    return results.map(({ id, version, published, pricesPaused, variantsJson, ...fields }) => ({
       id,
       version,
       ...productInput.parse({
         ...fields,
         published: !!published,
+        ...(pricesPaused ? { pricesPaused: true } : {}),
         variants: JSON.parse(variantsJson),
       }),
     }))
@@ -73,6 +76,7 @@ export class D1Management implements CatalogEditor {
       value.slug,
       value.displayOrder,
       value.photoId,
+      Number(!!value.pricesPaused),
       Number(value.published),
       id,
     ]
@@ -80,7 +84,7 @@ export class D1Management implements CatalogEditor {
       ? this.db
           .prepare(
             `
-          UPDATE products SET name=?,slug=?,display_order=?,photo_id=?,
+          UPDATE products SET name=?,slug=?,display_order=?,photo_id=?,prices_paused=?,
             published_at=CASE WHEN ? THEN coalesce(published_at,unixepoch()) END,version=version+1
           WHERE id=? AND version=? AND archived_at IS NULL
         `,
@@ -89,8 +93,8 @@ export class D1Management implements CatalogEditor {
       : this.db
           .prepare(
             `
-          INSERT INTO products(name,slug,display_order,photo_id,published_at,id)
-          VALUES(?,?,?,?,CASE WHEN ? THEN unixepoch() END,?)
+          INSERT INTO products(name,slug,display_order,photo_id,prices_paused,published_at,id)
+          VALUES(?,?,?,?,?,CASE WHEN ? THEN unixepoch() END,?)
         `,
           )
           .bind(...args)
@@ -105,7 +109,12 @@ export class D1Management implements CatalogEditor {
         refreshCatalog: value.published || !!previous?.published,
       },
       statement,
-      this.variants(id, value.variants),
+      this.variants(
+        id,
+        value.pricesPaused
+          ? [...value.variants, { size: 'pending', volumeMl: null, unitPriceIdr: null }]
+          : value.variants,
+      ),
     )
   }
 

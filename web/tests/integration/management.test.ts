@@ -103,6 +103,22 @@ describe('Pengelolaan katalog dan publikasi', () => {
     ).toBe(3)
   })
 
+  it('menjaga alamat tautan ketika nama produk berubah dan sesudah arsip', async () => {
+    const { send, get } = await adminClient()
+    const path = '/api/products/original'
+    expect((await send('PATCH', path, { version: 1, slug: 'rasa-baru' })).status).toBe(422)
+    expect(
+      (await send('PATCH', path, { version: 1, slug: 'original', name: 'Nama baru' })).status,
+    ).toBe(200)
+    expect(await (await get(path)).json()).toMatchObject({
+      name: 'Nama baru',
+      slug: 'original',
+      version: 2,
+    })
+    expect((await send('DELETE', path, { version: 2 })).status).toBe(200)
+    expect((await send('POST', '/api/products', { ...product, slug: 'original' })).status).toBe(409)
+  })
+
   it('menolak varian campuran, ukuran ganda, harga kosong dan foto tanpa akses', async () => {
     const { send } = await adminClient()
     for (const variants of [

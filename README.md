@@ -23,7 +23,7 @@ Perintah terakhir menerapkan migrasi lokal yang belum dijalankan, menambahkan pe
 | Pengguna | Alamat | Yang bisa dicoba |
 |---|---|---|
 | Pelanggan | [localhost:8787](http://localhost:8787/) | Pilih rasa, buka formulir, ubah keranjang, tinjau dan simpan permintaan. |
-| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Pilih **Masuk sebagai pemilik lokal**, buka antrean, cari kode, lihat produk, pembayaran dan laporan. Pilih **Keluar** untuk menutup sesi. |
+| Om Agus | [127.0.0.1:8787](http://127.0.0.1:8787/) | Pilih **Masuk sebagai pemilik lokal**, kelola produk, harga, foto dan promo, cari kode pesanan, lihat pembayaran dan laporan. Pilih **Keluar** untuk menutup sesi. |
 
 Sesi simulasi berlaku satu jam dan dapat berakhir lebih awal jika Worker lokal dimulai ulang. Sesi ini hanya untuk data fiktif pada komputer pengembang. [Panduan akses pemilik](docs/operasi-pemilik.md) memuat pengaturan Google dan MFA di Cloudflare Access, pendaftaran pemilik serta pencabutan sesi di lingkungan terpisah.
 
@@ -33,10 +33,10 @@ Gunakan data fiktif. Wrangler menyimpan data pengembangan di `web/.wrangler/stat
 
 ## Cakupan aplikasi dan API
 
-[Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
+[Petunjuk backend, sesi, migrasi dan media](docs/backend.md) · [Panduan pengelolaan produk](docs/produk.md) · [API katalog dan konten](docs/api-management.md) · [Pesanan](docs/api-orders.md) · [Pembayaran dan laporan](docs/api-finance.md)
 
 - **Pelanggan** — Astro, TypeScript strict, CSS, delapan rasa dan 12 varian, ilustrasi serta Three.js dan GSAP yang dimuat saat dibutuhkan di Beranda. Enam varian masih menunggu harga. Tautan WhatsApp baru tersedia setelah nomor toko diisi dan permintaan tersimpan.
-- **Admin** — API baca dan tulis untuk katalog, varian, harga, foto, promo, profil, FAQ dan aturan toko. Dasbor menampilkan antrean dan laporan. Formulir pengelolaan di browser masih perlu dihubungkan ke API.
+- **Admin** — [Produk & harga](http://127.0.0.1:8787/produk), [Media](http://127.0.0.1:8787/media) dan [Promo](http://127.0.0.1:8787/promo) terhubung ke API. Dasbor juga menampilkan antrean dan laporan. Formulir profil, FAQ, aturan toko dan pengelolaan transaksi masih perlu dihubungkan.
 - **Pesanan** — server menghitung ulang harga, memeriksa revisi dan menyimpan rincian permintaan sekali per kunci operasi. API pemilik mencakup pesanan manual, konfirmasi, riwayat, pembatalan, pembayaran, koreksi dan pengembalian. Laporan memisahkan penjualan selesai, kas bersih dan tagihan.
 
 ## Menambahkan fitur
@@ -63,7 +63,7 @@ Tambahkan perubahan skema sebagai migrasi bernomor berikutnya. Jangan ubah migra
 
 ## Pemeriksaan sebelum menggabungkan perubahan
 
-Jalankan dari `web/`. Kosongkan port 8788 untuk Playwright. Tes peramban menyalakan server sendiri dengan data terpisah di `.wrangler/e2e/`. Pengembangan di port 8787 dapat tetap berjalan.
+Jalankan dari `web/`. Kosongkan port 8788 untuk Playwright. Tes peramban menyalakan server sendiri dengan data terpisah di `.wrangler/e2e/run-*/` untuk setiap eksekusi. Pengembangan di port 8787 dapat tetap berjalan. Selesaikan build sebelum menjalankan Playwright agar berkas tidak berubah di tengah tes.
 
 ```shell
 npm audit --audit-level=high

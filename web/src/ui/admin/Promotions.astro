@@ -1,0 +1,118 @@
+---
+import './promotions.css'
+---
+
+<div class="stack promo-manager" id="promo-manager">
+  <p id="promo-feedback" class="notice" role="status" tabindex="-1" hidden></p>
+  <form id="promo-editor" autocomplete="off">
+    <section class="panel stack promo-fields" aria-labelledby="promo-heading">
+      <div class="promo-top">
+        <h2 id="promo-heading">Isi promo</h2>
+        <a href="#promo-list">Daftar promo ↓</a>
+      </div>
+      <label class="promo-field">
+        Judul
+        <input id="promo-title" required maxlength="100" placeholder="Pesan teh untuk acara" />
+      </label>
+      <label class="promo-field">
+        Pesan untuk pelanggan
+        <textarea
+          id="promo-body"
+          required
+          rows="4"
+          maxlength="1500"
+          placeholder="Jelaskan penawaran dan syaratnya secara singkat."
+        ></textarea>
+      </label>
+      <div class="promo-dates">
+        <label class="promo-field">
+          Mulai tayang
+          <input
+            id="promo-start"
+            type="datetime-local"
+            required
+            min="1970-01-01T07:00"
+            max="9999-12-31T23:59:59"
+            aria-describedby="promo-time-help"
+          />
+        </label>
+        <label class="promo-field">
+          Akhir tayang
+          <input
+            id="promo-end"
+            type="datetime-local"
+            required
+            min="1970-01-01T07:00"
+            max="9999-12-31T23:59:59"
+            aria-describedby="promo-time-help"
+          />
+        </label>
+      </div>
+      <p id="promo-time-help" class="promo-hint">
+        Gunakan waktu Jakarta (WIB). Promo berhenti tepat pada jam akhir.
+      </p>
+      <div id="promo-photo"></div>
+      <label class="promo-switch">
+        Tampilkan sesuai jadwal
+        <input type="checkbox" role="switch" id="promo-published" aria-describedby="promo-state" />
+      </label>
+      <p id="promo-state" class="promo-hint" role="status"></p>
+    </section>
+    <div class="stack promo-side">
+      <section class="panel stack" aria-labelledby="promo-preview">
+        <h2 id="promo-preview">Pratinjau Beranda</h2>
+        <article class="promo-poster">
+          <div class="promo-top">
+            <span id="promo-period">Jadwal tayang</span>
+            <img id="promo-picture" width="64" height="76" alt="" src="/brand/original.svg" />
+          </div>
+          <h3 id="promo-headline">Judul promo</h3>
+          <p id="promo-message">Pesan untuk pelanggan akan tampil di sini.</p>
+        </article>
+        <p class="promo-hint">Promo ini hanya menampilkan informasi. Harga per cup tetap sama.</p>
+        <div id="promo-review" class="stack notice" hidden>
+          <p id="promo-problem" role="alert" tabindex="-1"></p>
+          <div id="promo-latest" class="stack" hidden></div>
+          <button id="promo-resolve" type="button" class="outline">
+            Muat ulang daftar
+          </button>
+        </div>
+        <div class="promo-actions">
+          <button type="button" class="outline" id="promo-cancel">
+            Batal
+          </button>
+          <button type="submit" id="promo-save">
+            Simpan draf
+          </button>
+        </div>
+      </section>
+      <section class="panel stack promo-archive" id="promo-archive-box" hidden>
+        <h2>Arsip</h2>
+        <p class="promo-hint">
+          Promo yang diarsipkan hilang dari Beranda dan daftar ini. Foto tetap ada di Media.
+        </p>
+        <button type="button" class="outline" id="promo-archive">
+          Arsipkan promo
+        </button>
+      </section>
+    </div>
+  </form>
+  <section class="panel stack" id="promo-list" aria-labelledby="promo-list-title">
+    <div class="promo-top">
+      <h2 id="promo-list-title">Daftar promo</h2>
+      <button type="button" class="outline" id="promo-new">
+        + Tambah promo
+      </button>
+    </div>
+    <p class="promo-hint">
+      Beranda menampilkan hingga 8 promo aktif, dimulai dari yang paling baru tayang.
+    </p>
+    <p id="promo-count" role="status">
+      Memuat daftar promo…
+    </p>
+    <div id="promo-rows"></div>
+    <button type="button" class="outline" id="promo-reload">
+      Muat ulang daftar
+    </button>
+  </section>
+</div>

@@ -1,6 +1,6 @@
 # Pengelolaan katalog dan informasi toko
 
-Lihat [arsitektur](arsitektur.md), [alur transaksi](transaksi.md) dan [skema permintaan](../web/src/contracts/management.ts). Semua jalur di bawah memakai host admin kecuali `GET /api/storefront` dan foto yang sudah terbit di host publik.
+Lihat [panduan pemilik](produk.md), [arsitektur](arsitektur.md), [alur transaksi](transaksi.md) dan [skema permintaan](../web/src/contracts/management.ts). Semua jalur di bawah memakai host admin kecuali `GET /api/storefront` dan foto yang sudah terbit di host publik.
 
 ## Membaca dan mengubah data
 
@@ -33,6 +33,19 @@ Kirim ke `POST /api/products` untuk membuat draf. Nama dan angka di bawah hanya 
 ```
 
 Gunakan `kecil`, `medium`, `besar` masing-masing paling banyak satu kali. Untuk ukuran dan harga yang belum pasti, gunakan satu varian `{"size":"pending","volumeMl":null,"unitPriceIdr":null}`. Terbitkan dengan PATCH berisi `version` dan `published: true`.
+
+## Ketersediaan dan jeda harga
+
+| Isian | Daftar privat | Menu pelanggan |
+| --- | --- | --- |
+| `published: false` | Draf beserta seluruh ukuran yang tersimpan | Tidak tampil |
+| Terbit, hanya varian `pending` | Menunggu harga | Bisa diminta tanpa ukuran atau harga pasti |
+| Terbit, ukuran berharga, `pricesPaused: true` | Harga dan ukuran tersimpan | Hanya satu varian `pending` |
+| Terbit, ukuran berharga, `pricesPaused: false` | Harga dan ukuran aktif | Ukuran beserta harga per cup |
+
+Terapkan migrasi `0010` sebelum memperbarui Worker. `pricesPaused` opsional dan tidak dikirim pada respons produk bila bernilai salah. Untuk menjeda, kirim `{"version":1,"pricesPaused":true}` ke PATCH produk yang punya ukuran berharga. Untuk mengaktifkan kembali, kirim `false` dengan versi terbaru. Hanya varian sementara untuk permintaan tanpa harga yang diarsipkan saat harga aktif kembali. ID ukuran yang dipertahankan tetap sama. Varian `pending` saja tidak boleh dijeda. Penulisan pesanan memeriksa revisi publik dan menolak ukuran berharga yang dijeda di tingkat database.
+
+Alamat `slug` tetap setelah produk dibuat. Perubahan nama tidak memutus tautan pelanggan. PATCH yang mengubah alamat ditolak dengan 422. Pengarsipan tetap mencadangkan alamat tersebut. Jalankan `npm run test:workers -- tests/integration/price-visibility.test.ts` untuk memeriksa alur jeda dan pengaktifan kembali.
 
 ## Kontak dan revisi
 

@@ -1,6 +1,9 @@
 ---
 import Page from '../shared/Page.astro'
 import { sections } from './sections'
+import Products from './Products.astro'
+import Media from './Media.astro'
+import Promotions from './Promotions.astro'
 import './admin.css'
 interface Props {
   active?: string
@@ -9,7 +12,7 @@ const { active = '' } = Astro.props
 const current = sections.find((s) => s.slug === active)
 const queue = !active || active === 'pesanan'
 const report = active === 'laporan' || active === 'pembayaran'
-const live = queue || report || active === 'produk'
+const live = queue || report
 const menu = [{ slug: '', icon: 'home', title: 'Dasbor' }, ...sections]
 const tabs = [
   { slug: '', title: 'Ringkasan', icon: 'home' },
@@ -72,12 +75,22 @@ const moreActive = more.some(({ slug }) => slug === active)
       </div>
     </aside>
     <main class="stack" id="main" data-section={active}>
-      <header class="stack">
-        <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
-        <h1>{current?.title ?? 'Ringkasan toko'}</h1>
-        <p>{current?.description ?? 'Pantau permintaan pelanggan dan aktivitas toko hari ini.'}</p>
-      </header>
-      {live ? (
+      {active !== 'produk' && (
+        <header class="stack">
+          <p class="eyebrow">Dapoer Ibu17 · Pengelolaan toko</p>
+          <h1>{current?.title ?? 'Ringkasan toko'}</h1>
+          <p>
+            {current?.description ?? 'Pantau permintaan pelanggan dan aktivitas toko hari ini.'}
+          </p>
+        </header>
+      )}
+      {active === 'produk' ? (
+        <Products />
+      ) : active === 'media' ? (
+        <Media />
+      ) : active === 'promo' ? (
+        <Promotions />
+      ) : live ? (
         <>
           {!active && (
             <div class="metrics">
@@ -97,7 +110,7 @@ const moreActive = more.some(({ slug }) => slug === active)
             </div>
           )}
           <section class="stack panel">
-            <h2>{queue ? 'Antrean pesanan' : report ? 'Ringkasan bulanan' : 'Daftar varian'}</h2>
+            <h2>{queue ? 'Antrean pesanan' : 'Ringkasan bulanan'}</h2>
             {!active && <p id="due" hidden></p>}
             {active === 'pesanan' && (
               <form id="lookup" role="search">

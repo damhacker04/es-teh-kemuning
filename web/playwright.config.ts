@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 const baseURL = 'http://localhost:8788'
 const adminURL = 'http://127.0.0.1:8788'
-const db = '--local --config wrangler.local.jsonc --persist-to .wrangler/e2e'
+// Pisahkan setiap eksekusi agar produk dari tes terputus tidak masuk ke tes berikutnya.
+const db = '--local --config wrangler.local.jsonc --persist-to .wrangler/e2e/run-' + Date.now()
 
 export default defineConfig({
   testDir: './tests/e2e',

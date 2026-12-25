@@ -1,0 +1,216 @@
+.promo-manager {
+  container: promotions / inline-size;
+  gap: 22px;
+}
+.promo-manager .panel {
+  padding: clamp(18px, 2.5cqi, 28px);
+  gap: 16px;
+}
+.promo-manager h2 {
+  color: var(--ink);
+  font-size: 1.4rem;
+}
+#promo-editor {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.promo-top,
+.promo-actions,
+.promo-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.promo-top a,
+.promo-field,
+.promo-switch {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.promo-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.promo-field :is(input, textarea) {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-weight: 450;
+  border: 1px solid #c5afb5;
+  border-radius: 11px;
+  background: var(--paper);
+}
+.promo-field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+.promo-field :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.promo-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+}
+.promo-hint,
+#promo-count,
+#promo-review {
+  font-size: 0.86rem;
+}
+.promo-switch {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  cursor: pointer;
+  min-height: 48px;
+}
+.promo-switch input {
+  margin: 0;
+  appearance: none;
+  width: 46px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--muted);
+  cursor: pointer;
+}
+.promo-switch input::before {
+  display: block;
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+}
+.promo-switch input:checked {
+  background: #27664a;
+}
+.promo-switch input:checked::before {
+  margin-left: 20px;
+}
+#promo-time-help,
+#promo-state {
+  margin-top: -8px;
+}
+.promo-poster {
+  display: grid;
+  gap: 13px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--wine);
+  overflow-wrap: anywhere;
+}
+.promo-poster :is(h3, p) {
+  color: var(--paper);
+}
+.promo-poster h3 {
+  font-weight: 850;
+  font-size: 1.65rem;
+}
+.promo-poster p {
+  font-size: 0.93rem;
+  white-space: pre-line;
+}
+.promo-poster img {
+  object-fit: contain;
+  padding: 6px;
+  transform: rotate(8deg);
+}
+.promo-poster img.has-photo {
+  padding: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  transform: none;
+}
+#promo-period,
+.promo-badge {
+  font-size: 0.8rem;
+  font-weight: 650;
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--cream);
+  white-space: pre-line;
+}
+#promo-period {
+  font-size: 0.76rem;
+  background: #ffefc9;
+}
+.promo-actions > button {
+  padding-inline: 18px;
+}
+#promo-save {
+  flex: 1 1 9rem;
+}
+#promo-cancel {
+  flex: 1 0 5rem;
+}
+#promo-list {
+  scroll-margin-top: 16px;
+}
+.promo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.promo-row > div {
+  flex: 1 1 18rem;
+}
+.promo-row p {
+  font-size: 0.84rem;
+  margin-top: 4px;
+}
+.promo-badge[data-phase='Tayang'] {
+  background: #def0e5;
+  color: #205738;
+}
+.promo-badge[data-phase='Terjadwal'] {
+  background: #ffefc9;
+}
+.promo-row[aria-current='true'] .promo-badge {
+  box-shadow: 0 0 0 1px var(--wine);
+}
+.promo-row,
+#promo-feedback,
+#promo-review {
+  overflow-wrap: anywhere;
+}
+#promo-review,
+#promo-latest {
+  gap: 10px;
+}
+#promo-latest img {
+  object-fit: contain;
+  border-radius: 10px;
+}
+#promo-problem {
+  font-weight: 650;
+  color: var(--wine);
+}
+#promo-reload {
+  align-self: flex-start;
+}
+@container promotions (min-width: 50rem) {
+  #promo-editor {
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .promo-switch input {
+    appearance: auto;
+  }
+  .promo-switch input::before {
+    display: none;
+  }
+}
