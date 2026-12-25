@@ -26,7 +26,12 @@ export async function editProduct(
 ) {
   const current = await editor.product(id)
   checkVersion(current, patch.version)
-  return editor.saveProduct(actor, { ...current, ...patch }, current)
+  const next = { ...current, ...patch }
+  if (next.slug !== current.slug)
+    throw new MutationError(422, 'Alamat produk tidak dapat diubah setelah disimpan.')
+  if (next.pricesPaused && next.variants[0]?.size === 'pending')
+    throw new MutationError(422, 'Harga yang belum diisi tidak dapat dijeda.')
+  return editor.saveProduct(actor, next, current)
 }
 
 export async function archiveProduct(

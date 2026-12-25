@@ -15,6 +15,9 @@ import '../ui/storefront/order.css'
     <p id="loading" role="status">
       Memuat menu…
     </p>
+    <a class="button outline" id="reload-menu" href="" hidden>
+      Cek menu lagi
+    </a>
     <div id="entry" hidden>
       <div class="stack">
         <form id="drink" class="panel stack">
@@ -31,7 +34,7 @@ import '../ui/storefront/order.css'
             Jumlah cup
             <input type="number" id="qty" required value="1" min="1" max="9999" step="1" />
           </label>
-          <button>Tambah ke pesanan</button>
+          <button id="add-drink">Tambah ke pesanan</button>
           <p id="feedback" role="status"></p>
         </form>
       </div>

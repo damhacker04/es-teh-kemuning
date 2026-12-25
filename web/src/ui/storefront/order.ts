@@ -1,7 +1,7 @@
 import { quoteOrder } from '../../modules/orders/domain/quote'
 import { OrderError, type OrderInput, type Variant } from '../../modules/orders/domain/types'
 import { element, money, textNode, todayWib } from '../shared/display'
-import { catalog, photoURL, sizeName, type Storefront } from './catalog'
+import { catalog, groupFlavors, illustration, photoURL, sizeName, type Storefront } from './catalog'
 import { verification } from './turnstile'
 
 const input = (id: string) => element<HTMLInputElement>(id)
@@ -11,6 +11,21 @@ const variant = element<HTMLSelectElement>('variant')
 const save = button('save')
 const edit = button('edit')
 const cart = new Map<string, number>()
+
+function unavailable(message: string) {
+  element('entry').hidden = true
+  element('loading').textContent = message
+  element('loading').hidden = false
+  element('reload-menu').hidden = false
+}
+
+function optionLabel(v: Variant) {
+  return sizeName(v) + ' · ' + money(v.unitPriceIdr)
+}
+
+function describe(v: Variant) {
+  return v.productName + ' · ' + optionLabel(v)
+}
 
 function screen(id: string, title: string) {
   for (const name of ['entry', 'review', 'success']) element(name).hidden = name !== id
@@ -26,6 +41,10 @@ function showCart(variants: Variant[]) {
     const item = variants.find((v) => v.id === id)
     const row = document.createElement('div')
     const label = item ? item.productName + ' · ' + sizeName(item) : 'Pilihan sudah tidak tersedia'
+    const detail = textNode('strong', label)
+    detail.append(
+      textNode('small', item ? money(item.unitPriceIdr) : 'Hapus dari pesanan lalu pilih ulang.'),
+    )
     const count = document.createElement('input')
     count.setAttribute('aria-label', 'Jumlah ' + label)
     Object.assign(count, {
@@ -35,6 +54,7 @@ function showCart(variants: Variant[]) {
       step: '1',
       value: qty,
       required: true,
+      disabled: !item,
     })
     count.oninput = () => cart.set(id, count.valueAsNumber)
     const remove = textNode('button', 'Hapus') as HTMLButtonElement
@@ -45,7 +65,7 @@ function showCart(variants: Variant[]) {
       cart.delete(id)
       showCart(variants)
     }
-    row.replaceChildren(textNode('strong', label), count, remove)
+    row.replaceChildren(detail, count, remove)
     holder.appendChild(row)
   }
 }
@@ -76,6 +96,7 @@ function success(reference: string, phone: string | null) {
 
 function setup(initial: Storefront) {
   let store = initial
+  let flavors = groupFlavors(store.variants)
   let reset: (() => void) | undefined
   let token: string | null = null
   let busy = false
@@ -86,43 +107,63 @@ function setup(initial: Storefront) {
     save.disabled = busy || value === null
   }
 
-  function sizes() {
-    const choices = store.variants.filter((v) => v.slug === flavor.value)
-    variant.replaceChildren(
-      ...choices.map((v) => new Option(sizeName(v) + ' · ' + money(v.unitPriceIdr), v.id)),
-    )
-    const medium = choices.find((v) => v.size === 'medium')
-    if (medium) variant.value = medium.id
+  function sizes(previous?: string) {
+    const product = flavors.get(flavor.value)
+    const choices = product?.variants ?? []
+    variant.disabled = button('add-drink').disabled = !product
+    variant.replaceChildren(...choices.map((v) => new Option(optionLabel(v), v.id)))
+    const selected =
+      choices.find((v) => v.id === previous) ?? choices.find((v) => v.size === 'medium')
+    if (selected) variant.value = selected.id
     const img = element<HTMLImageElement>('cup')
-    const fallback = flavor.value.startsWith('hijau') ? '/brand/hijau.svg' : '/brand/original.svg'
-    const photo = choices[0]?.photoId
-    img.onerror = () => {
+    const fallback = () => {
       img.onerror = null
-      img.src = fallback
+      img.alt = 'Ilustrasi teh'
+      img.classList.remove('photo')
+      img.src = illustration(flavor.value)
     }
-    img.src = photo ? photoURL(photo) : fallback
+    if (product?.photoId) {
+      img.onerror = fallback
+      img.alt = product.productName
+      img.classList.add('photo')
+      img.src = photoURL(product.photoId)
+    } else {
+      fallback()
+    }
   }
   function menu(slug: string | null) {
     element('minimum-order').textContent =
       'Acara atau antar minimal ' + store.policies.minimumMedium + ' cup Medium.'
-    if (!store.variants.length) {
-      element('entry').hidden = true
-      element('loading').textContent = 'Belum ada minuman yang tersedia. Silakan cek lagi nanti.'
-      element('loading').hidden = false
+    if (!flavors.size) {
+      flavor.replaceChildren()
+      variant.replaceChildren()
+      unavailable('Belum ada minuman yang tersedia. Silakan cek lagi nanti.')
       return
     }
-    const choices = new Map(store.variants.map((v) => [v.slug, v.productName]))
-    flavor.replaceChildren(...Array.from(choices, ([id, label]) => new Option(label, id)))
-    flavor.value =
-      slug && choices.has(slug)
-        ? slug
-        : (store.variants.find((v) => v.slug === 'original') ?? store.variants[0])!.slug
-    sizes()
+    const previous = variant.value
+    flavor.replaceChildren(
+      ...Array.from(flavors.values(), (v) => new Option(v.productName, v.slug)),
+    )
+    element('feedback').textContent = ''
+    if (slug && flavors.has(slug)) flavor.value = slug
+    else if (slug) {
+      // Tautan lama tidak boleh diam-diam mengganti minuman pilihan pelanggan.
+      const prompt = new Option('Pilih rasa lain', '', true, true)
+      prompt.disabled = true
+      flavor.prepend(prompt)
+      flavor.value = ''
+      element('feedback').textContent =
+        'Rasa yang dipilih sudah tidak tersedia. Silakan pilih rasa lain.'
+    }
+    sizes(previous)
     showCart(store.variants)
   }
   menu(new URLSearchParams(location.search).get('rasa'))
-  if (!store.variants.length) return
-  flavor.onchange = sizes
+  if (!flavors.size) return
+  flavor.onchange = () => {
+    element('feedback').textContent = ''
+    sizes()
+  }
   input('date').min = todayWib()
   element('loading').hidden = true
   element('entry').hidden = false
@@ -157,12 +198,7 @@ function setup(initial: Storefront) {
         save.textContent = 'Simpan permintaan'
       }
       element('summary').replaceChildren(
-        ...quote.items.map((v) =>
-          textNode(
-            'p',
-            v.qty + ' × ' + v.productName + ' · ' + sizeName(v) + ' · ' + money(v.unitPriceIdr),
-          ),
-        ),
+        ...quote.items.map((v) => textNode('p', v.qty + ' × ' + describe(v))),
         textNode('strong', quote.totalCups + ' cup · Subtotal ' + money(quote.subtotalIdr)),
         textNode('p', 'Belum termasuk tambahan dan ongkir.'),
         textNode(
@@ -206,23 +242,22 @@ function setup(initial: Storefront) {
       if (response.status === 409) {
         uncertain = false
         const fresh = await catalog()
-        const changes = [...cart.keys()].map((id) => {
+        const changes = [...cart.keys()].flatMap((id) => {
           const old = store.variants.find((v) => v.id === id)
           const next = fresh.variants.find((v) => v.id === id)
-          return old && old.unitPriceIdr !== next?.unitPriceIdr
-            ? old.productName +
-                ' ' +
-                money(old.unitPriceIdr) +
-                ' → ' +
-                (next ? money(next.unitPriceIdr) : 'tidak tersedia')
-            : ''
+          if (!old || (next && describe(old) === describe(next))) return []
+          return [describe(old) + ' → ' + (next ? describe(next) : 'tidak tersedia')]
         })
+        const selected = fresh.variants.find((v) => v.id === variant.value)
         store = fresh
+        flavors = groupFlavors(store.variants)
         screen('entry', 'Tinjau perubahan.')
-        menu(flavor.value)
+        menu(selected?.slug ?? flavor.value)
         submission = undefined
-        element('invalid').textContent =
-          'Katalog atau aturan berubah. Periksa kembali pilihanmu. ' + changes.join(' ')
+        element('invalid').textContent = [
+          'Katalog atau aturan berubah. Periksa kembali pilihanmu.',
+          ...changes,
+        ].join('\n')
       } else if (response.status >= 500 || response.ok) {
         throw new Error('Status penyimpanan belum diketahui.')
       } else {
@@ -243,6 +278,5 @@ function setup(initial: Storefront) {
 catalog()
   .then(setup)
   .catch(() => {
-    element('loading').textContent =
-      'Menu belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.'
+    unavailable('Menu belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.')
   })

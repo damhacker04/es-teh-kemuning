@@ -1,6 +1,7 @@
 import { element, money, textNode } from '../shared/display'
-import { sizeName } from '../storefront/catalog'
-import type { Variant } from '../../modules/orders/domain/types'
+import { startProducts } from './products'
+import { startMedia } from './media'
+import { startPromotions } from './promotions'
 import { requireAccess, startSession } from './session'
 
 interface Queue {
@@ -84,21 +85,6 @@ async function queue(signal: AbortSignal, reference: string, page: number) {
   return reference ? 'Kode permintaan tidak ditemukan.' : 'Belum ada pesanan dalam antrean.'
 }
 
-async function products(signal: AbortSignal) {
-  const { variants } = await read<{ variants: Variant[] }>('products', signal)
-  for (const variant of variants) {
-    const row = document.createElement('div')
-    row.className = 'variant'
-    row.replaceChildren(
-      textNode('strong', variant.productName),
-      textNode('span', sizeName(variant)),
-      textNode('strong', money(variant.unitPriceIdr)),
-    )
-    element('results').appendChild(row)
-  }
-  return variants.length ? variants.length + ' varian di katalog' : 'Belum ada produk di katalog.'
-}
-
 interface Sales {
   monthWib: string
   completedOrders: number
@@ -168,8 +154,7 @@ async function load(reference = '', page = 1) {
   if (section === 'pesanan') element('pager').hidden = true
   message.textContent = 'Memuat data…'
   try {
-    if (section === 'produk') message.textContent = await products(signal)
-    else if (section === 'laporan' || section === 'pembayaran')
+    if (section === 'laporan' || section === 'pembayaran')
       message.textContent = await report(signal)
     else {
       const result = await queue(signal, reference, page)
@@ -203,7 +188,12 @@ if (search) {
 }
 startSession(
   () => {
-    if (document.getElementById('status')) void load()
+    request = new AbortController()
+    const { signal } = request
+    if (section === 'produk') startProducts(signal)
+    else if (section === 'media') startMedia(signal)
+    else if (section === 'promo') startPromotions(signal)
+    else if (document.getElementById('status')) void load()
   },
   () => request?.abort(),
 )

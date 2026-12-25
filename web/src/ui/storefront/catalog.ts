@@ -34,6 +34,28 @@ export function photoURL(id: string) {
   return '/api/media/' + encodeURIComponent(id)
 }
 
+// API sudah mengurutkan produk dan ukuran. Gunakan satu pemetaan untuk
+// pemilih rasa di Beranda dan formulir, termasuk produk yang baru terbit.
+export function groupFlavors(variants: Variant[]) {
+  const groups = new Map<
+    string,
+    { slug: string; productName: string; photoId?: string; variants: Variant[] }
+  >()
+  for (const item of variants) {
+    const group = groups.get(item.slug)
+    if (group) group.variants.push(item)
+    else {
+      const { slug, productName, photoId } = item
+      groups.set(slug, { slug, productName, photoId, variants: [item] })
+    }
+  }
+  return groups
+}
+
+export function illustration(slug: string) {
+  return slug.startsWith('hijau') ? '/brand/hijau.svg' : '/brand/original.svg'
+}
+
 export function sizeName(variant: Variant) {
   if (variant.size === 'pending') return 'Ukuran menunggu konfirmasi'
   const label = { kecil: 'Kecil', medium: 'Medium', besar: 'Besar' }[variant.size]

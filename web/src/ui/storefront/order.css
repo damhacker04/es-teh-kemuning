@@ -1,6 +1,6 @@
 #entry {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
@@ -8,10 +8,12 @@
   font-size: 0.92rem;
   font-weight: 650;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
 #entry p {
   font-size: 0.92rem;
+  overflow-wrap: anywhere;
 }
 #entry :is(input, select, textarea) {
   min-width: 0;
@@ -37,6 +39,25 @@
   object-fit: contain;
   transform: rotate(7deg);
 }
+.preview img.photo {
+  width: 90%;
+  transform: none;
+  border-radius: 12px;
+}
+#cart strong {
+  overflow-wrap: anywhere;
+}
+#cart strong small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+}
+#invalid {
+  white-space: pre-line;
+}
+#reload-menu {
+  align-self: flex-start;
+}
 #cart > div {
   display: flex;
   gap: 12px;
@@ -47,6 +68,7 @@
 }
 #cart input[type='number'] {
   width: 80px;
+  flex-shrink: 0;
 }
 #cart button {
   font-size: 0.8rem;

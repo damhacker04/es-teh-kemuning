@@ -27,6 +27,7 @@ export class D1Catalog implements PublishedCatalogReader {
       FROM site_settings s
       LEFT JOIN products p ON p.published_at <= unixepoch() AND p.archived_at IS NULL
       LEFT JOIN product_variants v ON v.product_id = p.id AND v.archived_at IS NULL
+           AND (p.prices_paused = 0 OR v.size = 'pending')
       LEFT JOIN media m ON m.id=p.photo_id AND m.archived_at IS NULL
       WHERE s.id = 'public'
       ORDER BY p.display_order, p.id, v.volume_ml, v.id

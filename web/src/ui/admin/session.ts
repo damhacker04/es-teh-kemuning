@@ -138,6 +138,19 @@ async function verify(onReady: () => void) {
   }
 }
 
+export function serverNow() {
+  if (!current) throw new Error('Sesi pengelola belum tersedia.')
+  return current.serverTime + Math.floor((performance.now() - current.checkedAt) / 1000)
+}
+
+export function writeToken() {
+  if (locked || !current || document.hidden) throw new Error('Periksa sesi sebelum menyimpan.')
+  if ((current.expiresAt - current.serverTime) * 1000 <= performance.now() - current.checkedAt) {
+    throw new Error('Sesi perlu diperiksa kembali. Buka ulang halaman sebelum menyimpan.')
+  }
+  return current.csrfToken
+}
+
 async function signOut() {
   if (!current || locked) return
   const session = current

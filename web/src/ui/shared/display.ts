@@ -1,6 +1,4 @@
-export function money(value: number | null) {
-  return value === null ? 'Harga belum tersedia' : 'Rp' + value.toLocaleString('id-ID')
-}
+export { money } from '../../shared/idr'
 
 export function todayWib() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())

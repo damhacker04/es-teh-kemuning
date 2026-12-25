@@ -1,5 +1,13 @@
-import { catalog, photoURL } from '../storefront/catalog'
+import { catalog, groupFlavors, illustration, photoURL } from '../storefront/catalog'
 import { element, money, textNode } from '../shared/display'
+import type { model } from './model'
+
+function unavailable(title: string, message: string) {
+  element('flavorName').textContent = title
+  element('price').textContent = message
+  element('order').hidden = true
+  element('reload-menu').hidden = false
+}
 
 async function picker() {
   const { variants, promotions, policies } = await catalog()
@@ -13,10 +21,10 @@ async function picker() {
     panel.className = 'panel stack'
     if (promo.photoId) {
       const img = new Image()
-      img.alt = ''
+      img.alt = promo.title
       img.loading = 'lazy'
-      img.src = photoURL(promo.photoId)
       img.onerror = () => img.remove()
+      img.src = photoURL(promo.photoId)
       panel.append(img)
     }
     panel.append(textNode('h2', promo.title), textNode('p', promo.description))
@@ -24,53 +32,71 @@ async function picker() {
   }
   offers.hidden = !promotions.length
   if (!variants.length) {
-    element('flavorName').textContent = 'Menu belum tersedia'
-    element('price').textContent = 'Silakan cek lagi nanti.'
-    element('order').hidden = true
+    unavailable(
+      'Menu belum tersedia',
+      'Belum ada minuman yang bisa dipesan. Silakan cek lagi nanti.',
+    )
     return
   }
-  const flavors = Array.from(new Map(variants.map((v) => [v.slug, v])).values())
+  const flavors = Array.from(groupFlavors(variants).values())
   const art = element('art')
+  const photo = element<HTMLImageElement>('product-photo')
+  const order = element<HTMLAnchorElement>('order')
+  const canvas = element<HTMLCanvasElement>('model')
   const prev = element<HTMLButtonElement>('prev')
   const next = element<HTMLButtonElement>('next')
   const dots = element('dots')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let index = 0
-  const scene: { change?: (slug: string, animate: boolean) => void } = {}
+  let scene: Promise<ReturnType<typeof model>> | undefined
+
+  // Foto terbit diutamakan. Muat WebGL hanya saat gelas ilustrasi dibutuhkan.
+  async function showCup(slug: string, animate: boolean) {
+    if (reduce.matches || !window.WebGL2RenderingContext) {
+      canvas.hidden = true
+      return
+    }
+    try {
+      scene ??= import('./model').then(({ model }) => model(canvas, reduce))
+      const change = await scene
+      if (art.dataset.flavor === slug && photo.hidden) change(slug, animate && !reduce.matches)
+    } catch {
+      canvas.hidden = true
+    }
+  }
 
   function choose(i: number) {
+    const animate = art.dataset.flavor !== undefined
     index = (i + flavors.length) % flavors.length
     const flavor = flavors[index]
     if (!flavor) return
     const { slug, productName } = flavor
     element('flavorName').textContent = productName
-    const prices = variants
-      .filter((v) => v.slug === slug)
-      .flatMap((v) => (v.unitPriceIdr === null ? [] : [v.unitPriceIdr]))
+    const prices = flavor.variants.flatMap((v) => (v.unitPriceIdr === null ? [] : [v.unitPriceIdr]))
     element('price').textContent = prices.length
       ? 'Mulai ' + money(Math.min(...prices))
       : 'Harga menunggu konfirmasi'
-    element<HTMLAnchorElement>('order').href = '/pesan?rasa=' + encodeURIComponent(slug)
+    order.href = '/pesan?rasa=' + encodeURIComponent(slug)
+    order.hidden = false
     art.dataset.flavor = slug
-    element<HTMLImageElement>('tea').src = slug.startsWith('hijau')
-      ? '/brand/hijau.svg'
-      : '/brand/original.svg'
+    element<HTMLImageElement>('tea').src = illustration(slug)
     Array.from(dots.children).forEach((dot, j) =>
       dot.setAttribute('aria-pressed', String(index === j)),
     )
-    const photo = element<HTMLImageElement>('product-photo')
     photo.hidden = true
+    photo.onload = photo.onerror = null
     photo.removeAttribute('src')
     if (flavor.photoId) {
+      canvas.hidden = true
+      photo.alt = productName
       photo.onload = () => {
         photo.hidden = false
       }
       photo.onerror = () => {
-        photo.hidden = true
+        void showCup(slug, animate)
       }
       photo.src = photoURL(flavor.photoId)
-    }
-    scene.change?.(slug, !reduce.matches)
+    } else void showCup(slug, animate)
   }
   flavors.forEach((v, i) => {
     const dot = document.createElement('button')
@@ -95,11 +121,7 @@ async function picker() {
     if (Math.abs(delta) > 45) choose(index + (delta < 0 ? 1 : -1))
   }
   choose(0)
-  if (reduce.matches || !window.WebGL2RenderingContext) return
-  const { model } = await import('./model')
-  scene.change = model(element<HTMLCanvasElement>('model'), reduce)
-  scene.change(art.dataset.flavor ?? 'original', false)
 }
 void picker().catch(() => {
-  /* The illustration and order link remain available. */
+  unavailable('Menu belum bisa dimuat', 'Periksa koneksi, lalu coba lagi.')
 })

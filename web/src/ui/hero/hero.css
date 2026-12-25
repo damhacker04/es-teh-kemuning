@@ -30,6 +30,7 @@
   padding: 38px 4% 24px;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 12px;
 }
@@ -124,11 +125,21 @@
   object-fit: contain;
   border-radius: 24px;
 }
+#promotions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  margin-top: 26px;
+  overflow-wrap: anywhere;
+}
 #promotions img {
+  width: 100%;
   max-height: 300px;
   max-width: 100%;
   object-fit: contain;
   border-radius: 16px;
+}
+#promotions p {
+  white-space: pre-line;
 }
 .carousel {
   display: grid;
@@ -144,6 +155,7 @@
 }
 .carousel h2 {
   font-size: clamp(1.27rem, 2.4vw, 2rem);
+  overflow-wrap: anywhere;
 }
 .carousel p {
   font-size: 0.86rem;
@@ -151,6 +163,9 @@
 }
 #dots {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
 }
 #dots button {
   padding: 0;

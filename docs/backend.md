@@ -66,6 +66,7 @@ Jalankan dari `web/`. `npm run db:local` menjalankan migrasi bernomor yang belum
 | 0007 | Batas presisi laporan bulanan dan indeks antrean |
 | 0008 | Integritas riwayat peristiwa, rincian awal dan waktu penyelesaian |
 | 0009 | Batas pencabutan sesi, daftar sesi yang diakhiri dan riwayat perubahan akses |
+| 0010 | Jeda harga per produk dan penolakan varian berharga yang sedang disembunyikan saat menyimpan pesanan |
 
 Sebelum menerapkan ke lingkungan yang sudah berisi transaksi, siapkan cadangan dan uji pemulihannya. Periksa referensi merchant yang hanya berbeda kapitalisasi atau spasi. Jika kueri berikut menghasilkan baris, selesaikan rekonsiliasi terlebih dahulu. Jangan menghapus catatan transaksi untuk melewati indeks unik.
 

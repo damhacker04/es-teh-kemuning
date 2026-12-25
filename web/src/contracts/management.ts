@@ -16,7 +16,7 @@ const variantInput = z.union([
   }),
 ])
 
-export const productInput = z.strictObject({
+const productFields = z.strictObject({
   name: text(100),
   slug: z
     .string()
@@ -25,9 +25,13 @@ export const productInput = z.strictObject({
   displayOrder: z.int().min(0).max(99999),
   photoId: entityId.nullable(),
   published: z.boolean(),
+  pricesPaused: z.boolean().optional(),
   variants: z.array(variantInput).min(1).max(3).refine(distinctSizes),
 })
-export const productPatch = productInput
+export const productInput = productFields.refine(
+  (v) => !v.pricesPaused || v.variants[0]?.size !== 'pending',
+)
+export const productPatch = productFields
   .partial()
   .extend({ version })
   .refine((v) => Object.keys(v).length > 1)
